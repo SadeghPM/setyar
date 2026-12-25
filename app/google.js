@@ -31,7 +31,7 @@ export function googleModel(cfg){
 
 export async function askGoogle(prompt,cfg,json=false){
  const key=sessionKey||savedKey()
- if(!key)throw Error('کلید Google AI Studio را وارد کن.')
+ if(!key)throw Error('کلید گوگل را در پروفایل، بخش «تنظیمات هوش مصنوعی» وارد کن.')
  if(globalThis.navigator?.onLine===false)throw Error('برای استفاده از گوگل به اینترنت وصل شو.')
  const controller=new AbortController()
  const timer=setTimeout(()=>controller.abort(),90000)

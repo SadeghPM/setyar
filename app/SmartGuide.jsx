@@ -1,14 +1,12 @@
-import GoogleKey from './GoogleKey'
-import {askGoogle,googleModel} from './google'
+import {askGoogle} from './google'
 import {useState} from 'react'
 import {Sparkles} from 'lucide-react'
-import {modelFor,guideKey,guidePrompt,cleanGuide,askPuter} from './ai'
+import {providerLabel,guideKey,guidePrompt,cleanGuide,askPuter} from './ai'
 
 export default function SmartGuide({move,db,busy,B,saveDevice}){
  const [status,setStatus]=useState(''),[question,Q]=useState(''),[unsaved,U]=useState('')
  const key=guideKey(move),saved=db.guides?.[key],history=db.questions?.[key]||[]
  const google=db.coach?.provider==='google'
- const label=google?googleModel(db.coach):modelFor(db.coach)[1]
  async function ask(e){
   e.preventDefault()
   const q=question.trim()
@@ -28,9 +26,8 @@ export default function SmartGuide({move,db,busy,B,saveDevice}){
  <form onSubmit={ask}>
  <label>دربارهٔ این حرکت چه سؤالی داری؟
  <textarea rows={2} maxLength={400} disabled={busy} placeholder="مثلاً چطور این حرکت را در خانه انجام بدهم؟" value={question} onChange={e=>{Q(e.target.value);setStatus('')}}/></label>
- {google&&<GoogleKey busy={busy} reset={()=>setStatus('')}/>}
- <small>با ارسال، سؤال و نام حرکت به {google?'گوگل':'Puter و ارائه‌دهندهٔ مدل'} فرستاده می‌شود. سؤال و پاسخ در دفتر تمرین ذخیره می‌شوند.</small>
- <small dir="auto">{label}</small>
+ <small dir="auto">{providerLabel(db.coach,true)}</small>
+ <small>فقط سؤال و نام حرکت ارسال می‌شود. پاسخ در دفتر تمرین می‌ماند.</small>
  <button type="submit" className="record" disabled={busy||!question.trim()}>ارسال سؤال</button>
  </form>
  <div role="status">{status}</div>

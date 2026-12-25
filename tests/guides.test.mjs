@@ -38,3 +38,23 @@ test('offline guide renders from restored journal for same ID without Puter or n
  assert.match(qa,/پاسخ قبلی/)
  assert.match(render({move:{...move,id:2},db}),/<button/)
 })
+test('coach and questions show only the active provider and model, with no key controls',async()=>{
+ const bundle=await build({stdin:{contents:`import Coach from './app/Coach'
+ import Guide from './app/SmartGuide'
+ import {renderToStaticMarkup as render} from 'react-dom/server'
+ export default coach=>{
+  const db={coach,weeks:{}}
+  return [render(<Coach db={db} plan={[]}/>),render(<Guide db={db} move={{id:1}}/>)]
+ }`,loader:'jsx',resolveDir:process.cwd()},jsx:'automatic',platform:'node',bundle:true,format:'cjs',write:false})
+ const {createRequire}=await import('node:module')
+ const mod={exports:{}}
+ new Function('module','exports','require',bundle.outputFiles[0].text)(mod,mod.exports,createRequire(import.meta.url))
+ const render=mod.exports.default
+ for(const [provider,label] of [['google','Google · gemini-helium'],['puter','Puter · Gemma 4 31B']]){
+  for(const html of render({provider,googleModel:'gemini-helium'})){
+   assert.ok(html.includes(label))
+   assert.doesNotMatch(html,/type="password"|googleKey|aiShortcut|تنظیمات هوش مصنوعی|ذخیره کلید|سرویس تولید برنامه|رایگان/)
+  }
+ }
+ assert.ok(render({provider:'manual'})[1].includes('Puter · Gemma 4 31B'))
+})

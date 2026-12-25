@@ -1,9 +1,15 @@
+import {googleModel} from './google.js'
 export const models=[
  ['openrouter:google/gemma-4-31b-it:free','Gemma 4 31B · رایگان'],
  ['openai/gpt-5.4-mini','GPT-5.4 mini · از اعتبار حساب'],
  ['openai/gpt-4.1-mini','GPT-4.1 mini · از اعتبار حساب']
 ]
 export const modelFor=cfg=>models.find(([id])=>id===cfg?.model)||models[0]
+export function providerLabel(cfg,question=false){
+ if(cfg?.provider==='google')return 'Google · '+googleModel(cfg)
+ if(question||cfg?.provider==='puter')return 'Puter · '+modelFor(cfg)[1].split(' · ')[0]
+ return cfg?.provider==='manual'?'ورود دستی پاسخ':'مدل روی دستگاه'
+}
 export function guideKey(move){
  return 'exercise:'+move.id
 }

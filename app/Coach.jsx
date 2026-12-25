@@ -1,10 +1,9 @@
-import {AIShortcut} from './AISettings'
 import {askGoogle} from './google'
 import {ceiling,targets,titles} from './intensity'
 import {useState} from 'react'
 import {Sparkles,Save,Copy} from 'lucide-react'
 import {promptFor,parsePlan,applyPlan} from './planner'
-import {modelFor,askPuter,timed} from './ai'
+import {providerLabel,modelFor,askPuter,timed} from './ai'
 import {absEverySession} from './planner'
 export default function Coach({db,week,plan,period,persist,busy,B,openSettings}){
  const initial={provider:'local',notes:'',history:false,body:false,...db.coach}
@@ -35,7 +34,7 @@ export default function Coach({db,week,plan,period,persist,busy,B,openSettings})
  return <div className="coach">
  <div className="summary"><strong>{period}</strong><div>{db.profile?.goals?.join('، ')||'هدف را در پروفایل تعیین کن'}</div>{[db.profile?.style,db.profile?.level,db.profile?.place,db.profile?.duration].filter(Boolean).join(' · ')}</div>
  <fieldset disabled={busy}>
- <AIShortcut cfg={cfg} open={()=>{C(false);A('');openSettings()}}/>
+ <button type="button" className="guide" dir="auto" onClick={()=>{C(false);A('');openSettings()}}>{providerLabel(cfg)}</button>
  <label>سقف شدت هر حرکت (RPE)<select value={ceiling(cfg)} onChange={e=>change('maxRpe',Number(e.target.value))}>{targets.map(n=><option key={n} value={n}>{n.toLocaleString('fa-IR')} از ۱۰ · {titles[n]}</option>)}</select></label>
  <small>مربی برای ست آخر هر حرکت، شدت جداگانه‌ای تا این سقف انتخاب می‌کند. شدت ۸ یعنی حدود ۲ تکرار دیگر در توانت بماند.</small>
  <label>درخواست از مربی<textarea maxLength={500} placeholder="مثلاً تمرین کوتاه‌تر و تمرکز بیشتر روی پا" value={cfg.notes} onChange={e=>change('notes',e.target.value)}/></label>

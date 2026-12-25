@@ -73,3 +73,13 @@ test('actual effort and original target are shared only with history enabled',()
  assert.ok(!promptFor(copy,plan).includes('"actualRpe":8'))
  assert.ok(promptFor(copy,plan,{history:true}).includes('"targetRpe":7,"actualRpe":8'))
 })
+test('abs every plan in English or Persian and explicit overrides',()=>{
+ for(const notes of ['add abs in every plan','در هر برنامه تمرین شکم داشته باشم، تمرین طولانی نباشد','هر جلسه تمرینات ABS داشته باشد.']){
+  assert.match(promptFor(db,plan,{notes}),/EVERY session/)
+  assert.throws(()=>parsePlan(JSON.stringify(example),plan,{notes}),/شکم/)
+ }
+ assert.throws(()=>parsePlan(JSON.stringify(example),plan,{},{absMode:'every'}),/شکم/)
+ const raw=promptFor(db,plan,{absMode:'every'}).split('\n').find(line=>line.startsWith('{"sessions"'))
+ assert.throws(()=>parsePlan(raw,plan,{},{absMode:'none'}),/شکم/)
+ assert.equal(parsePlan(raw,plan,{},{absMode:'every'}).length,3)
+})

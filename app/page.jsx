@@ -8,6 +8,7 @@ import HistoryView from './History'
 import {archive} from './planHistory'
 import {applyPlan} from './planner'
 import Coach from './Coach'
+import SmartGuide from './SmartGuide'
 import {useJournal} from './useJournal'
 import {useEffect,useState} from 'react'
 import {CalendarDays,ChartNoAxesCombined,History,ChevronLeft,ChevronRight,Check,Plus,Trash2,Pencil,Play,Dumbbell,Layers,Timer,X,BookOpen,Save,Ruler,Target,UserRound,ImagePlus,Sparkles,CloudCheck,CloudOff,RefreshCw} from 'lucide-react'
@@ -136,7 +137,7 @@ return <><header><div className="wrap flex"><b className="brand"><img src="./fav
 <p>تغییرات ابتدا روی این دستگاه ذخیره می‌شوند. بعد از اتصال، برنامه را باز نگه دار تا پیام «همگام شد» را ببینی.</p>
 <p>برای استفاده در باشگاه، برنامه را به صفحهٔ اصلی اضافه کن و یک بار از همان‌جا با اینترنت باز کن. قبل از خروج، وضعیت «آمادهٔ استفاده آفلاین» را بررسی کن.</p>
 <small>تا قبل از همگام‌سازی، داده‌های مرورگر را پاک نکن. نسخهٔ محلی روی این دستگاه در دسترس می‌ماند.</small>
-<button className="primary" onClick={()=>{M('');refresh()}}><RefreshCw/>همگام‌سازی اکنون</button></>}</div>:modal==='timer'?<><h1 style={{textAlign:'center'}}>{fa(time)} ثانیه</h1><div className="flex">{[60,90,120,0].map(t=><button key={t} className="record" onClick={()=>H(t)}>{t?fa(t):'توقف'}</button>)}</div></>:modal==='guide'?<>{names.includes(item.name)?<><div className="flex poses">{['شروع','پایان'].map((v,i)=><div key={i}><Figure x={item} end={i===1}/>{v}</div>)}</div><p>{tips[names.indexOf(item.name)]}</p></>:<>{item.pic&&<div className="custom"><Figure x={item}/></div>}<p>{cat.lookup(item.name)?.tip||'برای این حرکت در ویرایش برنامه تصویر اضافه کن.'}</p><small>{cat.lookup(item.name)?.en}</small></>}<button className="primary" onClick={()=>M('log')}>ثبت ست‌ها</button></>:modal==='log'?<>
+<button className="primary" onClick={()=>{M('');refresh()}}><RefreshCw/>همگام‌سازی اکنون</button></>}</div>:modal==='timer'?<><h1 style={{textAlign:'center'}}>{fa(time)} ثانیه</h1><div className="flex">{[60,90,120,0].map(t=><button key={t} className="record" onClick={()=>H(t)}>{t?fa(t):'توقف'}</button>)}</div></>:modal==='guide'?<>{names.includes(item.name)?<><div className="flex poses">{['شروع','پایان'].map((v,i)=><div key={i}><Figure x={item} end={i===1}/>{v}</div>)}</div><p>{tips[names.indexOf(item.name)]}</p></>:<>{item.pic&&<div className="custom"><Figure x={item}/></div>}<p>{cat.lookup(item.name)?.tip||'برای این حرکت در ویرایش برنامه تصویر اضافه کن.'}</p><small>{cat.lookup(item.name)?.en}</small></>}<SmartGuide key={item.name} move={cat.lookup(item.name)||cat.custom(item.name)} {...{db,busy,B,saveDevice}}/><button className="primary" disabled={busy} onClick={()=>M('log')}>ثبت ست‌ها</button></>:modal==='log'?<>
 <button className="guide" onClick={()=>M('guide')}><BookOpen/>روش اجرا</button>
 <p>هدف تمرین · {fa(item.sets)} ست × {fa(item.reps)} تکرار</p>
 <div className="targetBox"><b>شدت هدف · {fa(targetOf(item))} از ۱۰ ({titles[targetOf(item)]})</b><div>در پایان آخرین ست اصلی، باید بتوانی {reserve(targetOf(item))} با فرم درست انجام بدهی.</div></div>

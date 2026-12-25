@@ -10,7 +10,7 @@ Save your goals, training experience, gym or home setting, style, time and notes
 Select a week and open مربی هوشمند. The initial routine is a fixed example. Generation is on demand.
 Choose a browser model, Google AI Studio, Puter (online, account and possible charges), or copy the generated prompt into a chatbot and paste its JSON response. A browser without local AI can use either of the other methods. No API key goes into this repo.
 
-The planner uses your saved preferences and notes. Body measurements and recent sessions are optional. Inspect the complete prompt before using an online service. Enabling Puter loads third-party code in the app and sends the prompt to Puter and the selected model provider. Avoid sensitive information. The local model may need an initial download. The library includes 42 movements with form cues, including 18 with diagrams. Plans contain three sessions. Custom exercise names are included in planner requests. Validation checks the data format, exercise IDs, sets and reps. For full body it checks for leg, push and pull movements. When abs are requested every session, each must include a core exercise. Review suitability before exercising.
+The planner uses your saved preferences and notes. Body measurements and recent sessions are optional. Inspect the complete prompt before using an online service. Enabling Puter loads third-party code in the app and sends the prompt to Puter and the selected model provider. Avoid sensitive information. The local model may need an initial download. The library includes 109 exercises with Persian form cues and original paired diagrams. Plans contain three sessions. A filtered shortlist can include custom exercise names. Validation checks the data format, exercise IDs, sets and reps. For full body it checks for leg, push and pull movements. When abs are requested every session, each must include a core exercise. Review suitability before exercising.
 
 A valid response is saved to the selected week. It preserves the training days. سوابق → برنامه‌ها lists snapshots of edited, imported, generated and restored programs, independently of completed sessions. Select a week without logs to reuse a saved plan. A separate undo action keeps the last replacement. Weeks with existing exercise records are protected.
 
@@ -49,3 +49,32 @@ Opening a form page does not trigger an AI request. Request a short Persian guid
 ### Google AI Studio
 
 Open AI settings from Profile or Coach, select Google AI Studio and enter a personal Gemini API key. Saving the provider also selects it for new exercise guides. By default the key stays in memory until reload. After entering it, optionally check «ذخیره کلید در این دستگاه» to save it immediately in plain text in browser localStorage. Unchecking removes the stored copy but keeps this session active. Delete removes both copies. Keys are excluded from journal sync. Other scripts on the same origin can read localStorage. Setyar sends it directly to Google in a request header. Browser scripts and extensions can access browser-side keys, so use a separate restricted key on a trusted device. Never enter it in profile notes or commit it. Requests consume your Google quota and may incur charges.
+
+## Exercise library
+
+Open حرکات for Persian or English search. Combine muscle and equipment filters, then open a result for the start and finish positions and form cue. The editor uses the same search. Each small two-panel WebP is requested on opening the detail or workout guide. An active service worker caches successful images individually, by content revision, separately from the app shell. Images never viewed require connectivity. Browser storage eviction may clear this cache.
+
+### Source and translation review
+
+105 records use [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db/tree/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1) exercise JSON under [The Unlicense](https://github.com/yuhonas/free-exercise-db/blob/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/LICENSE). Upstream identifies its photographs as having separate, unresolved rights. The importer never downloads those photographs. Setyar renders original simplified movement diagrams in scripts/illustrate.py. Some movements share the same side-view mechanics. See the text for grip, equipment and angle differences.
+
+The first 42 IDs are preserved. Four existing variants have no exact upstream match and keep blank sourceId fields (22 reverse lunge, 37 bent-over rear delt fly, 39 bilateral hanging knee raise, 41 bird dog). Source names remain searchable even when a shorter English display name is supplied.
+
+Review **scripts/review.tsv** in a tab-separated editor. Each row starts with status `review`. Check fa and tip against the exercise, update the row, and mark it `approved`. Keep IDs stable. Gear uses the codes in app/catalog.js, + means both are needed, / means alternatives. The sourceId is the upstream JSON ID. Do not edit the generated app/exercises.json directly.
+
+### Rebuild
+
+From the repository root with Python 3 and Pillow with WebP support (import time only), run
+
+```sh
+python3 scripts/import.py
+npm ci
+npm test
+npm run build
+```
+
+For offline regeneration pass the pinned dist/exercises.json file as the first argument. The script verifies the source SHA-256 digest and recreates app/exercises.json and exercises/*.webp. Commit both outputs and the review file together. Pages stages the exercises directory without running Python. No new runtime package is needed.
+
+### Planner
+
+Profile equipment choices override the venue defaults. Home and outdoor training default to no equipment. Gym or mixed training defaults to all equipment. Weight-free floor movements are always available. The AI sees up to 36 short ID, name and muscle group entries distributed across groups. It receives no library images or form cues. When equipment is restricted, generated plans must use compatible library movements. The app rejects unavailable equipment and unverified new entries in this mode. If the requested split needs equipment you lack, the model can return an explanation.

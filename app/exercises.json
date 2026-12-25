@@ -1,0 +1,1349 @@
+[
+  {
+    "id": 0,
+    "fa": "پرس سینه هالتر",
+    "en": "barbell bench press",
+    "group": "chest",
+    "unit": "barbell",
+    "tip": "میله را به‌آرامی به بخش میانی سینه نزدیک کن و دوباره بالا ببر. کف پاها روی زمین بماند.",
+    "gear": "b+bench",
+    "aliases": [
+      "bench press",
+      "flat barbell bench press",
+      "پرس سینه با هالتر",
+      "Barbell Bench Press - Medium Grip"
+    ],
+    "image": "exercises/0.webp?v=23ac71764d"
+  },
+  {
+    "id": 1,
+    "fa": "پرس بالا سینه دمبل",
+    "en": "incline dumbbell press",
+    "group": "chest",
+    "unit": "dumbbell",
+    "tip": "نیمکت را حدود ۳۰ درجه تنظیم کن. دمبل‌ها را از کنار بالای سینه به سمت بالا فشار بده.",
+    "gear": "d+bench",
+    "aliases": [
+      "incline dumbbell bench press",
+      "پرس بالاسینه با دمبل",
+      "Incline Dumbbell Press"
+    ],
+    "image": "exercises/1.webp?v=ad50a5f9de"
+  },
+  {
+    "id": 2,
+    "fa": "قفسه سینه دمبل",
+    "en": "dumbbell fly",
+    "group": "chest",
+    "unit": "dumbbell",
+    "tip": "با آرنج کمی خم، دست‌ها را تا امتداد سینه باز کن و در یک مسیر قوسی بالا بیاور.",
+    "gear": "d+bench",
+    "aliases": [
+      "dumbbell chest fly",
+      "فلای سینه دمبل",
+      "Dumbbell Flyes"
+    ],
+    "image": "exercises/2.webp?v=0a96fdd794"
+  },
+  {
+    "id": 3,
+    "fa": "پشت بازو سیم‌کش",
+    "en": "cable triceps pushdown",
+    "group": "triceps",
+    "unit": "machine",
+    "tip": "آرنج‌ها کنار بدن ثابت باشند. با باز کردن آرنج، میله را به سمت ران پایین ببر.",
+    "gear": "c",
+    "aliases": [
+      "tricep pushdown",
+      "triceps pushdown",
+      "Triceps Pushdown"
+    ],
+    "image": "exercises/3.webp?v=6e53a8d876"
+  },
+  {
+    "id": 4,
+    "fa": "پشت بازو دمبل بالای سر",
+    "en": "overhead triceps extension",
+    "group": "triceps",
+    "unit": "single",
+    "tip": "دمبل را با دو دست نگه دار. بازوها کنار سر بمانند و با باز کردن آرنج دمبل را بالا ببر.",
+    "gear": "d",
+    "aliases": [
+      "dumbbell overhead triceps extension",
+      "Standing Dumbbell Triceps Extension"
+    ],
+    "image": "exercises/4.webp?v=7590c8ebaf"
+  },
+  {
+    "id": 5,
+    "fa": "لت سیم‌کش",
+    "en": "lat pulldown",
+    "group": "back",
+    "unit": "machine",
+    "tip": "میله را به سمت بالای سینه بکش و آرنج‌ها را به سمت پایین هدایت کن.",
+    "gear": "c",
+    "aliases": [
+      "cable lat pulldown",
+      "لت از جلو",
+      "Wide-Grip Lat Pulldown"
+    ],
+    "image": "exercises/5.webp?v=1141ca9622"
+  },
+  {
+    "id": 6,
+    "fa": "قایقی سیم‌کش",
+    "en": "seated cable row",
+    "group": "back",
+    "unit": "machine",
+    "tip": "تنه ثابت باشد. دسته را به سمت شکم بکش و آرام برگردان.",
+    "gear": "c",
+    "aliases": [
+      "cable row",
+      "قایقی",
+      "Seated Cable Rows"
+    ],
+    "image": "exercises/6.webp?v=97396771ef"
+  },
+  {
+    "id": 7,
+    "fa": "زیربغل دمبل خم",
+    "en": "one arm dumbbell row",
+    "group": "back",
+    "unit": "dumbbell",
+    "tip": "با دست آزاد به نیمکت تکیه بده. دمبل را نزدیک بدن به سمت لگن بکش.",
+    "gear": "d+bench",
+    "aliases": [
+      "single arm dumbbell row",
+      "دمبل تک خم",
+      "زیر بغل تک دمبل خم",
+      "one arm db row",
+      "dumbbell row",
+      "One-Arm Dumbbell Row"
+    ],
+    "image": "exercises/7.webp?v=587fe810bb"
+  },
+  {
+    "id": 8,
+    "fa": "جلو بازو دمبل",
+    "en": "dumbbell curl",
+    "group": "biceps",
+    "unit": "dumbbell",
+    "tip": "کف دست‌ها رو به جلو و آرنج‌ها کنار تنه باشند. دمبل‌ها را بدون تاب دادن بدن بالا بیاور.",
+    "gear": "d",
+    "aliases": [
+      "dumbbell biceps curl",
+      "Dumbbell Bicep Curl"
+    ],
+    "image": "exercises/8.webp?v=e98c22e498"
+  },
+  {
+    "id": 9,
+    "fa": "جلو بازو چکشی",
+    "en": "hammer curl",
+    "group": "biceps",
+    "unit": "dumbbell",
+    "tip": "کف دست‌ها رو به هم بمانند. با خم کردن آرنج‌ها دمبل‌ها را بالا ببر.",
+    "gear": "d",
+    "aliases": [
+      "dumbbell hammer curl",
+      "Hammer Curls"
+    ],
+    "image": "exercises/9.webp?v=e98c22e498"
+  },
+  {
+    "id": 10,
+    "fa": "اسکوات هالتر",
+    "en": "barbell squat",
+    "group": "legs",
+    "unit": "barbell",
+    "tip": "میله روی عضلات بالای پشت باشد. زانوها هم‌جهت با پنجه‌ها و کف پاها روی زمین بمانند.",
+    "gear": "b+rack",
+    "aliases": [
+      "back squat",
+      "barbell back squat",
+      "اسکوات با هالتر",
+      "Barbell Squat"
+    ],
+    "image": "exercises/10.webp?v=571f0d77cf"
+  },
+  {
+    "id": 11,
+    "fa": "ددلیفت رومانیایی",
+    "en": "Romanian deadlift",
+    "group": "legs",
+    "unit": "barbell",
+    "tip": "زانوها کمی خم باشند. لگن را عقب ببر و میله را نزدیک پاها پایین بیاور. کمر را در حالت طبیعی نگه دار.",
+    "gear": "b",
+    "aliases": [
+      "rdl",
+      "barbell romanian deadlift",
+      "ددلیفت رومانیایی هالتر",
+      "Romanian Deadlift"
+    ],
+    "image": "exercises/11.webp?v=1cea29a578"
+  },
+  {
+    "id": 12,
+    "fa": "ساق پا ایستاده",
+    "en": "standing calf raise",
+    "group": "legs",
+    "unit": "machine",
+    "tip": "با تکیه به یک سطح ثابت، پاشنه‌ها را بالا ببر و آرام پایین بیاور.",
+    "gear": "m",
+    "aliases": [
+      "ساق ایستاده",
+      "Standing Calf Raises"
+    ],
+    "image": "exercises/12.webp?v=802580b823"
+  },
+  {
+    "id": 13,
+    "fa": "پرس سرشانه دمبل",
+    "en": "dumbbell shoulder press",
+    "group": "shoulders",
+    "unit": "dumbbell",
+    "tip": "دمبل‌ها را از دو طرف شانه به بالای سر ببر. کمر را بیش از حد گود نکن.",
+    "gear": "d+bench",
+    "aliases": [
+      "dumbbell overhead press",
+      "Dumbbell Shoulder Press"
+    ],
+    "image": "exercises/13.webp?v=e4cefcb754"
+  },
+  {
+    "id": 14,
+    "fa": "نشر جانب دمبل",
+    "en": "dumbbell lateral raise",
+    "group": "shoulders",
+    "unit": "dumbbell",
+    "tip": "با آرنج کمی خم، دمبل‌ها را از کنار بدن تا ارتفاع شانه بالا بیاور.",
+    "gear": "d",
+    "aliases": [
+      "lateral raise",
+      "نشر از جانب دمبل",
+      "Side Lateral Raise"
+    ],
+    "image": "exercises/14.webp?v=44cf87c470"
+  },
+  {
+    "id": 15,
+    "fa": "کرانچ شکم",
+    "en": "abdominal crunch",
+    "group": "abs",
+    "unit": "body",
+    "tip": "با زانوهای خم و کف پا روی زمین، شانه‌ها را کمی بلند کن. گردن را نکش و آرام برگرد.",
+    "gear": "x",
+    "aliases": [
+      "crunch",
+      "crunches",
+      "کرانچ",
+      "Crunches"
+    ],
+    "image": "exercises/15.webp?v=a715212137"
+  },
+  {
+    "id": 16,
+    "fa": "کرانچ معکوس",
+    "en": "reverse crunch",
+    "group": "abs",
+    "unit": "body",
+    "tip": "با زانوهای خم، لگن را کمی از زمین جدا کن و زانوها را به سمت سینه بیاور. پاها را تاب نده.",
+    "gear": "x",
+    "aliases": [
+      "reverse crunches",
+      "Reverse Crunch"
+    ],
+    "image": "exercises/16.webp?v=9d216a3884"
+  },
+  {
+    "id": 17,
+    "fa": "ددباگ",
+    "en": "dead bug",
+    "group": "abs",
+    "unit": "body",
+    "tip": "به پشت دراز بکش. دست و پای مخالف را آرام باز کن و برگردان. کمر را ثابت نگه دار و سمت دیگر را انجام بده. تکرارها برای هر سمت است.",
+    "gear": "x",
+    "aliases": [
+      "دد باگ",
+      "Dead Bug"
+    ],
+    "image": "exercises/17.webp?v=ea7e04af6d"
+  },
+  {
+    "id": 18,
+    "fa": "پرس پا دستگاه",
+    "en": "leg press",
+    "group": "legs",
+    "unit": "machine",
+    "tip": "کف پاها را روی صفحه نگه دار و بدون بلند شدن لگن، زانوها را خم و باز کن.",
+    "gear": "m",
+    "aliases": [
+      "machine leg press",
+      "پرس پا",
+      "Leg Press"
+    ],
+    "image": "exercises/18.webp?v=d77cd2af7a"
+  },
+  {
+    "id": 19,
+    "fa": "اسکوات جام",
+    "en": "goblet squat",
+    "group": "legs",
+    "unit": "single",
+    "tip": "یک وزنه را نزدیک سینه نگه دار. با زانوها در راستای پنجه‌ها بنشین و بلند شو.",
+    "gear": "k/d",
+    "aliases": [
+      "اسکوات گابلت",
+      "گابلت اسکوات",
+      "dumbbell goblet squat",
+      "Goblet Squat"
+    ],
+    "image": "exercises/19.webp?v=8855fc764f"
+  },
+  {
+    "id": 20,
+    "fa": "جلو پا دستگاه",
+    "en": "leg extension",
+    "group": "legs",
+    "unit": "machine",
+    "tip": "محور چرخش دستگاه را با زانو تنظیم کن و ساق‌ها را آرام بالا ببر.",
+    "gear": "m",
+    "aliases": [
+      "machine leg extension",
+      "Leg Extensions"
+    ],
+    "image": "exercises/20.webp?v=de6b242aac"
+  },
+  {
+    "id": 21,
+    "fa": "پشت پا نشسته",
+    "en": "seated leg curl",
+    "group": "legs",
+    "unit": "machine",
+    "tip": "ران‌ها را ثابت نگه دار. پاشنه‌ها را به سمت زیر صندلی بکش.",
+    "gear": "m",
+    "aliases": [
+      "پشت پا دستگاه نشسته",
+      "Seated Leg Curl"
+    ],
+    "image": "exercises/21.webp?v=84a49e1ed4"
+  },
+  {
+    "id": 22,
+    "fa": "لانج معکوس",
+    "en": "reverse lunge",
+    "group": "legs",
+    "unit": "body",
+    "tip": "یک قدم عقب برو، دو زانو را خم کن و با پای جلو به حالت اول برگرد.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/22.webp?v=81242a04b2"
+  },
+  {
+    "id": 23,
+    "fa": "پل باسن",
+    "en": "glute bridge",
+    "group": "legs",
+    "unit": "body",
+    "tip": "به پشت بخواب، زانوها را خم کن و با فشار کف پا لگن را بالا ببر.",
+    "gear": "x",
+    "aliases": [
+      "Butt Lift (Bridge)"
+    ],
+    "image": "exercises/23.webp?v=5538fc7c4d"
+  },
+  {
+    "id": 24,
+    "fa": "هیپ تراست هالتر",
+    "en": "barbell hip thrust",
+    "group": "legs",
+    "unit": "barbell",
+    "tip": "بالای پشت را به نیمکت تکیه بده. لگن را بدون قوس اضافه در کمر بلند کن.",
+    "gear": "b+bench",
+    "aliases": [
+      "hip thrust",
+      "هیپ تراست",
+      "Barbell Hip Thrust"
+    ],
+    "image": "exercises/24.webp?v=9288cedd42"
+  },
+  {
+    "id": 25,
+    "fa": "اسکوات وزن بدن",
+    "en": "bodyweight squat",
+    "group": "legs",
+    "unit": "body",
+    "tip": "با کف پای ثابت، لگن را پایین بیاور و دوباره بلند شو.",
+    "gear": "x",
+    "aliases": [
+      "air squat",
+      "اسکوات بدون وزنه",
+      "Bodyweight Squat"
+    ],
+    "image": "exercises/25.webp?v=191b1c99da"
+  },
+  {
+    "id": 26,
+    "fa": "شنا سوئدی",
+    "en": "push up",
+    "group": "chest",
+    "unit": "body",
+    "tip": "سر تا پاشنه را در یک خط نگه دار. سینه را به زمین نزدیک کن و بالا بیا.",
+    "gear": "x",
+    "aliases": [
+      "شنا",
+      "شنای سوئدی",
+      "pushups",
+      "Pushups"
+    ],
+    "image": "exercises/26.webp?v=0bbc577629"
+  },
+  {
+    "id": 27,
+    "fa": "پرس سینه دمبل",
+    "en": "dumbbell bench press",
+    "group": "chest",
+    "unit": "dumbbell",
+    "tip": "روی نیمکت صاف، دمبل‌ها را از کنار سینه رو به بالا پرس کن.",
+    "gear": "d+bench",
+    "aliases": [
+      "flat dumbbell press",
+      "dumbbell chest press",
+      "flat dumbbell bench press",
+      "پرس سینه با دمبل",
+      "پرس دمبل سینه",
+      "پرس سینه دمبل تخت",
+      "پرس سینه دمبل صاف",
+      "Dumbbell Bench Press"
+    ],
+    "image": "exercises/27.webp?v=018dddee12"
+  },
+  {
+    "id": 28,
+    "fa": "پرس سینه دستگاه",
+    "en": "machine chest press",
+    "group": "chest",
+    "unit": "machine",
+    "tip": "دسته‌ها را هم‌سطح سینه تنظیم کن و پشت را روی تکیه‌گاه نگه دار.",
+    "gear": "m",
+    "aliases": [
+      "chest press machine",
+      "Machine Bench Press"
+    ],
+    "image": "exercises/28.webp?v=af8cd8b0ad"
+  },
+  {
+    "id": 29,
+    "fa": "پرس بالا سینه هالتر",
+    "en": "incline barbell bench press",
+    "group": "chest",
+    "unit": "barbell",
+    "tip": "میله را به سمت بالای سینه پایین بیاور و در مسیر کنترل‌شده پرس کن.",
+    "gear": "b+bench",
+    "aliases": [
+      "incline bench press",
+      "Barbell Incline Bench Press - Medium Grip"
+    ],
+    "image": "exercises/29.webp?v=c2a8c328be"
+  },
+  {
+    "id": 30,
+    "fa": "بارفیکس",
+    "en": "pull up",
+    "group": "back",
+    "unit": "body",
+    "tip": "با کف دست رو به بیرون، آرنج‌ها را پایین بکش و بدون تاب خوردن بالا برو.",
+    "gear": "bar",
+    "aliases": [
+      "pullups",
+      "Pullups"
+    ],
+    "image": "exercises/30.webp?v=c07a14db3a"
+  },
+  {
+    "id": 31,
+    "fa": "زیربغل هالتر خم",
+    "en": "bent over barbell row",
+    "group": "back",
+    "unit": "barbell",
+    "tip": "از لگن خم شو و با تنهٔ ثابت میله را به سمت شکم بکش.",
+    "gear": "b",
+    "aliases": [
+      "barbell row",
+      "barbell bent over row",
+      "Bent Over Barbell Row"
+    ],
+    "image": "exercises/31.webp?v=2bbf33a6ff"
+  },
+  {
+    "id": 32,
+    "fa": "زیربغل دستگاه",
+    "en": "machine row",
+    "group": "back",
+    "unit": "machine",
+    "tip": "با سینهٔ ثابت، دسته‌ها را به طرف پهلوها بکش و آرام برگردان.",
+    "gear": "m",
+    "aliases": [
+      "seated machine row",
+      "Leverage Iso Row"
+    ],
+    "image": "exercises/32.webp?v=91f7a872e4"
+  },
+  {
+    "id": 33,
+    "fa": "پارویی معکوس",
+    "en": "inverted row",
+    "group": "back",
+    "unit": "body",
+    "tip": "زیر میلهٔ ثابت، بدن را صاف نگه دار و سینه را به طرف میله بکش.",
+    "gear": "bar",
+    "aliases": [
+      "australian pull up",
+      "Inverted Row"
+    ],
+    "image": "exercises/33.webp?v=6a22c4d05b"
+  },
+  {
+    "id": 34,
+    "fa": "جلو بازو هالتر",
+    "en": "barbell curl",
+    "group": "biceps",
+    "unit": "barbell",
+    "tip": "آرنج کنار تنه بماند و میله را بدون تاب دادن بالا بیاور.",
+    "gear": "b",
+    "aliases": [
+      "barbell biceps curl",
+      "Barbell Curl"
+    ],
+    "image": "exercises/34.webp?v=04fd4dba3a"
+  },
+  {
+    "id": 35,
+    "fa": "پشت بازو دمبل خم",
+    "en": "dumbbell triceps kickback",
+    "group": "triceps",
+    "unit": "dumbbell",
+    "tip": "با بالاتنهٔ متمایل، بازو را ثابت نگه دار و آرنج را باز کن.",
+    "gear": "d+bench",
+    "aliases": [
+      "Tricep Dumbbell Kickback"
+    ],
+    "image": "exercises/35.webp?v=78a7706098"
+  },
+  {
+    "id": 36,
+    "fa": "پرس سرشانه هالتر",
+    "en": "barbell overhead press",
+    "group": "shoulders",
+    "unit": "barbell",
+    "tip": "با تنهٔ ثابت، میله را از مقابل شانه‌ها بالای سر ببر.",
+    "gear": "b",
+    "aliases": [
+      "military press",
+      "overhead press",
+      "ohp",
+      "Standing Military Press"
+    ],
+    "image": "exercises/36.webp?v=e732f08ca6"
+  },
+  {
+    "id": 37,
+    "fa": "نشر خم دمبل",
+    "en": "rear delt fly",
+    "group": "shoulders",
+    "unit": "dumbbell",
+    "tip": "از لگن خم شو و دمبل‌ها را با کمی خمیدگی آرنج به طرفین باز کن.",
+    "gear": "d",
+    "aliases": [
+      "reverse dumbbell fly"
+    ],
+    "image": "exercises/37.webp?v=e4ba96bb73"
+  },
+  {
+    "id": 38,
+    "fa": "کرانچ دوچرخه",
+    "en": "bicycle crunch",
+    "group": "abs",
+    "unit": "body",
+    "tip": "شانه را به سمت زانوی مخالف بچرخان و سمت دیگر را تکرار کن.",
+    "gear": "x",
+    "aliases": [
+      "Air Bike"
+    ],
+    "image": "exercises/38.webp?v=6fd81b1925"
+  },
+  {
+    "id": 39,
+    "fa": "بالا آوردن زانو آویزان",
+    "en": "hanging knee raise",
+    "group": "abs",
+    "unit": "body",
+    "tip": "از میله آویزان شو و بدون تاب دادن بدن زانوها را بالا بیاور.",
+    "gear": "bar",
+    "aliases": [],
+    "image": "exercises/39.webp?v=c0d8b509e6"
+  },
+  {
+    "id": 40,
+    "fa": "کرانچ سیم‌کش",
+    "en": "cable crunch",
+    "group": "abs",
+    "unit": "machine",
+    "tip": "طناب را کنار سر نگه دار و دنده‌ها را به سمت لگن نزدیک کن.",
+    "gear": "c",
+    "aliases": [
+      "Cable Crunch"
+    ],
+    "image": "exercises/40.webp?v=02b9979d50"
+  },
+  {
+    "id": 41,
+    "fa": "برد داگ",
+    "en": "bird dog",
+    "group": "abs",
+    "unit": "body",
+    "tip": "در حالت چهار دست و پا، دست و پای مخالف را آرام باز کن و لگن را ثابت نگه دار.",
+    "gear": "x",
+    "aliases": [
+      "پرنده سگ"
+    ],
+    "image": "exercises/41.webp?v=073b28f116"
+  },
+  {
+    "id": 42,
+    "fa": "لانج راه‌رفتنی",
+    "en": "Bodyweight Walking Lunge",
+    "group": "legs",
+    "unit": "body",
+    "tip": "با هر گام زانوها را خم کن و با فشار پای جلو بلند شو.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/42.webp?v=81242a04b2"
+  },
+  {
+    "id": 43,
+    "fa": "لانج دمبل",
+    "en": "Dumbbell Lunges",
+    "group": "legs",
+    "unit": "dumbbell",
+    "tip": "دمبل‌ها را کنار بدن نگه دار و زانوی جلو را هم‌جهت پنجه خم کن.",
+    "gear": "d",
+    "aliases": [],
+    "image": "exercises/43.webp?v=3477539703"
+  },
+  {
+    "id": 44,
+    "fa": "لانج معکوس دمبل",
+    "en": "Dumbbell Rear Lunge",
+    "group": "legs",
+    "unit": "dumbbell",
+    "tip": "یک پا را عقب بگذار و با فشار کف پای جلو برگرد.",
+    "gear": "d",
+    "aliases": [],
+    "image": "exercises/44.webp?v=3477539703"
+  },
+  {
+    "id": 45,
+    "fa": "لانج هالتر",
+    "en": "Barbell Lunge",
+    "group": "legs",
+    "unit": "barbell",
+    "tip": "میله را روی عضلات پشت شانه نگه دار و با تنهٔ ثابت قدم بردار.",
+    "gear": "b+rack",
+    "aliases": [],
+    "image": "exercises/45.webp?v=4d722ba130"
+  },
+  {
+    "id": 46,
+    "fa": "اسکوات دمبل",
+    "en": "Dumbbell Squat",
+    "group": "legs",
+    "unit": "dumbbell",
+    "tip": "دمبل‌ها کنار ران بمانند و پاشنه‌ها از زمین جدا نشوند.",
+    "gear": "d",
+    "aliases": [],
+    "image": "exercises/46.webp?v=341b79f9bc"
+  },
+  {
+    "id": 47,
+    "fa": "اسکوات از جلو هالتر",
+    "en": "Front Barbell Squat",
+    "group": "legs",
+    "unit": "barbell",
+    "tip": "آرنج‌ها را بالا نگه دار و بین دو پا پایین برو.",
+    "gear": "b+rack",
+    "aliases": [],
+    "image": "exercises/47.webp?v=de3cb2dd9b"
+  },
+  {
+    "id": 48,
+    "fa": "هاک اسکوات دستگاه",
+    "en": "Hack Squat",
+    "group": "legs",
+    "unit": "machine",
+    "tip": "پشت را به پشتی تکیه بده و زانوها را هم‌مسیر پنجه‌ها حرکت بده.",
+    "gear": "m",
+    "aliases": [],
+    "image": "exercises/48.webp?v=412c65015d"
+  },
+  {
+    "id": 49,
+    "fa": "ددلیفت هالتر",
+    "en": "Barbell Deadlift",
+    "group": "legs",
+    "unit": "barbell",
+    "tip": "میله را نزدیک ساق نگه دار و هم‌زمان زانو و لگن را باز کن.",
+    "gear": "b",
+    "aliases": [],
+    "image": "exercises/49.webp?v=9b4d8a8d59"
+  },
+  {
+    "id": 50,
+    "fa": "پل باسن با هالتر",
+    "en": "Barbell Glute Bridge",
+    "group": "legs",
+    "unit": "barbell",
+    "tip": "میله را با پد روی لگن بگذار و لگن را بدون قوس کمر بالا ببر.",
+    "gear": "b",
+    "aliases": [],
+    "image": "exercises/50.webp?v=102d292985"
+  },
+  {
+    "id": 51,
+    "fa": "پشت پا خوابیده",
+    "en": "Lying Leg Curls",
+    "group": "legs",
+    "unit": "machine",
+    "tip": "لگن را روی پد ثابت نگه دار و پاشنه‌ها را به سمت باسن بکش.",
+    "gear": "m",
+    "aliases": [],
+    "image": "exercises/51.webp?v=2812486b7b"
+  },
+  {
+    "id": 52,
+    "fa": "ساق پا نشسته دستگاه",
+    "en": "Seated Calf Raise",
+    "group": "legs",
+    "unit": "machine",
+    "tip": "پنجه‌ها روی لبه بمانند و پاشنه‌ها آرام بالا و پایین بروند.",
+    "gear": "m",
+    "aliases": [],
+    "image": "exercises/52.webp?v=ad07a7328b"
+  },
+  {
+    "id": 53,
+    "fa": "خارج ران دستگاه",
+    "en": "Thigh Abductor",
+    "group": "legs",
+    "unit": "machine",
+    "tip": "لگن را ثابت نگه دار و ران‌ها را به دو طرف باز کن.",
+    "gear": "m",
+    "aliases": [],
+    "image": "exercises/53.webp?v=67dd3b3e91"
+  },
+  {
+    "id": 54,
+    "fa": "داخل ران دستگاه",
+    "en": "Thigh Adductor",
+    "group": "legs",
+    "unit": "machine",
+    "tip": "با کنترل زانوها را به هم نزدیک کن و آرام برگرد.",
+    "gear": "m",
+    "aliases": [],
+    "image": "exercises/54.webp?v=94b0b81079"
+  },
+  {
+    "id": 55,
+    "fa": "کیک‌بک باسن چهار دست و پا",
+    "en": "Glute Kickback",
+    "group": "legs",
+    "unit": "body",
+    "tip": "زانوی خم را بدون چرخاندن لگن به سمت بالا ببر.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/55.webp?v=5617b78110"
+  },
+  {
+    "id": 56,
+    "fa": "بالا بردن پا از پهلو",
+    "en": "Side Leg Raises",
+    "group": "legs",
+    "unit": "body",
+    "tip": "با تکیه به صندلی محکم پا را از پهلو بالا ببر و تنه را خم نکن.",
+    "gear": "bench",
+    "aliases": [],
+    "image": "exercises/56.webp?v=19af0a4ea6"
+  },
+  {
+    "id": 57,
+    "fa": "اسکوات پرشی",
+    "en": "Freehand Jump Squat",
+    "group": "legs",
+    "unit": "body",
+    "tip": "از اسکوات کوتاه بپر و با زانوهای نرم فرود بیا.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/57.webp?v=6d066cd5af"
+  },
+  {
+    "id": 58,
+    "fa": "استپ آپ دمبل",
+    "en": "Dumbbell Step Ups",
+    "group": "legs",
+    "unit": "dumbbell",
+    "tip": "کف پا را کامل روی سکوی ثابت قرار بده و با همان پا بالا برو.",
+    "gear": "d+bench",
+    "aliases": [],
+    "image": "exercises/58.webp?v=00289909e7"
+  },
+  {
+    "id": 59,
+    "fa": "گود مورنینگ با کش",
+    "en": "Band Good Morning",
+    "group": "legs",
+    "unit": "single",
+    "tip": "کش را مهار کن و با عقب بردن لگن و ستون فقرات خنثی خم شو.",
+    "gear": "band",
+    "aliases": [],
+    "image": "exercises/59.webp?v=2ee3d6194e"
+  },
+  {
+    "id": 60,
+    "fa": "اسکوات با کش",
+    "en": "Squats - With Bands",
+    "group": "legs",
+    "unit": "single",
+    "tip": "روی وسط کش بایست و دست‌ها را کنار شانه ثابت نگه دار.",
+    "gear": "band",
+    "aliases": [],
+    "image": "exercises/60.webp?v=fa2435d413"
+  },
+  {
+    "id": 61,
+    "fa": "پشت پا نشسته با کش",
+    "en": "Seated Band Hamstring Curl",
+    "group": "legs",
+    "unit": "single",
+    "tip": "کش را جلوی پا محکم کن و پاشنه را زیر صندلی بکش.",
+    "gear": "band",
+    "aliases": [],
+    "image": "exercises/61.webp?v=ea6002c83a"
+  },
+  {
+    "id": 62,
+    "fa": "شنا دست باز",
+    "en": "Push-Up Wide",
+    "group": "chest",
+    "unit": "body",
+    "tip": "دست‌ها کمی بازتر از شانه باشند و بدن یکپارچه پایین برود.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/62.webp?v=0bbc577629"
+  },
+  {
+    "id": 63,
+    "fa": "شنا دست روی نیمکت",
+    "en": "Incline Push-Up",
+    "group": "chest",
+    "unit": "body",
+    "tip": "دست‌ها را روی سطح ثابت بگذار و سینه را به لبه نزدیک کن.",
+    "gear": "bench",
+    "aliases": [],
+    "image": "exercises/63.webp?v=07d95c36ed"
+  },
+  {
+    "id": 64,
+    "fa": "شنا پا روی نیمکت",
+    "en": "Decline Push-Up",
+    "group": "chest",
+    "unit": "body",
+    "tip": "پنجه‌ها را روی نیمکت ثابت بگذار و شکم را سفت نگه دار.",
+    "gear": "bench",
+    "aliases": [],
+    "image": "exercises/64.webp?v=1b34188242"
+  },
+  {
+    "id": 65,
+    "fa": "پرس سینه دمبل روی زمین",
+    "en": "Dumbbell Floor Press",
+    "group": "chest",
+    "unit": "dumbbell",
+    "tip": "وقتی بازوها آرام به زمین رسیدند دمبل‌ها را بالا ببر.",
+    "gear": "d",
+    "aliases": [],
+    "image": "exercises/65.webp?v=6865f5a31e"
+  },
+  {
+    "id": 66,
+    "fa": "قفسه بالا سینه دمبل",
+    "en": "Incline Dumbbell Flyes",
+    "group": "chest",
+    "unit": "dumbbell",
+    "tip": "روی نیمکت شیب‌دار با آرنج کمی خم دست‌ها را به هم نزدیک کن.",
+    "gear": "d+bench",
+    "aliases": [],
+    "image": "exercises/66.webp?v=7153b41f53"
+  },
+  {
+    "id": 67,
+    "fa": "کراس اور سیم‌کش",
+    "en": "Cable Crossover",
+    "group": "chest",
+    "unit": "machine",
+    "tip": "با آرنج نرم دسته‌ها را در یک قوس جلوی سینه جمع کن.",
+    "gear": "c",
+    "aliases": [],
+    "image": "exercises/67.webp?v=9de40ff222"
+  },
+  {
+    "id": 68,
+    "fa": "قفسه سینه با کش",
+    "en": "Cross Over - With Bands",
+    "group": "chest",
+    "unit": "single",
+    "tip": "کش را پشت بدن محکم کن و دست‌ها را با کنترل به جلو بیاور.",
+    "gear": "band",
+    "aliases": [],
+    "image": "exercises/68.webp?v=49b80686de"
+  },
+  {
+    "id": 69,
+    "fa": "پرس بالا سینه دستگاه",
+    "en": "Leverage Incline Chest Press",
+    "group": "chest",
+    "unit": "machine",
+    "tip": "دسته‌ها را از بالای سینه به سمت جلو و بالا فشار بده.",
+    "gear": "m",
+    "aliases": [],
+    "image": "exercises/69.webp?v=af8cd8b0ad"
+  },
+  {
+    "id": 70,
+    "fa": "پرس زیر سینه هالتر",
+    "en": "Decline Barbell Bench Press",
+    "group": "chest",
+    "unit": "barbell",
+    "tip": "پاها را در تکیه‌گاه ثابت کن و میله را به پایین سینه نزدیک کن.",
+    "gear": "b+bench",
+    "aliases": [],
+    "image": "exercises/70.webp?v=90fd07332f"
+  },
+  {
+    "id": 71,
+    "fa": "پرس زیر سینه دمبل",
+    "en": "Decline Dumbbell Bench Press",
+    "group": "chest",
+    "unit": "dumbbell",
+    "tip": "روی نیمکت شیب منفی با مچ صاف دمبل‌ها را بالا ببر.",
+    "gear": "d+bench",
+    "aliases": [],
+    "image": "exercises/71.webp?v=f8e0f48bc8"
+  },
+  {
+    "id": 72,
+    "fa": "بارفیکس دست برعکس",
+    "en": "Chin-Up",
+    "group": "back",
+    "unit": "body",
+    "tip": "کف دست‌ها رو به خودت باشد و بدون تاب خوردن بالا برو.",
+    "gear": "bar",
+    "aliases": [],
+    "image": "exercises/72.webp?v=c07a14db3a"
+  },
+  {
+    "id": 73,
+    "fa": "زیربغل خم جفت دمبل",
+    "en": "Bent Over Two-Dumbbell Row",
+    "group": "back",
+    "unit": "dumbbell",
+    "tip": "از لگن خم شو و هر دو آرنج را به سمت عقب بکش.",
+    "gear": "d",
+    "aliases": [],
+    "image": "exercises/73.webp?v=587fe810bb"
+  },
+  {
+    "id": 74,
+    "fa": "زیربغل دمبل روی میز شیب‌دار",
+    "en": "Dumbbell Incline Row",
+    "group": "back",
+    "unit": "dumbbell",
+    "tip": "سینه را روی پشتی نگه دار و دمبل‌ها را به پهلو بکش.",
+    "gear": "d+bench",
+    "aliases": [],
+    "image": "exercises/74.webp?v=5e18467486"
+  },
+  {
+    "id": 75,
+    "fa": "لت سیم‌کش دست جمع",
+    "en": "Close-Grip Front Lat Pulldown",
+    "group": "back",
+    "unit": "machine",
+    "tip": "دسته را به سمت بالای سینه بکش و تنه را تاب نده.",
+    "gear": "c",
+    "aliases": [],
+    "image": "exercises/75.webp?v=1141ca9622"
+  },
+  {
+    "id": 76,
+    "fa": "زیربغل سیم‌کش دست صاف",
+    "en": "Straight-Arm Pulldown",
+    "group": "back",
+    "unit": "machine",
+    "tip": "با آرنج کمی خم میله را در یک قوس به ران‌ها برسان.",
+    "gear": "c",
+    "aliases": [],
+    "image": "exercises/76.webp?v=3c186b709a"
+  },
+  {
+    "id": 77,
+    "fa": "لت سیم‌کش تک‌دست",
+    "en": "One Arm Lat Pulldown",
+    "group": "back",
+    "unit": "machine",
+    "tip": "آرنج را به سمت پهلو بکش و شانه را بالا نبر.",
+    "gear": "c",
+    "aliases": [],
+    "image": "exercises/77.webp?v=1141ca9622"
+  },
+  {
+    "id": 78,
+    "fa": "سوپرمن",
+    "en": "Superman",
+    "group": "back",
+    "unit": "body",
+    "tip": "دمر بخواب و دست و پا را فقط کمی از زمین جدا کن.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/78.webp?v=a89e63af99"
+  },
+  {
+    "id": 79,
+    "fa": "فیله کمر دستگاه",
+    "en": "Hyperextensions (Back Extensions)",
+    "group": "back",
+    "unit": "machine",
+    "tip": "از لگن خم شو و فقط تا هم‌راستایی تنه و پاها بالا بیا.",
+    "gear": "m",
+    "aliases": [],
+    "image": "exercises/79.webp?v=6c7a435684"
+  },
+  {
+    "id": 80,
+    "fa": "باز کردن کش جلوی سینه",
+    "en": "Band Pull Apart",
+    "group": "shoulders",
+    "unit": "single",
+    "tip": "کش را در ارتفاع سینه به دو طرف بکش و شانه‌ها را پایین نگه دار.",
+    "gear": "band",
+    "aliases": [],
+    "image": "exercises/80.webp?v=27fb80833d"
+  },
+  {
+    "id": 81,
+    "fa": "فیس پول",
+    "en": "Face Pull",
+    "group": "shoulders",
+    "unit": "machine",
+    "tip": "طناب را به‌سمت صورت بکش و دست‌ها را کنار گوش‌ها باز کن.",
+    "gear": "c",
+    "aliases": [],
+    "image": "exercises/81.webp?v=0010345e0e"
+  },
+  {
+    "id": 82,
+    "fa": "نشر جلو دمبل",
+    "en": "Front Dumbbell Raise",
+    "group": "shoulders",
+    "unit": "dumbbell",
+    "tip": "بدون تاب دادن کمر دمبل را تا ارتفاع شانه بالا ببر.",
+    "gear": "d",
+    "aliases": [],
+    "image": "exercises/82.webp?v=8002368087"
+  },
+  {
+    "id": 83,
+    "fa": "شراگ دمبل",
+    "en": "Dumbbell Shrug",
+    "group": "shoulders",
+    "unit": "dumbbell",
+    "tip": "شانه‌ها را مستقیم بالا ببر و از چرخاندن آن‌ها پرهیز کن.",
+    "gear": "d",
+    "aliases": [],
+    "image": "exercises/83.webp?v=60ac9478f4"
+  },
+  {
+    "id": 84,
+    "fa": "شراگ هالتر",
+    "en": "Barbell Shrug",
+    "group": "shoulders",
+    "unit": "barbell",
+    "tip": "بازوها کشیده بمانند و شانه‌ها آرام بالا و پایین بروند.",
+    "gear": "b",
+    "aliases": [],
+    "image": "exercises/84.webp?v=ba967844d0"
+  },
+  {
+    "id": 85,
+    "fa": "نشر جانب با کش",
+    "en": "Lateral Raise - With Bands",
+    "group": "shoulders",
+    "unit": "single",
+    "tip": "وسط کش بایست و دست‌ها را با آرنج نرم تا سطح شانه باز کن.",
+    "gear": "band",
+    "aliases": [],
+    "image": "exercises/85.webp?v=535b4efd5c"
+  },
+  {
+    "id": 86,
+    "fa": "پرس سرشانه با کش",
+    "en": "Shoulder Press - With Bands",
+    "group": "shoulders",
+    "unit": "single",
+    "tip": "روی کش بایست و بدون قوس کمر دست‌ها را بالا ببر.",
+    "gear": "band",
+    "aliases": [],
+    "image": "exercises/86.webp?v=90b9e27e61"
+  },
+  {
+    "id": 87,
+    "fa": "پرس سرشانه دستگاه",
+    "en": "Leverage Shoulder Press",
+    "group": "shoulders",
+    "unit": "machine",
+    "tip": "پشتی را تنظیم کن و دسته‌ها را با مچ صاف بالا ببر.",
+    "gear": "m",
+    "aliases": [],
+    "image": "exercises/87.webp?v=8eb1fda1b0"
+  },
+  {
+    "id": 88,
+    "fa": "جلو بازو دمبل تناوبی",
+    "en": "Dumbbell Alternate Bicep Curl",
+    "group": "biceps",
+    "unit": "dumbbell",
+    "tip": "هر بار یک ساعد را بالا بیاور و آرنج را کنار بدن نگه دار.",
+    "gear": "d",
+    "aliases": [],
+    "image": "exercises/88.webp?v=e98c22e498"
+  },
+  {
+    "id": 89,
+    "fa": "جلو بازو تمرکزی",
+    "en": "Concentration Curls",
+    "group": "biceps",
+    "unit": "dumbbell",
+    "tip": "بازو را به داخل ران تکیه بده و ساعد را بدون تاب بالا ببر.",
+    "gear": "d+bench",
+    "aliases": [],
+    "image": "exercises/89.webp?v=939cc04973"
+  },
+  {
+    "id": 90,
+    "fa": "جلو بازو دمبل روی میز شیب‌دار",
+    "en": "Incline Dumbbell Curl",
+    "group": "biceps",
+    "unit": "dumbbell",
+    "tip": "پشت را تکیه بده و بدون جلو آوردن بازو دمبل را بالا ببر.",
+    "gear": "d+bench",
+    "aliases": [],
+    "image": "exercises/90.webp?v=23242f6cee"
+  },
+  {
+    "id": 91,
+    "fa": "جلو بازو چکشی سیم‌کش",
+    "en": "Cable Hammer Curls - Rope Attachment",
+    "group": "biceps",
+    "unit": "machine",
+    "tip": "دو سر طناب را با کف دست‌های روبه‌هم بالا بکش.",
+    "gear": "c",
+    "aliases": [],
+    "image": "exercises/91.webp?v=e3d89c6ad9"
+  },
+  {
+    "id": 92,
+    "fa": "جلو بازو هالتر دست برعکس",
+    "en": "Reverse Barbell Curl",
+    "group": "biceps",
+    "unit": "barbell",
+    "tip": "کف دست رو به پایین و مچ صاف بماند.",
+    "gear": "b",
+    "aliases": [],
+    "image": "exercises/92.webp?v=04fd4dba3a"
+  },
+  {
+    "id": 93,
+    "fa": "جلو بازو دستگاه",
+    "en": "Machine Bicep Curl",
+    "group": "biceps",
+    "unit": "machine",
+    "tip": "آرنج را هم‌محور دستگاه تنظیم کن و ساعد را جمع کن.",
+    "gear": "m",
+    "aliases": [],
+    "image": "exercises/93.webp?v=040767835a"
+  },
+  {
+    "id": 94,
+    "fa": "جلو بازو هالتر خمیده",
+    "en": "EZ-Bar Curl",
+    "group": "biceps",
+    "unit": "barbell",
+    "tip": "قسمت زاویه‌دار میله را بگیر و آرنج‌ها را ثابت نگه دار.",
+    "gear": "ez",
+    "aliases": [],
+    "image": "exercises/94.webp?v=e98c22e498"
+  },
+  {
+    "id": 95,
+    "fa": "پرس سینه دست جمع",
+    "en": "Close-Grip Barbell Bench Press",
+    "group": "triceps",
+    "unit": "barbell",
+    "tip": "دست‌ها نزدیک عرض شانه باشند و آرنج‌ها نزدیک تنه بمانند.",
+    "gear": "b+bench",
+    "aliases": [],
+    "image": "exercises/95.webp?v=23ac71764d"
+  },
+  {
+    "id": 96,
+    "fa": "پشت بازو طناب بالای سر",
+    "en": "Cable Rope Overhead Triceps Extension",
+    "group": "triceps",
+    "unit": "machine",
+    "tip": "بازوها را کنار سر ثابت کن و آرنج را باز کن.",
+    "gear": "c",
+    "aliases": [],
+    "image": "exercises/96.webp?v=98a0fbe52e"
+  },
+  {
+    "id": 97,
+    "fa": "پشت بازو طناب سیم‌کش",
+    "en": "Triceps Pushdown - Rope Attachment",
+    "group": "triceps",
+    "unit": "machine",
+    "tip": "آرنج ثابت بماند و انتهای حرکت دو سر طناب را جدا کن.",
+    "gear": "c",
+    "aliases": [],
+    "image": "exercises/97.webp?v=6e53a8d876"
+  },
+  {
+    "id": 98,
+    "fa": "پشت بازو دمبل خوابیده",
+    "en": "Lying Dumbbell Tricep Extension",
+    "group": "triceps",
+    "unit": "dumbbell",
+    "tip": "بازوها را عمودی نگه دار و دمبل‌ها را کنار سر پایین بیاور.",
+    "gear": "d+bench",
+    "aliases": [],
+    "image": "exercises/98.webp?v=a00660eb40"
+  },
+  {
+    "id": 99,
+    "fa": "پشت بازو دستگاه",
+    "en": "Machine Triceps Extension",
+    "group": "triceps",
+    "unit": "machine",
+    "tip": "بازوها روی پد بمانند و دسته‌ها را با باز کردن آرنج حرکت بده.",
+    "gear": "m",
+    "aliases": [],
+    "image": "exercises/99.webp?v=aa11e74b29"
+  },
+  {
+    "id": 100,
+    "fa": "کوهنوردی",
+    "en": "Mountain Climbers",
+    "group": "abs",
+    "unit": "body",
+    "tip": "در وضعیت شنا زانوها را یکی‌یکی به سمت سینه بیاور.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/100.webp?v=a317ad7156"
+  },
+  {
+    "id": 101,
+    "fa": "دراز و نشست",
+    "en": "Sit-Up",
+    "group": "abs",
+    "unit": "body",
+    "tip": "با زانوهای خم و گردن آزاد تنه را با کنترل بالا بیاور.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/101.webp?v=17fad3470f"
+  },
+  {
+    "id": 102,
+    "fa": "چرخش روسی",
+    "en": "Russian Twist",
+    "group": "abs",
+    "unit": "body",
+    "tip": "با زانوهای خم تنه را به دو طرف بچرخان و کمر را گرد نکن.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/102.webp?v=80f71ee781"
+  },
+  {
+    "id": 103,
+    "fa": "کرانچ ضربدری",
+    "en": "Cross-Body Crunch",
+    "group": "abs",
+    "unit": "body",
+    "tip": "شانه را به سمت زانوی مخالف ببر و گردن را نکش.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/103.webp?v=6fd81b1925"
+  },
+  {
+    "id": 104,
+    "fa": "کرانچ دست کشیده",
+    "en": "Crunch - Hands Overhead",
+    "group": "abs",
+    "unit": "body",
+    "tip": "دست‌ها را کنار گوش نگه دار و فقط کتف‌ها را بلند کن.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/104.webp?v=879c411327"
+  },
+  {
+    "id": 105,
+    "fa": "کرانچ جمع",
+    "en": "Tuck Crunch",
+    "group": "abs",
+    "unit": "body",
+    "tip": "هم‌زمان کتف‌ها و لگن را کمی بالا بیاور و زانوها را نزدیک سینه بکش.",
+    "gear": "x",
+    "aliases": [],
+    "image": "exercises/105.webp?v=3c99ed93d9"
+  },
+  {
+    "id": 106,
+    "fa": "بالا آوردن پا آویزان",
+    "en": "Hanging Leg Raise",
+    "group": "abs",
+    "unit": "body",
+    "tip": "بدون تاب خوردن پاها را با کنترل از مفصل لگن بالا ببر.",
+    "gear": "bar",
+    "aliases": [],
+    "image": "exercises/106.webp?v=bb47b0c617"
+  },
+  {
+    "id": 107,
+    "fa": "کرانچ دستگاه",
+    "en": "Ab Crunch Machine",
+    "group": "abs",
+    "unit": "machine",
+    "tip": "دنده‌ها را به طرف لگن ببر و با دست‌ها نکش.",
+    "gear": "m",
+    "aliases": [],
+    "image": "exercises/107.webp?v=c7383dd4ad"
+  },
+  {
+    "id": 108,
+    "fa": "پرس پالوف",
+    "en": "Pallof Press",
+    "group": "abs",
+    "unit": "machine",
+    "tip": "پهلوی دستگاه بایست و بدون چرخش تنه دسته را جلو ببر.",
+    "gear": "c",
+    "aliases": [],
+    "image": "exercises/108.webp?v=dfb74b2c16"
+  }
+]

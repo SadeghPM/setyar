@@ -16,7 +16,7 @@ test('preserves training days and unrelated weeks, stores undo',()=>{
  assert.equal(next.plan,plan)
 })
 test('rejects invalid and incomplete plans',()=>{
- for(const bad of ['bad','{}','{"sessions":[]}',JSON.stringify(example).replace('[0,','[99,'),JSON.stringify(example).replace('3,10','0,10'),JSON.stringify(example).replace('[3,2','[0,2')])assert.throws(()=>parsePlan(bad,plan))
+ for(const bad of ['bad','{}','{"sessions":[]}',JSON.stringify(example).replace('[0,','[999,'),JSON.stringify(example).replace('3,10','0,10'),JSON.stringify(example).replace('[3,2','[0,2')])assert.throws(()=>parsePlan(bad,plan))
 })
 test('protects prior logs even when unchecked',()=>{
  const copy=structuredClone(db)

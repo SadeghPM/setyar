@@ -1,15 +1,16 @@
 import {targets,describe,actualLabels} from './intensity'
 import {useState} from 'react'
 import {Search,Plus} from 'lucide-react'
-import {groups,units,key} from './catalog'
+import {groups,units,searchMoves,gearLabels} from './catalog'
 import {loadAdvice} from './load'
 export function ExercisePicker({cat,draft,plan,day,add}){
- const [query,Q]=useState(''),[group,G]=useState('')
+ const [query,Q]=useState(''),[group,G]=useState(''),[gear,T]=useState('')
  const used=new Set(plan.flatMap((s,i)=>(i===day?draft:s).list.map(x=>cat.lookup(x.name)?.id)))
- const items=cat.items().filter(m=>(!group||m.group===group)&&[m.fa,m.en,...m.aliases||[]].some(n=>key(n).includes(key(query))))
+ const items=searchMoves(cat.items(),query,group,gear)
  return <section className="picker">
  <label className="flex"><Search/><input placeholder="جست‌وجوی فارسی یا انگلیسی" value={query} onChange={e=>Q(e.target.value)}/></label>
  <select aria-label="گروه عضلانی" value={group} onChange={e=>G(e.target.value)}><option value="">همهٔ گروه‌ها</option>{Object.entries(groups).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
+ <select aria-label="وسیله" value={gear} onChange={e=>T(e.target.value)}><option value="">همهٔ وسایل</option>{Object.entries(gearLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
  <small>{items.length.toLocaleString('fa-IR')} حرکت</small>
  {items.map(m=><div key={m.id} className="pickRow"><details><summary>{m.fa}</summary><small dir="ltr">{m.en}</small><p>{m.tip||'حرکت شخصی'} · {units[m.unit]}</p></details><button className="record" onClick={()=>add(m.fa)} disabled={used.has(m.id)}>{used.has(m.id)?'در برنامه':<><Plus/>افزودن</>}</button></div>)}
  {!items.length&&<p>حرکتی پیدا نشد. از گزینهٔ «حرکت دلخواه» استفاده کن.</p>}

@@ -1,0 +1,110 @@
+id	sourceId	fa	tip	group	gear	unit	pose	en	aliases	status
+0	Barbell_Bench_Press_-_Medium_Grip	پرس سینه هالتر	میله را به‌آرامی به بخش میانی سینه نزدیک کن و دوباره بالا ببر. کف پاها روی زمین بماند.	chest	b+bench	barbell	press	barbell bench press	bench press|flat barbell bench press|پرس سینه با هالتر	review
+1	Incline_Dumbbell_Press	پرس بالا سینه دمبل	نیمکت را حدود ۳۰ درجه تنظیم کن. دمبل‌ها را از کنار بالای سینه به سمت بالا فشار بده.	chest	d+bench	dumbbell	incline	incline dumbbell press	incline dumbbell bench press|پرس بالاسینه با دمبل	review
+2	Dumbbell_Flyes	قفسه سینه دمبل	با آرنج کمی خم، دست‌ها را تا امتداد سینه باز کن و در یک مسیر قوسی بالا بیاور.	chest	d+bench	dumbbell	fly	dumbbell fly	dumbbell chest fly|فلای سینه دمبل	review
+3	Triceps_Pushdown	پشت بازو سیم‌کش	آرنج‌ها کنار بدن ثابت باشند. با باز کردن آرنج، میله را به سمت ران پایین ببر.	triceps	c	machine	down	cable triceps pushdown	tricep pushdown|triceps pushdown	review
+4	Standing_Dumbbell_Triceps_Extension	پشت بازو دمبل بالای سر	دمبل را با دو دست نگه دار. بازوها کنار سر بمانند و با باز کردن آرنج دمبل را بالا ببر.	triceps	d	single	overhead	overhead triceps extension	dumbbell overhead triceps extension	review
+5	Wide-Grip_Lat_Pulldown	لت سیم‌کش	میله را به سمت بالای سینه بکش و آرنج‌ها را به سمت پایین هدایت کن.	back	c	machine	pull	lat pulldown	cable lat pulldown|لت از جلو	review
+6	Seated_Cable_Rows	قایقی سیم‌کش	تنه ثابت باشد. دسته را به سمت شکم بکش و آرام برگردان.	back	c	machine	row	seated cable row	cable row|قایقی	review
+7	One-Arm_Dumbbell_Row	زیربغل دمبل خم	با دست آزاد به نیمکت تکیه بده. دمبل را نزدیک بدن به سمت لگن بکش.	back	d+bench	dumbbell	bent	one arm dumbbell row	single arm dumbbell row|دمبل تک خم|زیر بغل تک دمبل خم|one arm db row|dumbbell row	review
+8	Dumbbell_Bicep_Curl	جلو بازو دمبل	کف دست‌ها رو به جلو و آرنج‌ها کنار تنه باشند. دمبل‌ها را بدون تاب دادن بدن بالا بیاور.	biceps	d	dumbbell	curl	dumbbell curl	dumbbell biceps curl	review
+9	Hammer_Curls	جلو بازو چکشی	کف دست‌ها رو به هم بمانند. با خم کردن آرنج‌ها دمبل‌ها را بالا ببر.	biceps	d	dumbbell	curl	hammer curl	dumbbell hammer curl	review
+10	Barbell_Squat	اسکوات هالتر	میله روی عضلات بالای پشت باشد. زانوها هم‌جهت با پنجه‌ها و کف پاها روی زمین بمانند.	legs	b+rack	barbell	squat	barbell squat	back squat|barbell back squat|اسکوات با هالتر	review
+11	Romanian_Deadlift	ددلیفت رومانیایی	زانوها کمی خم باشند. لگن را عقب ببر و میله را نزدیک پاها پایین بیاور. کمر را در حالت طبیعی نگه دار.	legs	b	barbell	hinge	Romanian deadlift	rdl|barbell romanian deadlift|ددلیفت رومانیایی هالتر	review
+12	Standing_Calf_Raises	ساق پا ایستاده	با تکیه به یک سطح ثابت، پاشنه‌ها را بالا ببر و آرام پایین بیاور.	legs	m	machine	calf	standing calf raise	ساق ایستاده	review
+13	Dumbbell_Shoulder_Press	پرس سرشانه دمبل	دمبل‌ها را از دو طرف شانه به بالای سر ببر. کمر را بیش از حد گود نکن.	shoulders	d+bench	dumbbell	shoulder	dumbbell shoulder press	dumbbell overhead press	review
+14	Side_Lateral_Raise	نشر جانب دمبل	با آرنج کمی خم، دمبل‌ها را از کنار بدن تا ارتفاع شانه بالا بیاور.	shoulders	d	dumbbell	side	dumbbell lateral raise	lateral raise|نشر از جانب دمبل	review
+15	Crunches	کرانچ شکم	با زانوهای خم و کف پا روی زمین، شانه‌ها را کمی بلند کن. گردن را نکش و آرام برگرد.	abs	x	body	crunch	abdominal crunch	crunch|crunches|کرانچ	review
+16	Reverse_Crunch	کرانچ معکوس	با زانوهای خم، لگن را کمی از زمین جدا کن و زانوها را به سمت سینه بیاور. پاها را تاب نده.	abs	x	body	reverse	reverse crunch	reverse crunches	review
+17	Dead_Bug	ددباگ	به پشت دراز بکش. دست و پای مخالف را آرام باز کن و برگردان. کمر را ثابت نگه دار و سمت دیگر را انجام بده. تکرارها برای هر سمت است.	abs	x	body	bug	dead bug	دد باگ	review
+18	Leg_Press	پرس پا دستگاه	کف پاها را روی صفحه نگه دار و بدون بلند شدن لگن، زانوها را خم و باز کن.	legs	m	machine	legpress	leg press	machine leg press|پرس پا	review
+19	Goblet_Squat	اسکوات جام	یک وزنه را نزدیک سینه نگه دار. با زانوها در راستای پنجه‌ها بنشین و بلند شو.	legs	k/d	single	goblet	goblet squat	اسکوات گابلت|گابلت اسکوات|dumbbell goblet squat	review
+20	Leg_Extensions	جلو پا دستگاه	محور چرخش دستگاه را با زانو تنظیم کن و ساق‌ها را آرام بالا ببر.	legs	m	machine	extend	leg extension	machine leg extension	review
+21	Seated_Leg_Curl	پشت پا نشسته	ران‌ها را ثابت نگه دار. پاشنه‌ها را به سمت زیر صندلی بکش.	legs	m	machine	ham	seated leg curl	پشت پا دستگاه نشسته	review
+22		لانج معکوس	یک قدم عقب برو، دو زانو را خم کن و با پای جلو به حالت اول برگرد.	legs	x	body	lunge	reverse lunge		review
+23	Butt_Lift_Bridge	پل باسن	به پشت بخواب، زانوها را خم کن و با فشار کف پا لگن را بالا ببر.	legs	x	body	bridge	glute bridge		review
+24	Barbell_Hip_Thrust	هیپ تراست هالتر	بالای پشت را به نیمکت تکیه بده. لگن را بدون قوس اضافه در کمر بلند کن.	legs	b+bench	barbell	thrust	barbell hip thrust	hip thrust|هیپ تراست	review
+25	Bodyweight_Squat	اسکوات وزن بدن	با کف پای ثابت، لگن را پایین بیاور و دوباره بلند شو.	legs	x	body	squat	bodyweight squat	air squat|اسکوات بدون وزنه	review
+26	Pushups	شنا سوئدی	سر تا پاشنه را در یک خط نگه دار. سینه را به زمین نزدیک کن و بالا بیا.	chest	x	body	push	push up	شنا|شنای سوئدی|pushups	review
+27	Dumbbell_Bench_Press	پرس سینه دمبل	روی نیمکت صاف، دمبل‌ها را از کنار سینه رو به بالا پرس کن.	chest	d+bench	dumbbell	press	dumbbell bench press	flat dumbbell press|dumbbell chest press|flat dumbbell bench press|پرس سینه با دمبل|پرس دمبل سینه|پرس سینه دمبل تخت|پرس سینه دمبل صاف	review
+28	Machine_Bench_Press	پرس سینه دستگاه	دسته‌ها را هم‌سطح سینه تنظیم کن و پشت را روی تکیه‌گاه نگه دار.	chest	m	machine	chest	machine chest press	chest press machine	review
+29	Barbell_Incline_Bench_Press_-_Medium_Grip	پرس بالا سینه هالتر	میله را به سمت بالای سینه پایین بیاور و در مسیر کنترل‌شده پرس کن.	chest	b+bench	barbell	incline	incline barbell bench press	incline bench press	review
+30	Pullups	بارفیکس	با کف دست رو به بیرون، آرنج‌ها را پایین بکش و بدون تاب خوردن بالا برو.	back	bar	body	hang	pull up	pullups	review
+31	Bent_Over_Barbell_Row	زیربغل هالتر خم	از لگن خم شو و با تنهٔ ثابت میله را به سمت شکم بکش.	back	b	barbell	bent	bent over barbell row	barbell row|barbell bent over row	review
+32	Leverage_Iso_Row	زیربغل دستگاه	با سینهٔ ثابت، دسته‌ها را به طرف پهلوها بکش و آرام برگردان.	back	m	machine	row	machine row	seated machine row	review
+33	Inverted_Row	پارویی معکوس	زیر میلهٔ ثابت، بدن را صاف نگه دار و سینه را به طرف میله بکش.	back	bar	body	inverted	inverted row	australian pull up	review
+34	Barbell_Curl	جلو بازو هالتر	آرنج کنار تنه بماند و میله را بدون تاب دادن بالا بیاور.	biceps	b	barbell	curl	barbell curl	barbell biceps curl	review
+35	Tricep_Dumbbell_Kickback	پشت بازو دمبل خم	با بالاتنهٔ متمایل، بازو را ثابت نگه دار و آرنج را باز کن.	triceps	d+bench	dumbbell	kick	dumbbell triceps kickback		review
+36	Standing_Military_Press	پرس سرشانه هالتر	با تنهٔ ثابت، میله را از مقابل شانه‌ها بالای سر ببر.	shoulders	b	barbell	military	barbell overhead press	military press|overhead press|ohp	review
+37		نشر خم دمبل	از لگن خم شو و دمبل‌ها را با کمی خمیدگی آرنج به طرفین باز کن.	shoulders	d	dumbbell	rear	rear delt fly	reverse dumbbell fly	review
+38	Air_Bike	کرانچ دوچرخه	شانه را به سمت زانوی مخالف بچرخان و سمت دیگر را تکرار کن.	abs	x	body	bike	bicycle crunch		review
+39		بالا آوردن زانو آویزان	از میله آویزان شو و بدون تاب دادن بدن زانوها را بالا بیاور.	abs	bar	body	knee	hanging knee raise		review
+40	Cable_Crunch	کرانچ سیم‌کش	طناب را کنار سر نگه دار و دنده‌ها را به سمت لگن نزدیک کن.	abs	c	machine	kneel	cable crunch		review
+41		برد داگ	در حالت چهار دست و پا، دست و پای مخالف را آرام باز کن و لگن را ثابت نگه دار.	abs	x	body	bird	bird dog	پرنده سگ	review
+42	Bodyweight_Walking_Lunge	لانج راه‌رفتنی	با هر گام زانوها را خم کن و با فشار پای جلو بلند شو.	legs	x	body	lunge			review
+43	Dumbbell_Lunges	لانج دمبل	دمبل‌ها را کنار بدن نگه دار و زانوی جلو را هم‌جهت پنجه خم کن.	legs	d	dumbbell	lunge			review
+44	Dumbbell_Rear_Lunge	لانج معکوس دمبل	یک پا را عقب بگذار و با فشار کف پای جلو برگرد.	legs	d	dumbbell	lunge			review
+45	Barbell_Lunge	لانج هالتر	میله را روی عضلات پشت شانه نگه دار و با تنهٔ ثابت قدم بردار.	legs	b+rack	barbell	lunge			review
+46	Dumbbell_Squat	اسکوات دمبل	دمبل‌ها کنار ران بمانند و پاشنه‌ها از زمین جدا نشوند.	legs	d	dumbbell	squat			review
+47	Front_Barbell_Squat	اسکوات از جلو هالتر	آرنج‌ها را بالا نگه دار و بین دو پا پایین برو.	legs	b+rack	barbell	front			review
+48	Hack_Squat	هاک اسکوات دستگاه	پشت را به پشتی تکیه بده و زانوها را هم‌مسیر پنجه‌ها حرکت بده.	legs	m	machine	squat			review
+49	Barbell_Deadlift	ددلیفت هالتر	میله را نزدیک ساق نگه دار و هم‌زمان زانو و لگن را باز کن.	legs	b	barbell	dead			review
+50	Barbell_Glute_Bridge	پل باسن با هالتر	میله را با پد روی لگن بگذار و لگن را بدون قوس کمر بالا ببر.	legs	b	barbell	bridge			review
+51	Lying_Leg_Curls	پشت پا خوابیده	لگن را روی پد ثابت نگه دار و پاشنه‌ها را به سمت باسن بکش.	legs	m	machine	prone			review
+52	Seated_Calf_Raise	ساق پا نشسته دستگاه	پنجه‌ها روی لبه بمانند و پاشنه‌ها آرام بالا و پایین بروند.	legs	m	machine	seatcalf			review
+53	Thigh_Abductor	خارج ران دستگاه	لگن را ثابت نگه دار و ران‌ها را به دو طرف باز کن.	legs	m	machine	abduct			review
+54	Thigh_Adductor	داخل ران دستگاه	با کنترل زانوها را به هم نزدیک کن و آرام برگرد.	legs	m	machine	adduct			review
+55	Glute_Kickback	کیک‌بک باسن چهار دست و پا	زانوی خم را بدون چرخاندن لگن به سمت بالا ببر.	legs	x	body	donkey			review
+56	Side_Leg_Raises	بالا بردن پا از پهلو	با تکیه به صندلی محکم پا را از پهلو بالا ببر و تنه را خم نکن.	legs	bench	body	abduction			review
+57	Freehand_Jump_Squat	اسکوات پرشی	از اسکوات کوتاه بپر و با زانوهای نرم فرود بیا.	legs	x	body	jump			review
+58	Dumbbell_Step_Ups	استپ آپ دمبل	کف پا را کامل روی سکوی ثابت قرار بده و با همان پا بالا برو.	legs	d+bench	dumbbell	step			review
+59	Band_Good_Morning	گود مورنینگ با کش	کش را مهار کن و با عقب بردن لگن و ستون فقرات خنثی خم شو.	legs	band	single	hinge			review
+60	Squats_-_With_Bands	اسکوات با کش	روی وسط کش بایست و دست‌ها را کنار شانه ثابت نگه دار.	legs	band	single	squat			review
+61	Seated_Band_Hamstring_Curl	پشت پا نشسته با کش	کش را جلوی پا محکم کن و پاشنه را زیر صندلی بکش.	legs	band	single	ham			review
+62	Push-Up_Wide	شنا دست باز	دست‌ها کمی بازتر از شانه باشند و بدن یکپارچه پایین برود.	chest	x	body	push			review
+63	Incline_Push-Up	شنا دست روی نیمکت	دست‌ها را روی سطح ثابت بگذار و سینه را به لبه نزدیک کن.	chest	bench	body	inclinepush			review
+64	Decline_Push-Up	شنا پا روی نیمکت	پنجه‌ها را روی نیمکت ثابت بگذار و شکم را سفت نگه دار.	chest	bench	body	declinepush			review
+65	Dumbbell_Floor_Press	پرس سینه دمبل روی زمین	وقتی بازوها آرام به زمین رسیدند دمبل‌ها را بالا ببر.	chest	d	dumbbell	floor			review
+66	Incline_Dumbbell_Flyes	قفسه بالا سینه دمبل	روی نیمکت شیب‌دار با آرنج کمی خم دست‌ها را به هم نزدیک کن.	chest	d+bench	dumbbell	inclinefly			review
+67	Cable_Crossover	کراس اور سیم‌کش	با آرنج نرم دسته‌ها را در یک قوس جلوی سینه جمع کن.	chest	c	machine	cross			review
+68	Cross_Over_-_With_Bands	قفسه سینه با کش	کش را پشت بدن محکم کن و دست‌ها را با کنترل به جلو بیاور.	chest	band	single	cross			review
+69	Leverage_Incline_Chest_Press	پرس بالا سینه دستگاه	دسته‌ها را از بالای سینه به سمت جلو و بالا فشار بده.	chest	m	machine	chest			review
+70	Decline_Barbell_Bench_Press	پرس زیر سینه هالتر	پاها را در تکیه‌گاه ثابت کن و میله را به پایین سینه نزدیک کن.	chest	b+bench	barbell	decline			review
+71	Decline_Dumbbell_Bench_Press	پرس زیر سینه دمبل	روی نیمکت شیب منفی با مچ صاف دمبل‌ها را بالا ببر.	chest	d+bench	dumbbell	decline			review
+72	Chin-Up	بارفیکس دست برعکس	کف دست‌ها رو به خودت باشد و بدون تاب خوردن بالا برو.	back	bar	body	hang			review
+73	Bent_Over_Two-Dumbbell_Row	زیربغل خم جفت دمبل	از لگن خم شو و هر دو آرنج را به سمت عقب بکش.	back	d	dumbbell	bent			review
+74	Dumbbell_Incline_Row	زیربغل دمبل روی میز شیب‌دار	سینه را روی پشتی نگه دار و دمبل‌ها را به پهلو بکش.	back	d+bench	dumbbell	supported			review
+75	Close-Grip_Front_Lat_Pulldown	لت سیم‌کش دست جمع	دسته را به سمت بالای سینه بکش و تنه را تاب نده.	back	c	machine	pull			review
+76	Straight-Arm_Pulldown	زیربغل سیم‌کش دست صاف	با آرنج کمی خم میله را در یک قوس به ران‌ها برسان.	back	c	machine	straight			review
+77	One_Arm_Lat_Pulldown	لت سیم‌کش تک‌دست	آرنج را به سمت پهلو بکش و شانه را بالا نبر.	back	c	machine	pull			review
+78	Superman	سوپرمن	دمر بخواب و دست و پا را فقط کمی از زمین جدا کن.	back	x	body	super			review
+79	Hyperextensions_Back_Extensions	فیله کمر دستگاه	از لگن خم شو و فقط تا هم‌راستایی تنه و پاها بالا بیا.	back	m	machine	backext			review
+80	Band_Pull_Apart	باز کردن کش جلوی سینه	کش را در ارتفاع سینه به دو طرف بکش و شانه‌ها را پایین نگه دار.	shoulders	band	single	spread			review
+81	Face_Pull	فیس پول	طناب را به‌سمت صورت بکش و دست‌ها را کنار گوش‌ها باز کن.	shoulders	c	machine	face			review
+82	Front_Dumbbell_Raise	نشر جلو دمبل	بدون تاب دادن کمر دمبل را تا ارتفاع شانه بالا ببر.	shoulders	d	dumbbell	raise			review
+83	Dumbbell_Shrug	شراگ دمبل	شانه‌ها را مستقیم بالا ببر و از چرخاندن آن‌ها پرهیز کن.	shoulders	d	dumbbell	shrug			review
+84	Barbell_Shrug	شراگ هالتر	بازوها کشیده بمانند و شانه‌ها آرام بالا و پایین بروند.	shoulders	b	barbell	shrug			review
+85	Lateral_Raise_-_With_Bands	نشر جانب با کش	وسط کش بایست و دست‌ها را با آرنج نرم تا سطح شانه باز کن.	shoulders	band	single	side			review
+86	Shoulder_Press_-_With_Bands	پرس سرشانه با کش	روی کش بایست و بدون قوس کمر دست‌ها را بالا ببر.	shoulders	band	single	military			review
+87	Leverage_Shoulder_Press	پرس سرشانه دستگاه	پشتی را تنظیم کن و دسته‌ها را با مچ صاف بالا ببر.	shoulders	m	machine	shoulder			review
+88	Dumbbell_Alternate_Bicep_Curl	جلو بازو دمبل تناوبی	هر بار یک ساعد را بالا بیاور و آرنج را کنار بدن نگه دار.	biceps	d	dumbbell	curl			review
+89	Concentration_Curls	جلو بازو تمرکزی	بازو را به داخل ران تکیه بده و ساعد را بدون تاب بالا ببر.	biceps	d+bench	dumbbell	focus			review
+90	Incline_Dumbbell_Curl	جلو بازو دمبل روی میز شیب‌دار	پشت را تکیه بده و بدون جلو آوردن بازو دمبل را بالا ببر.	biceps	d+bench	dumbbell	seatedcurl			review
+91	Cable_Hammer_Curls_-_Rope_Attachment	جلو بازو چکشی سیم‌کش	دو سر طناب را با کف دست‌های روبه‌هم بالا بکش.	biceps	c	machine	curl			review
+92	Reverse_Barbell_Curl	جلو بازو هالتر دست برعکس	کف دست رو به پایین و مچ صاف بماند.	biceps	b	barbell	curl			review
+93	Machine_Bicep_Curl	جلو بازو دستگاه	آرنج را هم‌محور دستگاه تنظیم کن و ساعد را جمع کن.	biceps	m	machine	focus			review
+94	EZ-Bar_Curl	جلو بازو هالتر خمیده	قسمت زاویه‌دار میله را بگیر و آرنج‌ها را ثابت نگه دار.	biceps	ez	barbell	curl			review
+95	Close-Grip_Barbell_Bench_Press	پرس سینه دست جمع	دست‌ها نزدیک عرض شانه باشند و آرنج‌ها نزدیک تنه بمانند.	triceps	b+bench	barbell	press			review
+96	Cable_Rope_Overhead_Triceps_Extension	پشت بازو طناب بالای سر	بازوها را کنار سر ثابت کن و آرنج را باز کن.	triceps	c	machine	overhead			review
+97	Triceps_Pushdown_-_Rope_Attachment	پشت بازو طناب سیم‌کش	آرنج ثابت بماند و انتهای حرکت دو سر طناب را جدا کن.	triceps	c	machine	down			review
+98	Lying_Dumbbell_Tricep_Extension	پشت بازو دمبل خوابیده	بازوها را عمودی نگه دار و دمبل‌ها را کنار سر پایین بیاور.	triceps	d+bench	dumbbell	skull			review
+99	Machine_Triceps_Extension	پشت بازو دستگاه	بازوها روی پد بمانند و دسته‌ها را با باز کردن آرنج حرکت بده.	triceps	m	machine	tricep			review
+100	Mountain_Climbers	کوهنوردی	در وضعیت شنا زانوها را یکی‌یکی به سمت سینه بیاور.	abs	x	body	mountain			review
+101	Sit-Up	دراز و نشست	با زانوهای خم و گردن آزاد تنه را با کنترل بالا بیاور.	abs	x	body	sit			review
+102	Russian_Twist	چرخش روسی	با زانوهای خم تنه را به دو طرف بچرخان و کمر را گرد نکن.	abs	x	body	twist			review
+103	Cross-Body_Crunch	کرانچ ضربدری	شانه را به سمت زانوی مخالف ببر و گردن را نکش.	abs	x	body	bike			review
+104	Crunch_-_Hands_Overhead	کرانچ دست کشیده	دست‌ها را کنار گوش نگه دار و فقط کتف‌ها را بلند کن.	abs	x	body	long			review
+105	Tuck_Crunch	کرانچ جمع	هم‌زمان کتف‌ها و لگن را کمی بالا بیاور و زانوها را نزدیک سینه بکش.	abs	x	body	tuck			review
+106	Hanging_Leg_Raise	بالا آوردن پا آویزان	بدون تاب خوردن پاها را با کنترل از مفصل لگن بالا ببر.	abs	bar	body	legup			review
+107	Ab_Crunch_Machine	کرانچ دستگاه	دنده‌ها را به طرف لگن ببر و با دست‌ها نکش.	abs	m	machine	seatabs			review
+108	Pallof_Press	پرس پالوف	پهلوی دستگاه بایست و بدون چرخش تنه دسته را جلو ببر.	abs	c	machine	pallof			review

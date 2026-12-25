@@ -9,8 +9,8 @@ const cat=catalog()
 const extra={id:'new1',en:'Bulgarian split squat',fa:'اسکوات بلغاری',group:'legs',unit:'body',tip:'پای عقب را روی تکیه‌گاه ثابت بگذار.'}
 const response={sessions:[[['new1',3,10],[0,2,8]],[[7,3,10],[15,3,12]],[[12,3,10],[6,3,10]]],newExercises:[extra]}
 const parse=(r,d=db)=>parsePlan(JSON.stringify(r),plan,{},{},d)
-test('42 distinct movements, normalized multilingual aliases, distinct equipment and angles',()=>{
- assert.equal(cat.items().length,42)
+test('109 distinct movements, normalized multilingual aliases, distinct equipment and angles',()=>{
+ assert.equal(cat.items().length,109)
  for(const m of cat.items())assert.equal(cat.lookup(m.fa).id,m.id)
  assert.equal(cat.lookup('DB bench-press').id,cat.lookup('پرس سينه‌ دمبل').id)
  assert.notEqual(cat.lookup('DB bench press').id,cat.lookup('incline dumbbell press').id)
@@ -20,7 +20,7 @@ test('new AI movement survives JSON storage and is available to future prompts, 
  const next=JSON.parse(JSON.stringify(applyPlan(db,1,parse(response))))
  const saved=catalog(next).lookup(extra.en)
  assert.equal(saved.fa,extra.fa)
- assert.equal(catalog(next).items().length,43)
+ assert.equal(catalog(next).items().length,110)
  assert.ok(promptFor(next,plan).includes(saved.id))
  const repeat=applyPlan(next,2,parse(response,next))
  assert.equal(Object.keys(repeat.moves).length,1)

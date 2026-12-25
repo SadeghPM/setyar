@@ -1,3 +1,4 @@
+import {exerciseImage} from './images.js'
 import {sync,read} from '../app/journal.js'
 const root=new URL(self.registration.scope).pathname,prefix='setyar:'+root+':'
 const cacheName=prefix+BUILD
@@ -19,6 +20,8 @@ const cached=async path=>(await (await caches.open(cacheName)).match(path))||fet
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url)
  if(req.method!=='GET'||u.origin!==location.origin)return
+ const image=exerciseImage(req,self.registration.scope)
+ if(image){event.respondWith(image);return}
  if(req.mode==='navigate'&&(u.pathname===root||u.pathname===root+'index.html')){
   event.respondWith((async()=>{
    try{

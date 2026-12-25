@@ -1,0 +1,34 @@
+// Deliberately separate from the journal, prompts, URLs and persistent storage.
+let key=''
+export const setGoogleKey=value=>{key=value.trim()}
+export const hasGoogleKey=()=>!!key
+export const googleModels=['gemini-3.8-flash','gemini-3.5-flash-lite']
+export const googleModel=cfg=>googleModels.includes(cfg?.googleModel)?cfg.googleModel:googleModels[0]
+
+export async function askGoogle(prompt,cfg,json=false){
+ if(!key)throw Error('کلید Google AI Studio را وارد کن.')
+ if(globalThis.navigator?.onLine===false)throw Error('برای استفاده از گوگل به اینترنت وصل شو.')
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),90000)
+ let response,data
+ try{
+  response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+googleModel(cfg)+':generateContent',{
+   method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal,
+   headers:{'Content-Type':'application/json','x-goog-api-key':key},
+   body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],...(json?{generationConfig:{responseMimeType:'application/json'}}:{})})
+  })
+  data=await response.json().catch(()=>null)
+ }catch{
+  throw Error(controller.signal.aborted?'زمان پاسخ گوگل تمام شد. دوباره تلاش کن.':'اتصال به گوگل برقرار نشد. اینترنت و دسترسی به سرویس را بررسی کن.')
+ }finally{clearTimeout(timer)}
+ if(!response.ok){
+  if([401,403].includes(response.status)||data?.error?.details?.some?.(x=>x.reason==='API_KEY_INVALID'))throw Error('کلید یا مجوز دسترسی به Gemini را در Google AI Studio بررسی کن.')
+  if(response.status===429)throw Error('سهمیه یا محدودیت درخواست گوگل پر شده است. بعداً تلاش کن.')
+  if(response.status===404)throw Error('این مدل در دسترس نیست. مدل دیگری را در تنظیمات مربی انتخاب کن.')
+  throw Error('گوگل درخواست را نپذیرفت. کلید و مدل را بررسی کن یا بعداً تلاش کن.')
+ }
+ const candidate=data?.candidates?.[0]
+ const answer=candidate?.content?.parts?.filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('').trim()
+ if(!answer||(candidate.finishReason&&candidate.finishReason!=='STOP'))throw Error('پاسخ کامل از گوگل دریافت نشد. درخواست را بررسی کن.')
+ return answer
+}

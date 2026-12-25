@@ -1,5 +1,4 @@
 export const models=[
- ['openrouter:z-ai/glm-5.3:free','GLM-5.3 · رایگان'],
  ['openrouter:google/gemma-4-31b-it:free','Gemma 4 31B · رایگان'],
  ['openai/gpt-5.4-mini','GPT-5.4 mini · از اعتبار حساب'],
  ['openai/gpt-4.1-mini','GPT-4.1 mini · از اعتبار حساب']

@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {allPlans,started} from './planHistory'
-const types={saved:'برنامه هفته',previous:'نسخه قبلی',local:'مدل روی دستگاه',puter:'مربی آنلاین',manual:'پاسخ واردشده',edit:'ویرایش دستی',restore:'بازگردانی',reuse:'استفاده مجدد'}
+const types={saved:'برنامه هفته',previous:'نسخه قبلی',local:'مدل روی دستگاه',google:'Google AI Studio',puter:'مربی آنلاین',manual:'پاسخ واردشده',edit:'ویرایش دستی',restore:'بازگردانی',reuse:'استفاده مجدد'}
 export default function HistoryView({db,week,days,fmt,date,fa,reuse,busy,openLogs,children}){
  const [view,setView]=useState(openLogs?'logs':'plans')
  const [confirm,ask]=useState(null)

@@ -8,7 +8,7 @@ Persian, right-to-left workout planner and offline PWA for three sessions each w
 
 Save your goals, training experience, gym or home setting, style, time and notes in پروفایل.
 Select a week and open مربی هوشمند. The initial routine is a fixed example. Generation is on demand.
-Choose a browser model, Puter (online, account and possible charges), or copy the generated prompt into a chatbot and paste its JSON response. A browser without local AI can use either of the other methods. No API key goes into this repo.
+Choose a browser model, Google AI Studio, Puter (online, account and possible charges), or copy the generated prompt into a chatbot and paste its JSON response. A browser without local AI can use either of the other methods. No API key goes into this repo.
 
 The planner uses your saved preferences and notes. Body measurements and recent sessions are optional. Inspect the complete prompt before using an online service. Enabling Puter loads third-party code in the app and sends the prompt to Puter and the selected model provider. Avoid sensitive information. The local model may need an initial download. The library includes 42 movements with form cues, including 18 with diagrams. Plans contain three sessions. Custom exercise names are included in planner requests. Validation checks the data format, exercise IDs, sets and reps. For full body it checks for leg, push and pull movements. When abs are requested every session, each must include a core exercise. Review suitability before exercising.
 
@@ -42,6 +42,10 @@ Coach responses use `[id,sets,reps,targetRpe]` for every movement. The last work
 
 ### Puter models and exercise guides
 
-GLM-5.3 and Gemma 4 31B use explicit free variants. Availability and quotas can change. No automatic switch to a paid model. GPT models can use account credits. The coach supports automatic detection or explicit inclusion/exclusion of abs across all three sessions.
+Gemma 4 31B uses an explicit free variant. Availability and quotas can change. No automatic switch to a paid model. GPT models can use account credits. The coach supports automatic detection or explicit inclusion/exclusion of abs across all three sessions.
 
-Opening a form page does not trigger an AI request. Request a short Persian guide once via Puter using the saved model. The guide prompt includes exercise names only. Guides are stored in the journal by exercise ID and available offline after saving.
+Opening a form page does not trigger an AI request. Request a short Persian guide once via Google or Puter using the saved model. The guide prompt includes exercise names only. Guides are stored in the journal by exercise ID and available offline after saving.
+
+### Google AI Studio
+
+Select Google AI Studio in the coach and enter a personal Gemini API key. Saving the provider also selects it for new exercise guides. The key stays in page memory until cleared or reloaded. Setyar sends it directly to Google in a request header. Browser scripts and extensions can access browser-side keys, so use a separate restricted key on a trusted device. Never enter it in profile notes or commit it. Requests consume your Google quota and may incur charges.

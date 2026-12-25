@@ -17,8 +17,8 @@ test('Puter sends the selected free route and makes no paid retry',async t=>{
  globalThis.window={puter}
  t.after(()=>{delete globalThis.window;if(original)Object.defineProperty(globalThis,'navigator',original);else delete globalThis.navigator})
  assert.equal(await askPuter('test'),cue)
- await assert.rejects(askPuter('test',{model:models[1][0]}))
- assert.deepEqual(calls,models.slice(0,2).map(([id])=>id))
+ await assert.rejects(askPuter('test',{model:models[0][0]}))
+ assert.deepEqual(calls,[models[0][0],models[0][0]])
  assert.ok(calls.every(id=>id.endsWith(':free')))
  assert.equal(modelFor({model:'unrecognized'}),models[0])
 })

@@ -44,7 +44,7 @@ export default function Coach({db,week,plan,period,persist,busy,B}){
     model=await timed(window.LanguageModel.create({expectedOutputs:[{type:'text',languages:['en']}]}))
     answer=await timed(model.prompt(prompt))
    }
-   const next=applyPlan(db,week,parsePlan(answer,plan,db.profile,cfg),cfg.provider)
+   const next=applyPlan(db,week,parsePlan(answer,plan,db.profile,cfg,db),cfg.provider)
    A('');await persist({...next,coach:cfg},true)
   }catch(e){A(/[آ-ی]/.test(e.message)?e.message:'تولید انجام نشد. دسترسی مدل، اتصال و اعتبار حساب را بررسی کن. برنامه قبلی حفظ شد.')}
   finally{model?.destroy();B(false)}
@@ -55,7 +55,7 @@ export default function Coach({db,week,plan,period,persist,busy,B}){
  <label>روش تولید<select value={cfg.provider} onChange={e=>change('provider',e.target.value)}>
  <option value="local">مدل روی دستگاه</option><option value="puter">آنلاین با Puter و GPT-4.1 mini</option><option value="manual">ورود پاسخ از چت‌بات دیگر</option></select></label>
  <label>درخواست از مربی<textarea maxLength={500} placeholder="مثلاً تمرین کوتاه‌تر و تمرکز بیشتر روی پا" value={cfg.notes} onChange={e=>change('notes',e.target.value)}/></label>
- <small>اهداف، ترجیحات و یادداشت‌های پروفایل ذخیره‌شده در درخواست قرار می‌گیرند.</small>
+ <small>مدل می‌تواند حرکت جدید اضافه کند. هر حرکت فقط یک بار در هفته می‌آید. نام حرکات شخصی، اهداف، ترجیحات و یادداشت‌های پروفایل در درخواست قرار می‌گیرند.</small>
  {['body','history'].map((k,i)=><label className="tick" key={k}><input type="checkbox" checked={cfg[k]} onChange={e=>change(k,e.target.checked)}/>{i?'استفاده از شش جلسهٔ اخیر':'استفاده از مشخصات بدنی'}</label>)}
  <details open={manual}><summary>مشاهدهٔ درخواست کامل</summary><textarea dir="ltr" readOnly value={prompt}/><button className="guide" onClick={()=>navigator.clipboard.writeText(prompt).then(()=>A('کپی شد')).catch(()=>A('متن را دستی کپی کن.'))}><Copy/>کپی درخواست</button></details>
  {manual&&<label>پاسخ JSON<textarea dir="ltr" value={raw} onChange={e=>R(e.target.value)}/></label>}

@@ -1,4 +1,4 @@
-export const cleanPlan=plan=>plan.map(s=>({...s,list:s.list.map(({done,log,...exercise})=>exercise)}))
+export const cleanPlan=plan=>plan.map(s=>({...s,list:s.list.map(({done,log,effort,...exercise})=>exercise)}))
 export const started=plan=>plan.some(s=>s.list.some(x=>x.done||x.log))
 export function allPlans(db){
  const out={...db.planHistory}

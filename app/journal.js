@@ -14,7 +14,7 @@ function deserialize(json){
  const {photos=[],...rest}=JSON.parse(json)
  return JSON.parse(JSON.stringify(rest),(k,v)=>k==='pic'&&typeof v==='number'?photos[v]:v)
 }
-const initial={plan:['سینه و پشت بازو','زیربغل و جلو بازو','پا و سرشانه'].map((title,i)=>({title,day:i*2,list:Array.from({length:5},(_,j)=>({name:names[i*5+j],sets:[4,3,3,3,3][j],reps:[10,10,12,12,15][j]}))})),weeks:{}}
+const initial={plan:['سینه و پشت بازو','زیربغل و جلو بازو','پا و سرشانه'].map((title,i)=>({title,day:i*2,list:Array.from({length:5},(_,j)=>({name:names[i*5+j],sets:[4,3,3,3,3][j],reps:[10,10,12,12,15][j],rpe:[7,7,7,7,6][j]}))})),weeks:{}}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x)
 export function merge(base,local,remote,choice){

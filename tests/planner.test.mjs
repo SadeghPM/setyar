@@ -52,3 +52,24 @@ test('keeps all plan versions, including previous weeks, undo and alternate prov
  assert.deepEqual(records.filter(x=>x.week===2).map(x=>x.type),['saved','manual','local','puter','restore'])
  assert.equal(records.filter(x=>x.week===1).length,2)
 })
+test('coach prompt and parser enforce per-exercise intensity and selected ceiling',()=>{
+ const cfg={maxRpe:7,provider:'local'}
+ const prompt=promptFor(db,plan,cfg)
+ assert.ok(prompt.includes('[id,sets,reps,targetRpe]'))
+ const raw=prompt.split('\n').find(line=>line.startsWith('{"sessions"'))
+ const result=parsePlan(raw,plan,{},cfg)
+ assert.deepEqual(result[0].list.map(x=>x.rpe),[7,7,7,6])
+ for(const bad of [8,5,6.5,null,'7']){
+  const data=JSON.parse(raw)
+  data.sessions[0][0][3]=bad
+  assert.throws(()=>parsePlan(JSON.stringify(data),plan,{},cfg))
+ }
+ assert.throws(()=>parsePlan(JSON.stringify(example),plan,{},cfg))
+ assert.equal(generated[0].list[0].rpe,7)
+})
+test('actual effort and original target are shared only with history enabled',()=>{
+ const copy=structuredClone(db)
+ Object.assign(copy.weeks[1][0].list[0],{done:true,effort:'rpe8',loggedTarget:7,rpe:6})
+ assert.ok(!promptFor(copy,plan).includes('"actualRpe":8'))
+ assert.ok(promptFor(copy,plan,{history:true}).includes('"targetRpe":7,"actualRpe":8'))
+})

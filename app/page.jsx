@@ -3,6 +3,7 @@ import {privateSync} from './config.js'
 import {catalog,normalizeSession} from './catalog'
 import {ExercisePicker,WeightCoach} from './Training'
 import {loadAdvice} from './load'
+import {targetOf,actualText,targets,describe,reserve,titles} from './intensity'
 import HistoryView from './History'
 import {archive} from './planHistory'
 import {applyPlan} from './planner'
@@ -81,7 +82,7 @@ async function save(next,edit=false,moves=db.moves||{}){
  if(busy)return
  let weeks={...db.weeks,[week]:next},base=db.plan
  if(edit&&week>=start()){
- base=structuredClone(db.plan);base.forEach((s,j)=>s.day=next[j].day);base[day]={...next[day],list:next[day].list.map(({log,done,effort,...rest})=>rest)}
+ base=structuredClone(db.plan);base.forEach((s,j)=>s.day=next[j].day);base[day]={...next[day],list:next[day].list.map(({log,done,effort,loggedTarget,...rest})=>rest)}
  if(week>start()&&!weeks[start()])weeks[start()]=db.plan
  }
  return persist({...db,moves,plan:base,weeks,planHistory:archive(db,week,next,edit?'edit':'log')})
@@ -102,7 +103,7 @@ const swap=plan.findIndex((s,j)=>j!==day&&s.day===draft.day)
 let next=structuredClone(plan);if(swap>=0)next[swap].day=session.day;try{const result=normalizeSession(draft,db,day,plan);next[day]=result.session;save(next,true,result.moves)}catch(e){A(e.message)}}
 function addMove(name){
  const list=[...draft.list],blank=list.findIndex(x=>!x.name.trim())
- const row={name,sets:3,reps:10}
+ const row={name,sets:3,reps:10,rpe:7}
  if(blank<0)list.push(row);else list[blank]=row
  F({...draft,list});A('');M('edit')
 }
@@ -120,9 +121,9 @@ return <><header><div className="wrap flex"><b className="brand"><img src="./fav
 <div className="heroActions"><button className="primary" onClick={()=>done===list.length?(setOpenLogs(true),P(2)):open(list.findIndex(x=>!x.done))}>{done===list.length?<Check/>:<Play fill="currentColor"/>}{done===list.length?'مشاهده نتیجه':done?'ادامه تمرین':'شروع تمرین'}</button><button className="ai" onClick={()=>M('coach')}><Sparkles/>مربی هوشمند</button></div>
 </section>
 <div className="flex sub"><h2>حرکات تمرین</h2><small>{fa(done)} از {fa(list.length)}</small><div className="track"><div style={{width:done/list.length*100+'%'}}/></div><button onClick={edit}><Pencil/>ویرایش برنامه</button></div>
-{list.map((x,j)=><article className={x.done?'done':''} key={j}><button className="thumb" aria-label={'راهنمای '+x.name} onClick={()=>open(j,'guide')}><Figure x={x} end={j%2===1}/></button><button className="detail" onClick={()=>open(j)}><strong>{x.name}</strong><span>{x.log?fa(x.log.length)+' ست · '+fa(Math.max(...x.log.map(l=>+l.w)))+' کیلوگرم':fa(x.sets)+' ست × '+fa(x.reps)+' تکرار'}</span>{!x.log&&<small className="suggested">{loadAdvice({db,cat,week,day:session.day,x}).label}</small>}</button>
+{list.map((x,j)=><article className={x.done?'done':''} key={j}><button className="thumb" aria-label={'راهنمای '+x.name} onClick={()=>open(j,'guide')}><Figure x={x} end={j%2===1}/></button><button className="detail" onClick={()=>open(j)}><strong>{x.name}</strong><span className="rpeLine" data-level={targetOf(x)}>شدت {fa(targetOf(x))} از ۱۰ · {titles[targetOf(x)]}</span><span>{x.log?fa(x.log.length)+' ست · '+fa(Math.max(...x.log.map(l=>+l.w)))+' کیلوگرم':fa(x.sets)+' ست × '+fa(x.reps)+' تکرار'}</span>{!x.log&&<small className="suggested">{loadAdvice({db,cat,week,day:session.day,x}).label}</small>}</button>
 <button aria-label="روش اجرا" className="guide" onClick={()=>open(j,'guide')}><BookOpen/><span>روش اجرا</span></button><button className="record" onClick={()=>open(j)}>{x.log?<Pencil/>:<Plus/>}{x.log?'ویرایش':'ثبت ست'}</button><button className="check" disabled={busy} aria-label={'انجام '+x.name} aria-pressed={!!x.done} onClick={()=>patch(j,{done:!x.done})}><Check/></button></article>)}
-</>:page===2?<HistoryView {...{db,week,days,fmt,date,fa,busy,openLogs}} reuse={async selected=>{if(await persist(applyPlan(db,week,selected,'reuse'))){D(0);P(0)}}}>{history.length?history.map(s=><section className="panel" key={s.date}><div className="flex"><h3>{s.title}</h3><span>{fmt(s.date,true)}</span></div>{s.entries.map((x,j)=><p key={j}>{x.name} · {x.log?x.log.map(l=>fa(l.w)+' کیلو × '+fa(l.r)).join('، '):'انجام شد'}</p>)}<button className="record" onClick={()=>{W(s.t);D(s.j);P(0)}}>نمایش جلسه</button></section>):<p>با علامت زدن هر حرکت، سابقهٔ آن اینجا نمایش داده می‌شود.</p>}</HistoryView>:<><h1>روند پیشرفت</h1><section className="panel">جلسات کامل‌شده‌  <b>{fa(history.filter(s=>s.entries.length===s.list.length).length)}</b>　 حرکات انجام‌شده  <b>{fa(history.reduce((n,s)=>n+s.entries.length,0))}</b></section>
+</>:page===2?<HistoryView {...{db,week,days,fmt,date,fa,busy,openLogs}} reuse={async selected=>{if(await persist(applyPlan(db,week,selected,'reuse'))){D(0);P(0)}}}>{history.length?history.map(s=><section className="panel" key={s.date}><div className="flex"><h3>{s.title}</h3><span>{fmt(s.date,true)}</span></div>{s.entries.map((x,j)=><p key={j}>{x.name} · {x.log?x.log.map(l=>fa(l.w)+' کیلو × '+fa(l.r)).join('، '):'انجام شد'}{(x.loggedTarget||x.rpe||x.effort)&&<small className="effortHistory">{(x.loggedTarget||x.rpe)?'شدت هدف '+fa(x.loggedTarget??x.rpe)+' از ۱۰':''}{x.effort?' · شدت واقعی '+actualText(x.effort):''}</small>}</p>)}<button className="record" onClick={()=>{W(s.t);D(s.j);P(0)}}>نمایش جلسه</button></section>):<p>با علامت زدن هر حرکت، سابقهٔ آن اینجا نمایش داده می‌شود.</p>}</HistoryView>:<><h1>روند پیشرفت</h1><section className="panel">جلسات کامل‌شده‌  <b>{fa(history.filter(s=>s.entries.length===s.list.length).length)}</b>　 حرکات انجام‌شده  <b>{fa(history.reduce((n,s)=>n+s.entries.length,0))}</b></section>
 {choices.length?<><select value={selected} onChange={e=>T(e.target.value)}>{choices.map(x=><option key={x}>{x}</option>)}</select><section className="panel"><h3>بیشترین وزنه در هر جلسه (کیلوگرم)</h3><div className="chart">{stats.slice(0,10).map((s,j)=><div key={j}>{fa(s.max)}<div style={{height:4+130*s.max/Math.max(1,...stats.map(y=>y.max))}}/>{fmt(s.date)}</div>)}</div></section>{stats.map((s,j)=><section className="panel" key={j}>{fmt(s.date,true)} · {fa(s.reps)} تکرار · حجم تمرین {fa(s.volume)} کیلوگرم</section>)}</>:<p>برای دیدن نمودار، وزنه و تکرار یک حرکت را ثبت کن.</p>}</>}
 </main>
 {modal&&<div className="shade" onClick={()=>!busy&&M(modal==='library'?'edit':'')}><section className="modal" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="flex"><h2>{modal==='library'?'کتابخانهٔ حرکات':modal==='coach'?'مربی هوشمند':modal==='sync'?(privateSync?'همگام‌سازی':'ذخیره روی دستگاه'):modal==='edit'?'ویرایش جلسه '+order[day]:modal==='timer'?'تایمر استراحت':item?.name}</h2><button aria-label="بستن" disabled={busy} onClick={()=>M(modal==='library'?'edit':'')}><X/></button></div>
@@ -138,19 +139,21 @@ return <><header><div className="wrap flex"><b className="brand"><img src="./fav
 <button className="primary" onClick={()=>{M('');refresh()}}><RefreshCw/>همگام‌سازی اکنون</button></>}</div>:modal==='timer'?<><h1 style={{textAlign:'center'}}>{fa(time)} ثانیه</h1><div className="flex">{[60,90,120,0].map(t=><button key={t} className="record" onClick={()=>H(t)}>{t?fa(t):'توقف'}</button>)}</div></>:modal==='guide'?<>{names.includes(item.name)?<><div className="flex poses">{['شروع','پایان'].map((v,i)=><div key={i}><Figure x={item} end={i===1}/>{v}</div>)}</div><p>{tips[names.indexOf(item.name)]}</p></>:<>{item.pic&&<div className="custom"><Figure x={item}/></div>}<p>{cat.lookup(item.name)?.tip||'برای این حرکت در ویرایش برنامه تصویر اضافه کن.'}</p><small>{cat.lookup(item.name)?.en}</small></>}<button className="primary" onClick={()=>M('log')}>ثبت ست‌ها</button></>:modal==='log'?<>
 <button className="guide" onClick={()=>M('guide')}><BookOpen/>روش اجرا</button>
 <p>هدف تمرین · {fa(item.sets)} ست × {fa(item.reps)} تکرار</p>
+<div className="targetBox"><b>شدت هدف · {fa(targetOf(item))} از ۱۰ ({titles[targetOf(item)]})</b><div>در پایان آخرین ست اصلی، باید بتوانی {reserve(targetOf(item))} با فرم درست انجام بدهی.</div></div>
 <WeightCoach db={db} cat={cat} week={week} day={session.day} x={item} Field={Field} rows={rows} R={R} effort={effort} setEffort={setEffort}/>
 <div className="grid">ست<span>وزنه (کیلوگرم)</span><span>تکرار</span></div>
 {rows.map((l,j)=><div className="grid" key={j}>{fa(j+1)}{['w','r'].map(k=><Field key={k} label={k==='w'?'وزنه':'تکرار'} decimal={k==='w'} value={l[k]} onChange={v=>R(rows.map((q,n)=>n===j?{...q,[k]:v}:q))}/>)}<button disabled={rows.length===1} onClick={()=>R(rows.filter((_,n)=>n!==j))}><Trash2/></button></div>)}
 <button className="guide" disabled={rows.length>=50} onClick={()=>R([...rows,{...rows.at(-1)}])}><Plus/>افزودن ست</button>
 <small>برای حرکت بدون وزنه، عدد صفر وارد کن. برای دمبل، وزن هر دست و برای هالتر، وزن کل را بنویس.</small>
-<button className="primary" disabled={busy} onClick={()=>rows.some(l=>l.w===''||!Number.isFinite(+l.w)||+l.r<1)?A('وزنه و تکرار همهٔ ست‌ها را وارد کن.'):patch(idx,{log:rows,effort,done:true})}><Check/>ثبت و تکمیل حرکت</button></>:<>
+<button className="primary" disabled={busy} onClick={()=>rows.some(l=>l.w===''||!Number.isFinite(+l.w)||+l.r<1)?A('وزنه و تکرار همهٔ ست‌ها را وارد کن.'):patch(idx,{log:rows,effort,loggedTarget:item.loggedTarget??targetOf(item),done:true})}><Check/>ثبت و تکمیل حرکت</button></>:<>
 <Summary p={db.profile}/><label>عنوان جلسه<input value={draft.title} maxLength={60} onChange={e=>F({...draft,title:e.target.value})}/></label>
 <label>روز تمرین<select value={draft.day} onChange={e=>F({...draft,day:+e.target.value})}>{days.map((d,i)=><option value={i} key={i}>{d}</option>)}</select>{draft.day!==session.day&&plan.some(s=>s.day===draft.day)&&<small>روز این دو جلسه با هم جابه‌جا می‌شود.</small>}</label>
 <button className="record" onClick={()=>{A('');M('library')}}><BookOpen/>کتابخانهٔ حرکات · {fa(cat.items().length)}</button>
 <datalist id="moves">{cat.items().map(m=><option key={m.id} value={m.fa}>{m.en}</option>)}</datalist>
-{draft.list.map((x,j)=><div key={j} className="editrow"><div className="flex"><input list="moves" aria-label="نام حرکت" placeholder="نام حرکت" value={x.name} onChange={e=>change(j,{name:e.target.value,pic:null,done:false,log:null,effort:null})}/><button aria-label="حذف حرکت" onClick={()=>F({...draft,list:draft.list.filter((_,n)=>n!==j)})}><Trash2/></button></div>
+{draft.list.map((x,j)=><div key={j} className="editrow"><div className="flex"><input list="moves" aria-label="نام حرکت" placeholder="نام حرکت" value={x.name} onChange={e=>change(j,{name:e.target.value,pic:null,done:false,log:null,effort:null,loggedTarget:null})}/><button aria-label="حذف حرکت" onClick={()=>F({...draft,list:draft.list.filter((_,n)=>n!==j)})}><Trash2/></button></div>
 <div className="flex">ست<Field label="ست" value={x.sets} onChange={v=>change(j,{sets:v})}/>تکرار<Field label="تکرار" value={x.reps} onChange={v=>change(j,{reps:v})}/></div>
+<label>شدت هدف ست آخر<select value={targetOf(x)} onChange={e=>change(j,{rpe:Number(e.target.value)})}>{targets.map(n=><option key={n} value={n}>{describe(n)}</option>)}</select></label>
 {!names.includes(x.name)&&<label>{x.pic?'تغییر تصویر':'تصویر حرکت'}<input type="file" accept="image/*" onChange={async e=>{let f=e.target.files[0];if(!f)return;try{let bitmap=await createImageBitmap(f),c=document.createElement('canvas'),s=Math.min(1,450/Math.max(bitmap.width,bitmap.height));c.width=bitmap.width*s;c.height=bitmap.height*s;c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);change(j,{pic:c.toDataURL('image/webp',.65)})}catch{A('تصویر قابل خواندن نیست')}}}/></label>}</div>)}
-<button className="guide" onClick={()=>F({...draft,list:[...draft.list,{name:'',sets:3,reps:10}]})}><Plus/>حرکت دلخواه</button><button className="record" onClick={()=>{A('');M('library')}}><BookOpen/>افزودن از کتابخانه</button>
+<button className="guide" onClick={()=>F({...draft,list:[...draft.list,{name:'',sets:3,reps:10,rpe:7}]})}><Plus/>حرکت دلخواه</button><button className="record" onClick={()=>{A('');M('library')}}><BookOpen/>افزودن از کتابخانه</button>
 <small>ویرایش روی این جلسه{week>=start()?' و الگوی هفته‌های جدید':''} اعمال می‌شود. تغییر نام یا حذف حرکت، ثبت همین جلسه را پاک می‌کند.</small><button className="primary" disabled={busy} onClick={commit}><Save/>ذخیره برنامه</button></>}
 {msg&&<aside>{msg}</aside>}{warn}</section></div>}</>}

@@ -56,3 +56,11 @@ test('effort and training history guide suggestions and stay out of reusable tem
  assert.equal(loadAdvice(options).kg,20.5)
  assert.deepEqual(cleanPlan(previous())[0].list[0],x)
 })
+test('load advice compares recorded RPE with current target, templates retain only target',()=>{
+ const session=previous('rpe9')
+ Object.assign(session[0].list[0],{loggedTarget:8,rpe:7})
+ const opts={...input,db:{...db,weeks:{[week-7*86400000]:session}}}
+ assert.equal(loadAdvice(opts).kg,19)
+ assert.equal(loadAdvice({...opts,x:{...x,rpe:9}}).kg,20)
+ assert.deepEqual(cleanPlan(session)[0].list[0],{...x,rpe:7})
+})

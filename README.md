@@ -35,3 +35,7 @@ This is a separate single-owner deployment. Do not enable privateSync on public 
 Use a private origin protected by Cloudflare Access with an owner-only allow policy. Configure a separate D1 database using backend/schema.sql and bind it as DB. Deploy backend/worker.js with ASSETS bound to the built static files. Route /api/journal through the worker. Set JOURNAL_SECRET as a Worker secret. Use a trusted reverse proxy **after** owner authentication to inject X-Setyar-Secret, stripping any incoming header of that name. Restrict direct access to the worker. Never embed credentials in the client. Set privateSync in app/config.js to true for that deployment and rebuild. The client queues changes offline, optimistically checks the version, merges unrelated edits and asks before resolving conflicts.
 
 Dastkhat is distributed under the SIL Open Font License. See Dastkhat-OFL.txt.
+
+### Exercise intensity
+
+Coach responses use `[id,sets,reps,targetRpe]` for every movement. The last working set has a target from 6 to the selected ceiling (default 8, maximum 9). Old plans default to 7. Manual imports also accept legacy three-field rows, capped at the selected limit. Optional actual effort is saved separately and shared with the coach only when history is enabled.

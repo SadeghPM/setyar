@@ -1,3 +1,4 @@
+import {targetOf,actualOf} from './intensity'
 import {units} from './catalog'
 const fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2})
 const down=n=>Math.floor(n*100)/100
@@ -31,12 +32,14 @@ export function loadAdvice({db,cat,week,day,x,trial,effort}){
  const weights=last.e.log.map(l=>+l.w)
  if(weights.some(w=>!Number.isFinite(w)||w<=0))return format(null,'رکورد قبلی شامل وزنهٔ صفر است. با یک ست آزمایشی شروع کن.')
  const base=Math.min(...weights)
- const easy=({e})=>e.effort==='easy'&&e.log.length>=+x.sets&&e.log.every(l=>+l.r>=+x.reps&&+l.w>=base)
+ const target=targetOf(x)
+ const above=actualOf(last.e.effort)>target
+ const easy=({e})=>(actualOf(e.effort)?actualOf(e.effort)<target:e.effort==='easy')&&e.log.length>=+x.sets&&e.log.every(l=>+l.r>=+x.reps&&+l.w>=base)
  let proposed=base,why='کمترین وزنهٔ جلسهٔ قبل برای همین حرکت را مبنا قرار دادیم.'
- if(last.e.effort==='hard'||last.e.log.some(l=>+l.r<+x.reps)||last.e.log.length<+x.sets){
+ if(above||last.e.effort==='hard'||last.e.log.some(l=>+l.r<+x.reps)||last.e.log.length<+x.sets){
   proposed=down(base*.95)
-  why='ست‌های قبلی سخت بودند یا تعداد ست و تکرار به هدف فعلی نرسید. پیشنهاد حدود ۵٪ سبک‌تر است.'
- }else if(profile.level==='پیشرفته'&&previous.length>=2&&when-previous[1].date<=42*86400000&&previous.slice(0,2).every(easy)){
+  why=above?'شدت جلسهٔ قبل از هدف فعلی بیشتر بود. پیشنهاد حدود ۵٪ سبک‌تر است.':'ست‌های قبلی سخت بودند یا تعداد ست و تکرار به هدف فعلی نرسید. پیشنهاد حدود ۵٪ سبک‌تر است.'
+ }else if(target>6&&profile.level==='پیشرفته'&&previous.length>=2&&when-previous[1].date<=42*86400000&&previous.slice(0,2).every(easy)){
   proposed=down(base*1.025)
   why='در دو جلسهٔ اخیر همهٔ ست‌ها را راحت تمام کردی. اگر فرم ثابت می‌ماند، حداکثر ۲٫۵٪ بیشتر را امتحان کن.'
  }

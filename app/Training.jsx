@@ -1,3 +1,4 @@
+import {targets,describe,actualLabels} from './intensity'
 import {useState} from 'react'
 import {Search,Plus} from 'lucide-react'
 import {groups,units,key} from './catalog'
@@ -26,10 +27,10 @@ export function WeightCoach({db,cat,week,day,x,Field,rows,R,effort,setEffort}){
  <summary>تنظیم با ست آزمایشی · {units[info.unit]}</summary>
  <p>با یک وزنهٔ سبک امتحان کن. قبل از به‌هم‌خوردن فرم توقف کن. اگر درد داری ادامه نده.</p>
  <label>وزنهٔ آزمایشی (کیلوگرم)<Field value={trial} onChange={v=>{T(v);H('')}} decimal label="وزنهٔ آزمایشی"/></label>
- <select value={rating} aria-label="نتیجهٔ ست آزمایشی" onChange={e=>H(e.target.value)}><option value="">نتیجهٔ ست را انتخاب کن</option><option value="good">تکرار هدف با فرم خوب و کمی توان باقی‌مانده</option><option value="hard">خیلی سخت بود یا به هدف نرسیدم</option></select>
+ <select value={rating} aria-label="نتیجهٔ ست آزمایشی" onChange={e=>H(e.target.value)}><option value="">نتیجهٔ ست را انتخاب کن</option><option value="good">تکرار هدف با فرم درست و شدت تعیین‌شده</option><option value="hard">سخت‌تر از شدت هدف بود یا تکرارها کامل نشد</option></select>
  </details>}
  {info.kg!==null&&rows.some(l=>l.w==='')&&<button className="guide" onClick={()=>R(rows.map(l=>l.w===''?{...l,w:String(info.kg)}:l))}>درج پیشنهاد در ست‌های خالی</button>}
  <small>این عدد تخمینی است. اگر این وزنه موجود نیست، رو به پایین گرد کن. قد و وزن به‌تنهایی معیار قدرت نیستند.</small>
  </section>
- <label>سختی ست‌های اصلی (اختیاری)<select value={effort} onChange={e=>setEffort(e.target.value)}><option value="">انتخاب کن</option><option value="easy">آسان · توان حداقل ۳ تکرار دیگر داشتم</option><option value="normal">مناسب · ۱ تا ۲ تکرار دیگر می‌توانستم</option><option value="hard">خیلی سخت · تکرار دیگری ممکن نبود</option></select></label></>
+ <label>شدت واقعی ست آخر (اختیاری)<select value={effort} onChange={e=>setEffort(e.target.value)}><option value="">انتخاب کن</option>{actualLabels[effort]&&<option value={effort}>{actualLabels[effort]} · ثبت قدیمی</option>}{[...targets,10].map(n=><option key={n} value={'rpe'+n}>{describe(n)}</option>)}</select></label></>
 }

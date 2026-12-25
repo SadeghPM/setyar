@@ -22,8 +22,12 @@ export function rememberGoogleKey(enabled){
   sessionKey=value
  }
 }
-export const googleModels=['gemini-3.8-flash','gemini-3.5-flash-lite']
-export const googleModel=cfg=>googleModels.includes(cfg?.googleModel)?cfg.googleModel:googleModels[0]
+export const googleModels=['gemini-flash-latest','gemini-flash-lite-latest','gemini-helium']
+export function googleModel(cfg){
+ const id=cfg?.googleModel
+ if(id==='gemini-3.5-flash-lite')return 'gemini-flash-lite-latest'
+ return googleModels.includes(id)?id:'gemini-flash-latest'
+}
 
 export async function askGoogle(prompt,cfg,json=false){
  const key=sessionKey||savedKey()

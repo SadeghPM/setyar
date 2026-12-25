@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {askGoogle,googleModels,setGoogleKey,hasGoogleKey} from '../app/google.js'
+import {askGoogle,googleModel,googleModels,setGoogleKey,hasGoogleKey} from '../app/google.js'
 import {modelFor,models} from '../app/ai.js'
 test('retired or missing model defaults to free Gemma',()=>{
  assert.match(modelFor({model:'retired'})[0],/gemma.*:free$/)
@@ -18,12 +18,13 @@ test('key is required and goes only in the Google header, plans use JSON and gui
  setGoogleKey(' '+secret+' ')
  assert.equal(await askGoogle('plan',{},true),'ok')
  assert.equal(await askGoogle('guide',{googleModel:googleModels[1]}),'ok')
- assert.equal(calls.length,2)
+ assert.equal(await askGoogle('plan',{googleModel:'gemini-helium'},true),'ok')
+ assert.equal(calls.length,3)
  for(const [i,{url,opts}] of calls.entries()){
   assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/'+googleModels[i]+':generateContent')
   assert.equal(opts.headers['x-goog-api-key'],secret)
   assert.ok(!opts.body.includes(secret))
-  assert.equal(JSON.parse(opts.body).generationConfig?.responseMimeType,i?undefined:'application/json')
+  assert.equal(JSON.parse(opts.body).generationConfig?.responseMimeType,i===1?undefined:'application/json')
  }
  setGoogleKey('')
  assert.equal(hasGoogleKey(),false)
@@ -45,7 +46,7 @@ test('AI settings expose the right controls for each provider without showing th
  new Function('module','exports','require',bundle.outputFiles[0].text)(mod,mod.exports,createRequire(import.meta.url))
  const render=mod.exports.default
  assert.match(render('google'),/type="password"/)
- assert.match(render('google'),/gemini-3.8-flash/)
+ for(const id of googleModels)assert.ok(render('google').includes('>'+id+'</option>'))
  assert.doesNotMatch(render('google','private-example'),/private-example/)
  assert.match(render('puter'),/Gemma 4/)
  assert.doesNotMatch(render('puter'),/type="password"/)
@@ -76,4 +77,11 @@ test('remembering a key is opt-in and reversible across reloads',async t=>{
  next.setGoogleKey('new-test')
  assert.throws(()=>next.rememberGoogleKey(true))
  assert.ok(next.hasGoogleKey()&&!next.remembersGoogleKey())
+})
+
+test('Google model IDs and existing Flash preferences',()=>{
+ assert.deepEqual(googleModels,['gemini-flash-latest','gemini-flash-lite-latest','gemini-helium'])
+ assert.equal(googleModel({googleModel:'gemini-3.5-flash-lite'}),'gemini-flash-lite-latest')
+ assert.equal(googleModel({googleModel:'gemini-3.8-flash'}),'gemini-flash-latest')
+ for(const id of googleModels)assert.equal(googleModel({googleModel:id}),id)
 })

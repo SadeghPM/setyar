@@ -1,6 +1,6 @@
 import {useState} from 'react'
-import {BookOpen,ChevronLeft,Search,WifiOff,RotateCcw} from 'lucide-react'
-import {groups,gearLabels,gearText,searchMoves} from './catalog'
+import {BookOpen,ChevronLeft,Search,ZoomIn,ZoomOut,WifiOff,RotateCcw} from 'lucide-react'
+import {muscleLabels,groups,gearLabels,gearText,searchMoves} from './catalog'
 import SmartGuide from './SmartGuide'
 
 export function Equipment({profile,change}){
@@ -33,13 +33,22 @@ export function Library({cat,open}){
 }
 
 export function Movement({move,pic,db,busy,B,saveDevice}){
- const [failed,F]=useState(false)
+ const [failed,F]=useState(false),[large,L]=useState(false)
+ const zoom=large?'نمای کنار هم':'بزرگ‌نمایی'
  return <div className="movement">
  <small dir="ltr">{move.en}</small>
  <div className="meta">{groups[move.group]} · {gearText(move)}</div>
  {pic&&<div className="custom"><img src={pic} alt={move.fa}/></div>}
  {move.image&&(failed?<button className="guide" onClick={()=>F(false)}><WifiOff/>تصویر در دسترس نیست · تلاش دوباره</button>:
- <figure><img src={'./'+move.image} alt={'شروع در سمت چپ و پایان حرکت '+move.fa+' در سمت راست'} width="600" height="300" onError={()=>F(true)}/><figcaption dir="ltr"><span>شروع</span><span>پایان</span></figcaption></figure>)}
+ <figure>
+ <button type="button" className={'diagramPair'+(large?' large':'')} onClick={()=>L(!large)} aria-label={zoom+' تصویر '+move.fa}>
+ {['شروع','پایان'].map(label=><span className="diagramFrame" key={label}>
+ <img src={'./'+move.image} alt={label+' حرکت '+move.fa} width="900" height="450" onError={()=>F(true)}/>{label}
+ </span>)}
+ </button>
+ <figcaption style={{padding:0}}><button type="button" className="diagramToggle" onClick={()=>L(!large)}>{large?<ZoomOut size={17}/>:<ZoomIn size={17}/>}{zoom}</button></figcaption>
+ </figure>)}
+ {move.targets?.length>0&&<p className="muscleKey">عضلهٔ هدف · {move.targets.map(t=>muscleLabels[t]).join('، ')}</p>}
  <h3><BookOpen size={19}/> روش اجرا</h3>
  {move.steps?.length>0&&<ol className="formSteps">{move.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>}
  {move.tip?<p className="formTip"><b>نکتهٔ اجرا</b> {move.tip}</p>:!move.steps?.length&&<p>هنوز توضیحی برای این حرکت ثبت نشده است.</p>}

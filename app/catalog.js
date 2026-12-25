@@ -2,6 +2,12 @@ import rows from './exercises.json'
 
 export const groups={chest:'سینه',triceps:'پشت بازو',back:'زیربغل',biceps:'جلو بازو',legs:'پا',shoulders:'سرشانه',abs:'شکم',other:'سایر'}
 export const units={body:'وزن بدن',dumbbell:'هر دمبل',barbell:'مجموع میله و صفحات',machine:'عدد روی دستگاه',single:'وزنهٔ خارجی'}
+export const muscleLabels={
+ chest:'سینه',triceps:'پشت بازو',lats:'پشتی بزرگ (زیربغل)','middle back':'میان‌پشت',
+ biceps:'جلو بازو',quadriceps:'چهارسر ران',hamstrings:'پشت ران',calves:'ساق پا',
+ shoulders:'سرشانه',abdominals:'شکم',glutes:'باسن',abductors:'دورکننده‌های ران',
+ adductors:'نزدیک‌کننده‌های ران','lower back':'پایین کمر',traps:'ذوزنقه‌ای (کول)'
+}
 export const builtins=rows
 export const gearLabels={x:'وزن بدن',d:'دمبل',b:'هالتر',bench:'نیمکت یا سکو',rack:'رک',bar:'میله بارفیکس یا افقی',c:'سیم‌کش',m:'دستگاه',k:'کتل‌بل',band:'کش تمرین',ez:'هالتر خمیده'}
 export const gearText=m=>m.gear?.split('+').map(part=>part.split('/').map(k=>gearLabels[k]).join(' یا ')).join(' + ')||units[m.unit]

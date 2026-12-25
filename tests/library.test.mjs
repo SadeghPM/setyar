@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto'
 import {build} from 'esbuild'
 import {exerciseImage} from '../pwa/images.js'
 const out=await build({stdin:{contents:"export * from './app/catalog';export * from './app/planner'",resolveDir:process.cwd()},platform:'node',bundle:true,format:'esm',write:false})
-const {catalog,searchMoves,fits,promptFor,parsePlan}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].contents).toString('base64'))
+const {catalog,muscleLabels,searchMoves,fits,promptFor,parsePlan}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].contents).toString('base64'))
 const cat=catalog(),items=cat.items(),plan=[0,2,4].map(day=>({day,list:[]}))
 test('every reviewed row has working names, Persian tip and a small versioned WebP',()=>{
  const rows=readFileSync('scripts/review.tsv','utf8').trim().split('\n').slice(1).map(l=>l.split('\t'))
@@ -20,6 +20,11 @@ test('every reviewed row has working names, Persian tip and a small versioned We
   const [file,version]=m.image.split('?v=')
   const data=readFileSync(file)
   assert.equal(data.subarray(8,12).toString(),'WEBP')
+  assert.ok(m.targets.length>0)
+  for(const muscle of m.targets)assert.match(muscleLabels[muscle],/[آ-ی]/)
+  assert.equal(data.subarray(12,16).toString(),'VP8 ')
+  assert.equal(data.readUInt16LE(26),900)
+  assert.equal(data.readUInt16LE(28),450)
   assert.ok(data.length<30000)
   assert.equal(createHash('sha256').update(data).digest('hex').slice(0,10),version)
  }

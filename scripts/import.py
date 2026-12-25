@@ -31,9 +31,10 @@ with open('scripts/review.tsv',encoding='utf8') as file:
         steps=row['stepsFa'].split('|')
         if (sid and not instructions) or len(steps)!=3 or not all(s.strip() for s in steps+instructions):
             sys.exit(f'Incomplete instructions for {i}')
+        row['targets']={22:['quadriceps'],37:['shoulders'],39:['abdominals'],41:['lower back','glutes','abdominals'],56:['abductors']}.get(i,entry.get('primaryMuscles'))
         render(row)
         digest=hashlib.sha256(Path(f'exercises/{i}.webp').read_bytes()).hexdigest()[:10]
         out.append(dict(id=i,fa=row['fa'],en=en,group=row['group'],unit=row['unit'],tip=row['tip'],
-                        steps=steps,instructions=instructions,gear=row['gear'],aliases=aliases,image=f'exercises/{i}.webp?v={digest}'))
+                        targets=row['targets'],steps=steps,instructions=instructions,gear=row['gear'],aliases=aliases,image=f'exercises/{i}.webp?v={digest}'))
 Path('app/exercises.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 print(f'{len(out)} movements, {sum(bool(r) for r in used)} upstream IDs')

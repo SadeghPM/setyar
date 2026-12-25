@@ -13,14 +13,19 @@ import {Equipment,Library,Movement} from './Library'
 import {useJournal} from './useJournal'
 import {useEffect,useState} from 'react'
 import {CalendarDays,ChartNoAxesCombined,History,ChevronLeft,ChevronRight,Check,Plus,Trash2,Pencil,Play,Dumbbell,Layers,Timer,X,BookOpen,Save,Ruler,Target,UserRound,ImagePlus,Sparkles,CloudCheck,CloudOff,RefreshCw} from 'lucide-react'
-import {names,Pose} from './poses'
+import {names} from './poses'
 const fa=n=>Number(n).toLocaleString('fa-IR'),days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'],order=['اول','دوم','سوم']
 function start(){let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+1)%7,8)}
 function date(t,n=0){let d=new Date(+t);d.setDate(d.getDate()+n);return d}
 function fmt(d,year=false){return d.toLocaleDateString('fa-IR',{day:'numeric',month:'long',...(year?{year:'numeric'}:{})})}
 const num=x=>x.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,]/g,'.')
 function Field({value,onChange,label,decimal=false}){return <input aria-label={label} inputMode={decimal?'decimal':'numeric'} value={String(value).replace(/\d/g,c=>fa(c))} placeholder="ـ" onChange={e=>{let v=num(e.target.value);if((decimal?/^\d{0,4}(\.\d{0,2})?$/:/^\d{0,3}$/).test(v))onChange(v)}}/>}
-function Figure({x,end}){let i=names.indexOf(x.name);return i>=0?<Pose i={i} end={end}/>:x.pic?<img src={x.pic} alt={x.name}/>:<BookOpen className="bookThumb"/>}
+function Figure({x,move}){
+ const [failed,F]=useState('')
+ if(x.pic)return <img src={x.pic} alt={x.name}/>
+ if(!move?.image||failed===move.image)return <BookOpen className="bookThumb"/>
+ return <span className="diagramThumb"><img loading="lazy" src={'./'+move.image} alt="" onError={()=>F(move.image)}/></span>
+}
 const measures=[
  ['age','سن (سال)'],['height','قد (سانتی‌متر)'],['weight','وزن (کیلوگرم)'],['target','وزن هدف (کیلوگرم)'],['waist','دور کمر (سانتی‌متر)'],['fat','چربی بدن (درصد)']
 ]
@@ -127,7 +132,7 @@ return <><header><div className="wrap flex"><b className="brand"><img src="./fav
 <div className="heroActions"><button className="primary" onClick={()=>done===list.length?(setOpenLogs(true),P(2)):open(list.findIndex(x=>!x.done))}>{done===list.length?<Check/>:<Play fill="currentColor"/>}{done===list.length?'مشاهده نتیجه':done?'ادامه تمرین':'شروع تمرین'}</button><button className="ai" onClick={()=>M('coach')}><Sparkles/>مربی هوشمند</button></div>
 </section>
 <div className="flex sub"><h2>حرکات تمرین</h2><small>{fa(done)} از {fa(list.length)}</small><div className="track"><div style={{width:done/list.length*100+'%'}}/></div><button onClick={edit}><Pencil/>ویرایش برنامه</button></div>
-{list.map((x,j)=><article className={x.done?'done':''} key={j}><button className="thumb" aria-label={'راهنمای '+x.name} onClick={()=>open(j,'guide')}><Figure x={x} end={j%2===1}/></button><button className="detail" onClick={()=>open(j)}><strong>{x.name}</strong><span className="rpeLine" data-level={targetOf(x)}>شدت {fa(targetOf(x))} از ۱۰ · {titles[targetOf(x)]}</span><span>{x.log?fa(x.log.length)+' ست · '+fa(Math.max(...x.log.map(l=>+l.w)))+' کیلوگرم':fa(x.sets)+' ست × '+fa(x.reps)+' تکرار'}</span>{!x.log&&<small className="suggested">{loadAdvice({db,cat,week,day:session.day,x}).label}</small>}</button>
+{list.map((x,j)=><article className={x.done?'done':''} key={j}><button className="thumb" aria-label={'راهنمای '+x.name} onClick={()=>open(j,'guide')}><Figure x={x} move={cat.lookup(x.name)}/></button><button className="detail" onClick={()=>open(j)}><strong>{x.name}</strong><span className="rpeLine" data-level={targetOf(x)}>شدت {fa(targetOf(x))} از ۱۰ · {titles[targetOf(x)]}</span><span>{x.log?fa(x.log.length)+' ست · '+fa(Math.max(...x.log.map(l=>+l.w)))+' کیلوگرم':fa(x.sets)+' ست × '+fa(x.reps)+' تکرار'}</span>{!x.log&&<small className="suggested">{loadAdvice({db,cat,week,day:session.day,x}).label}</small>}</button>
 <button aria-label="روش اجرا" className="guide" onClick={()=>open(j,'guide')}><BookOpen/><span>روش اجرا</span></button><button className="record" onClick={()=>open(j)}>{x.log?<Pencil/>:<Plus/>}{x.log?'ویرایش':'ثبت ست'}</button><button className="check" disabled={busy} aria-label={'انجام '+x.name} aria-pressed={!!x.done} onClick={()=>patch(j,{done:!x.done})}><Check/></button></article>)}
 </>:page===2?<HistoryView {...{db,week,days,fmt,date,fa,busy,openLogs}} reuse={async selected=>{if(await persist(applyPlan(db,week,selected,'reuse'))){D(0);P(0)}}}>{history.length?history.map(s=><section className="panel" key={s.date}><div className="flex"><h3>{s.title}</h3><span>{fmt(s.date,true)}</span></div>{s.entries.map((x,j)=><p key={j}>{x.name} · {x.log?x.log.map(l=>fa(l.w)+' کیلو × '+fa(l.r)).join('، '):'انجام شد'}{(x.loggedTarget||x.rpe||x.effort)&&<small className="effortHistory">{(x.loggedTarget||x.rpe)?'شدت هدف '+fa(x.loggedTarget??x.rpe)+' از ۱۰':''}{x.effort?' · شدت واقعی '+actualText(x.effort):''}</small>}</p>)}<button className="record" onClick={()=>{W(s.t);D(s.j);P(0)}}>نمایش جلسه</button></section>):<p>با علامت زدن هر حرکت، سابقهٔ آن اینجا نمایش داده می‌شود.</p>}</HistoryView>:<><h1>روند پیشرفت</h1><section className="panel">جلسات کامل‌شده‌  <b>{fa(history.filter(s=>s.entries.length===s.list.length).length)}</b>　 حرکات انجام‌شده  <b>{fa(history.reduce((n,s)=>n+s.entries.length,0))}</b></section>
 {choices.length?<><select value={selected} onChange={e=>T(e.target.value)}>{choices.map(x=><option key={x}>{x}</option>)}</select><section className="panel"><h3>بیشترین وزنه در هر جلسه (کیلوگرم)</h3><div className="chart">{stats.slice(0,10).map((s,j)=><div key={j}>{fa(s.max)}<div style={{height:4+130*s.max/Math.max(1,...stats.map(y=>y.max))}}/>{fmt(s.date)}</div>)}</div></section>{stats.map((s,j)=><section className="panel" key={j}>{fmt(s.date,true)} · {fa(s.reps)} تکرار · حجم تمرین {fa(s.volume)} کیلوگرم</section>)}</>:<p>برای دیدن نمودار، وزنه و تکرار یک حرکت را ثبت کن.</p>}</>}

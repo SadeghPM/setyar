@@ -54,11 +54,11 @@ Open AI settings from Profile or Coach, select Google AI Studio and enter a pers
 
 ## Exercise library
 
-Open حرکات for Persian or English search. Combine muscle and equipment filters, then open a result for the start and finish positions and form cue. The editor uses the same search. Each small two-panel WebP is requested on opening the detail or workout guide. An active service worker caches successful images individually, by content revision, separately from the app shell. Images never viewed require connectivity. Browser storage eviction may clear this cache.
+Open حرکات for Persian or English search. Combine muscle and equipment filters, then open a result for the start and finish positions and form cue. The editor uses the same search. Each small two-panel WebP is requested when a workout thumbnail comes into view or you open the detail or workout guide. An active service worker caches successful images individually, by content revision, separately from the app shell. Images never viewed require connectivity. Browser storage eviction may clear this cache.
 
 ### Source and translation review
 
-105 records use [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db/tree/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1) exercise JSON under [The Unlicense](https://github.com/yuhonas/free-exercise-db/blob/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/LICENSE). Upstream identifies its photographs as having separate, unresolved rights. The importer never downloads those photographs. Setyar renders original simplified movement diagrams in scripts/illustrate.py. Some movements share the same side-view mechanics. See the text for grip, equipment and angle differences.
+105 records use [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db/tree/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1) exercise JSON under [The Unlicense](https://github.com/yuhonas/free-exercise-db/blob/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/LICENSE). Upstream identifies its photographs as having separate, unresolved rights. The importer never downloads those photographs. Setyar renders its own paired 3D illustrations using scripts/illustrate.py (poses and equipment), scripts/anatomy.py (body and muscle layers) and scripts/studio.py (renderer). Tap the image to stack the two positions at full width. Coral marks the named primary muscle groups, based on primaryMuscles with local labels for four original exercises and a correction for hip abduction (56). These are approximate illustrations. Use the written steps for grip and movement details.
 
 The first 42 IDs are preserved. Four existing variants have no exact upstream match and keep blank sourceId fields (22 reverse lunge, 37 bent-over rear delt fly, 39 bilateral hanging knee raise, 41 bird dog). Source names remain searchable even when a shorter English display name is supplied.
 
@@ -66,10 +66,11 @@ Review **scripts/review.tsv** in a tab-separated editor. Each row starts with st
 
 ### Rebuild
 
-From the repository root with Python 3 and Pillow with WebP support (import time only), run
+From the repository root with Python 3, NumPy and Pillow with WebP support (import time only), run
 
 ```sh
 python3 scripts/import.py
+python3 scripts/check_diagrams.py
 npm ci
 npm test
 npm run build

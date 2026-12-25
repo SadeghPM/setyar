@@ -1,11 +1,32 @@
-// Deliberately separate from the journal, prompts, URLs and persistent storage.
-let key=''
-export const setGoogleKey=value=>{key=value.trim()}
-export const hasGoogleKey=()=>!!key
+// Never put the key in journal data, URLs, React props or prompts.
+const storageName='setyar.google.apiKey.v1'
+let sessionKey=''
+function savedKey(){
+ try{return window.localStorage.getItem(storageName)||''}catch{return ''}
+}
+export const remembersGoogleKey=()=>!!savedKey()
+export const hasGoogleKey=()=>!!(sessionKey||savedKey())
+export function setGoogleKey(value){
+ const next=value.trim()
+ if(!next&&remembersGoogleKey())window.localStorage.removeItem(storageName)
+ sessionKey=next
+}
+export function rememberGoogleKey(enabled){
+ const value=sessionKey||savedKey()
+ if(enabled){
+  if(!value)throw Error('Missing key')
+  window.localStorage.setItem(storageName,value)
+  sessionKey=''
+ }else{
+  window.localStorage.removeItem(storageName)
+  sessionKey=value
+ }
+}
 export const googleModels=['gemini-3.8-flash','gemini-3.5-flash-lite']
 export const googleModel=cfg=>googleModels.includes(cfg?.googleModel)?cfg.googleModel:googleModels[0]
 
 export async function askGoogle(prompt,cfg,json=false){
+ const key=sessionKey||savedKey()
  if(!key)throw Error('کلید Google AI Studio را وارد کن.')
  if(globalThis.navigator?.onLine===false)throw Error('برای استفاده از گوگل به اینترنت وصل شو.')
  const controller=new AbortController()

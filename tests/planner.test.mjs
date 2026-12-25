@@ -29,3 +29,26 @@ test('profile and history are minimized',()=>{
  assert.doesNotMatch(basic,/PRIVATE|89\.5/)
  assert.match(promptFor(db,plan,{body:true}),/89\.5/)
 })
+test('full body with abs every session, Persian minutes and a real JSON example',()=>{
+ const profile={level:'پیشرفته',style:'تمام بدن',notes:'هر جلسه تمرینات ABS داشته باشد.',duration:'۶۰ دقیقه',place:'باشگاه'}
+ const prompt=promptFor({...db,profile},plan)
+ assert.match(prompt,/"durationMinutes":60/)
+ assert.match(prompt,/15=abdominal crunch/)
+ assert.match(prompt,/EVERY session/)
+ assert.doesNotMatch(prompt,/"sessions":\[\]/)
+ const raw=prompt.split('\n').find(line=>line.startsWith('{"sessions"'))
+ const sessions=parsePlan(raw,plan,profile)
+ assert.deepEqual(sessions.map(s=>s.list.at(-1).name),['کرانچ شکم','ددباگ','کرانچ معکوس'])
+ const missing=JSON.parse(raw)
+ missing.sessions[1].pop()
+ assert.throws(()=>parsePlan(JSON.stringify(missing),plan,profile),/شکم/)
+ assert.throws(()=>parsePlan('{"error":"تجهیزات کافی نیست"}',plan),/تجهیزات/)
+})
+test('keeps all plan versions, including previous weeks, undo and alternate providers',()=>{
+ let doc={...db,previousPlans:{1:plan}}
+ for(const provider of ['manual','local','puter','restore'])doc=applyPlan(doc,2,generated,provider)
+ const records=Object.values(doc.planHistory)
+ assert.equal(records.length,7)
+ assert.deepEqual(records.filter(x=>x.week===2).map(x=>x.type),['saved','manual','local','puter','restore'])
+ assert.equal(records.filter(x=>x.week===1).length,2)
+})

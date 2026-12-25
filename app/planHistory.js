@@ -1,0 +1,27 @@
+export const cleanPlan=plan=>plan.map(s=>({...s,list:s.list.map(({done,log,...exercise})=>exercise)}))
+export const started=plan=>plan.some(s=>s.list.some(x=>x.done||x.log))
+export function allPlans(db){
+ const out={...db.planHistory}
+ const known=new Set(Object.values(out).map(r=>r.week))
+ for(const [type,source] of [['previous',db.previousPlans],['saved',db.weeks]]){
+  for(const [key,plan] of Object.entries(source||{})){
+   if(!known.has(+key))out[type+key]={week:+key,at:0,type,plan:cleanPlan(plan)}
+  }
+ }
+ return out
+}
+export function archive(db,week,next,type){
+ const plans=allPlans(db)
+ const before=cleanPlan(db.weeks[week]||db.plan)
+ const after=cleanPlan(next)
+ const same=JSON.stringify(before)===JSON.stringify(after)
+ const entries=Object.values(plans).filter(p=>p.week===+week)
+ if(!entries.length){
+  plans['original'+week]={week:+week,at:0,type:'saved',plan:before}
+ }
+ if(!same||type!=='log'){
+  const at=Date.now()
+  plans[crypto.randomUUID()]={week:+week,at,type,plan:after}
+ }
+ return plans
+}

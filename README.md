@@ -10,9 +10,9 @@ Save your goals, training experience, gym or home setting, style, time and notes
 Select a week and open مربی هوشمند. The initial routine is a fixed example. Generation is on demand.
 Choose a browser model, Puter (online, account and possible charges), or copy the generated prompt into a chatbot and paste its JSON response. A browser without local AI can use either of the other methods. No API key goes into this repo.
 
-The planner uses your saved preferences and notes. Body measurements and recent sessions are optional. Inspect the complete prompt before using an online service. Enabling Puter loads third-party code in the app and sends the prompt to Puter and OpenAI. Avoid sensitive information. The local model may need an initial download. Generated routines use 15 illustrated exercises and are limited to three sessions. Validation checks structure and numeric bounds only. Review suitability before exercising.
+The planner uses your saved preferences and notes. Body measurements and recent sessions are optional. Inspect the complete prompt before using an online service. Enabling Puter loads third-party code in the app and sends the prompt to Puter and OpenAI. Avoid sensitive information. The local model may need an initial download. Generated routines use 18 illustrated exercises including crunches, reverse crunches and dead bugs and are limited to three sessions. Validation checks the data format, exercise IDs, sets and reps. For full body it checks for leg, push and pull movements. When abs are requested every session, each must include a core exercise. Review suitability before exercising.
 
-A valid response is saved to the selected week. It preserves the training days and keeps one previous plan for undo. Weeks with existing exercise records are protected.
+A valid response is saved to the selected week. It preserves the training days. سوابق → برنامه‌ها lists snapshots of edited, imported, generated and restored programs, independently of completed sessions. Select a week without logs to reuse a saved plan. A separate undo action keeps the last replacement. Weeks with existing exercise records are protected.
 
 ## Storage
 
@@ -21,7 +21,7 @@ Open once online, check offline readiness and install from the browser menu. The
 
 ## Build and publish
 
-Use Node 22+, npm ci, npm test, then npm run build. Serve the root over localhost or HTTPS. Commit the regenerated app.js, app.css and sw.js alongside source changes. In GitHub Pages settings select Deploy from a branch, main, / (root). The project uses relative paths and includes a .nojekyll marker.
+Use Node 22+, npm ci, npm test, then npm run build. Serve the root over localhost or HTTPS. Every push to main runs .github/workflows/pages.yml to test, build and deploy only public assets. In Settings → Pages choose GitHub Actions as the publishing source. For local static copies run npm run build to refresh app.js, app.css and sw.js. The project uses relative paths and includes a .nojekyll marker.
 
 ## Optional private sync deployment
 

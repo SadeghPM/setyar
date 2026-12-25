@@ -44,7 +44,7 @@ export default function Coach({db,week,plan,period,persist,busy,B}){
     model=await timed(window.LanguageModel.create({expectedOutputs:[{type:'text',languages:['en']}]}))
     answer=await timed(model.prompt(prompt))
    }
-   const next=applyPlan(db,week,parsePlan(answer,plan))
+   const next=applyPlan(db,week,parsePlan(answer,plan,db.profile,cfg),cfg.provider)
    A('');await persist({...next,coach:cfg},true)
   }catch(e){A(/[آ-ی]/.test(e.message)?e.message:'تولید انجام نشد. دسترسی مدل، اتصال و اعتبار حساب را بررسی کن. برنامه قبلی حفظ شد.')}
   finally{model?.destroy();B(false)}
@@ -63,7 +63,7 @@ export default function Coach({db,week,plan,period,persist,busy,B}){
  <button className="record" onClick={()=>persist({...db,coach:cfg})}><Save/>ذخیره تنظیمات</button>
  <p>{blocked?'برای حفظ سوابق، هفته‌ای بدون تمرین ثبت‌شده انتخاب کن.':'برنامهٔ سه‌جلسه‌ای فقط برای همین هفته جایگزین و ذخیره می‌شود. قبل از تمرین آن را بررسی کن.'}</p>
  <button className="primary" disabled={blocked||(cloud&&!allow)||(manual&&!raw.trim())} onClick={generate}><Sparkles/>{manual?'بررسی و ذخیره برنامه':'تولید و ذخیره برنامه'}</button>
- {db.previousPlans?.[week]&&!blocked&&<button className="guide" onClick={()=>{const previousPlans={...db.previousPlans};delete previousPlans[week];persist({...db,previousPlans,weeks:{...db.weeks,[week]:db.previousPlans[week]}})}}>بازگردانی برنامه قبلی</button>}
+ {db.previousPlans?.[week]&&!blocked&&<button className="guide" onClick={()=>{const previousPlans={...db.previousPlans};delete previousPlans[week];persist({...applyPlan(db,week,db.previousPlans[week],'restore'),previousPlans})}}>بازگردانی برنامه قبلی</button>}
  </fieldset><aside role="status">{info}</aside>
  </div>
 }

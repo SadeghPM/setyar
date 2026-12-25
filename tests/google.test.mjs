@@ -37,3 +37,17 @@ test('quota, invalid key, blocked and partial responses fail without retries or 
  for(const re of [/سهمیه/,/کلید/,/پاسخ کامل/,/پاسخ کامل/])await assert.rejects(askGoogle('test'),e=>re.test(e.message)&&!e.message.includes('test-secret'))
  assert.equal(mock.mock.callCount(),4)
 })
+test('AI settings expose the right controls for each provider without showing the key',async()=>{
+ const {build}=await import('esbuild')
+ const {createRequire}=await import('node:module')
+ const bundle=await build({stdin:{contents:"import Settings from './app/AISettings';import {setGoogleKey} from './app/google';import {renderToStaticMarkup} from 'react-dom/server';export default (provider,key='')=>{setGoogleKey(key);return renderToStaticMarkup(<Settings db={{coach:{provider}}}/>)}",loader:'jsx',resolveDir:process.cwd()},jsx:'automatic',platform:'node',bundle:true,format:'cjs',write:false})
+ const mod={exports:{}}
+ new Function('module','exports','require',bundle.outputFiles[0].text)(mod,mod.exports,createRequire(import.meta.url))
+ const render=mod.exports.default
+ assert.match(render('google'),/type="password"/)
+ assert.match(render('google'),/gemini-3.8-flash/)
+ assert.doesNotMatch(render('google','private-example'),/private-example/)
+ assert.match(render('puter'),/Gemma 4/)
+ assert.doesNotMatch(render('puter'),/type="password"/)
+ assert.doesNotMatch(render('manual'),/type="password"/)
+})

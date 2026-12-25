@@ -48,4 +48,4 @@ Opening a form page does not trigger an AI request. Request a short Persian guid
 
 ### Google AI Studio
 
-Select Google AI Studio in the coach and enter a personal Gemini API key. Saving the provider also selects it for new exercise guides. The key stays in page memory until cleared or reloaded. Setyar sends it directly to Google in a request header. Browser scripts and extensions can access browser-side keys, so use a separate restricted key on a trusted device. Never enter it in profile notes or commit it. Requests consume your Google quota and may incur charges.
+Open AI settings from Profile or Coach, select Google AI Studio and enter a personal Gemini API key. Saving the provider also selects it for new exercise guides. The key stays in page memory until cleared or reloaded. Setyar sends it directly to Google in a request header. Browser scripts and extensions can access browser-side keys, so use a separate restricted key on a trusted device. Never enter it in profile notes or commit it. Requests consume your Google quota and may incur charges.

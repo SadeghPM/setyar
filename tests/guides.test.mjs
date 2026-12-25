@@ -4,8 +4,9 @@ import {build} from 'esbuild'
 import {askPuter,cleanGuide,guidePrompt,guideKey,modelFor,models} from '../app/ai.js'
 const move={id:0,fa:'پرس سینه',en:'bench press',notes:'private'}
 const cue='پاها را روی زمین ثابت نگه دار.\nمیله را آرام پایین بیاور.\nکمر را بیش از حد قوس نده.'
-test('guide prompt uses names only and rejects long or English responses',()=>{
- assert.doesNotMatch(guidePrompt(move),/private/)
+test('guide prompt uses names and current question only and rejects long or English responses',()=>{
+ assert.doesNotMatch(guidePrompt(move,'سؤال'),/private/)
+ assert.match(guidePrompt(move,'سؤال'),/سؤال/)
  assert.equal(cleanGuide(cue),cue)
  for(const raw of ['UNKNOWN',cue.repeat(15),'English',null])assert.throws(()=>cleanGuide(raw))
 })
@@ -31,6 +32,9 @@ test('offline guide renders from restored journal for same ID without Puter or n
  const render=mod.exports.default
  const html=render({move:{...move,fa:'نام دیگر'},db})
  assert.ok(html.includes(cue))
- assert.doesNotMatch(html,/<button/)
+ assert.match(html,/<details class="exerciseQA">/)
+ assert.doesNotMatch(html,/<details open/)
+ const qa=render({move,db:{...db,questions:{[guideKey(move)]:[{q:'پرسش قبلی',answer:'پاسخ قبلی'}]}}})
+ assert.match(qa,/پاسخ قبلی/)
  assert.match(render({move:{...move,id:2},db}),/<button/)
 })

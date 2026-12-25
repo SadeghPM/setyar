@@ -27,9 +27,13 @@ with open('scripts/review.tsv',encoding='utf8') as file:
         aliases=list(filter(None,row['aliases'].split('|')))
         if title and title!=en:aliases.append(title)
         if not (row['tip'] and row['fa'] and en):sys.exit(f'Missing text for {i}')
+        instructions=entry.get('instructions',[])
+        steps=row['stepsFa'].split('|')
+        if (sid and not instructions) or len(steps)!=3 or not all(s.strip() for s in steps+instructions):
+            sys.exit(f'Incomplete instructions for {i}')
         render(row)
         digest=hashlib.sha256(Path(f'exercises/{i}.webp').read_bytes()).hexdigest()[:10]
         out.append(dict(id=i,fa=row['fa'],en=en,group=row['group'],unit=row['unit'],tip=row['tip'],
-                        gear=row['gear'],aliases=aliases,image=f'exercises/{i}.webp?v={digest}'))
+                        steps=steps,instructions=instructions,gear=row['gear'],aliases=aliases,image=f'exercises/{i}.webp?v={digest}'))
 Path('app/exercises.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 print(f'{len(out)} movements, {sum(bool(r) for r in used)} upstream IDs')

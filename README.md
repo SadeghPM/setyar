@@ -44,11 +44,13 @@ Coach responses use `[id,sets,reps,targetRpe]` for every movement. The last work
 
 Gemma 4 31B uses an explicit free variant. Availability and quotas can change. No automatic switch to a paid model. GPT models can use account credits. The coach supports automatic detection or explicit inclusion/exclusion of abs across all three sessions.
 
-Opening a form page does not trigger an AI request. Request a short Persian guide once via Google or Puter using the saved model. The guide prompt includes exercise names only. Guides are stored in the journal by exercise ID and available offline after saving.
+Both the library and workout detail screens show three short Persian steps offline. These are condensed adaptations for 105 matched entries and locally written steps for four variants. Expand متن اصلی انگلیسی to read the full upstream instructions when available. The planner does not receive these instructions.
+
+The collapsed پرسش از هوش مصنوعی section only contacts Google or Puter on explicit submission. Its prompt includes the movement names and current question. Answers and questions are stored by movement ID in the journal and follow the same sync rules as workouts. Earlier AI guides are preserved here too.
 
 ### Google AI Studio
 
-Open AI settings from Profile or Coach, select Google AI Studio and enter a personal Gemini API key. Saving the provider also selects it for new exercise guides. By default the key stays in memory until reload. After entering it, optionally check «ذخیره کلید در این دستگاه» to save it immediately in plain text in browser localStorage. Unchecking removes the stored copy but keeps this session active. Delete removes both copies. Keys are excluded from journal sync. Other scripts on the same origin can read localStorage. Setyar sends it directly to Google in a request header. Browser scripts and extensions can access browser-side keys, so use a separate restricted key on a trusted device. Never enter it in profile notes or commit it. Requests consume your Google quota and may incur charges.
+Open AI settings from Profile or Coach, select Google AI Studio and enter a personal Gemini API key. Saving the provider also selects it for exercise questions. By default the key stays in memory until reload. After entering it, optionally check «ذخیره کلید در این دستگاه» to save it immediately in plain text in browser localStorage. Unchecking removes the stored copy but keeps this session active. Delete removes both copies. Keys are excluded from journal sync. Other scripts on the same origin can read localStorage. Setyar sends it directly to Google in a request header. Browser scripts and extensions can access browser-side keys, so use a separate restricted key on a trusted device. Never enter it in profile notes or commit it. Requests consume your Google quota and may incur charges.
 
 ## Exercise library
 
@@ -60,7 +62,7 @@ Open حرکات for Persian or English search. Combine muscle and equipment filt
 
 The first 42 IDs are preserved. Four existing variants have no exact upstream match and keep blank sourceId fields (22 reverse lunge, 37 bent-over rear delt fly, 39 bilateral hanging knee raise, 41 bird dog). Source names remain searchable even when a shorter English display name is supplied.
 
-Review **scripts/review.tsv** in a tab-separated editor. Each row starts with status `review`. Check fa and tip against the exercise, update the row, and mark it `approved`. Keep IDs stable. Gear uses the codes in app/catalog.js, + means both are needed, / means alternatives. The sourceId is the upstream JSON ID. Do not edit the generated app/exercises.json directly.
+Review **scripts/review.tsv** in a tab-separated editor. Each row starts with status `review`. Check fa, tip and the three pipe-separated stepsFa entries against the exercise, update the row, and mark it `approved`. Keep IDs stable. Gear uses the codes in app/catalog.js, + means both are needed, / means alternatives. The sourceId is the upstream JSON ID. Do not edit the generated app/exercises.json directly.
 
 ### Rebuild
 

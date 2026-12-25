@@ -21,11 +21,11 @@ export default function AISettings({db,busy,save}){
  <option value="local">مدل روی دستگاه</option><option value="google">Google AI Studio · Gemini</option><option value="puter">آنلاین با Puter</option><option value="manual">ورود پاسخ از چت‌بات دیگر</option></select></label>
  {google&&<><label>مدل گوگل<select dir="ltr" value={googleModel(cfg)} onChange={e=>change('googleModel',e.target.value)}>{googleModels.map(id=><option key={id}>{id}</option>)}</select></label>
  <GoogleKey busy={busy} reset={()=>{}}/>
- <small>با ذخیرهٔ تنظیمات، راهنمای حرکات هم از همین مدل استفاده می‌کند. هزینه به حساب گوگل شما بستگی دارد.</small></>}
+ <small>با ذخیرهٔ تنظیمات، پاسخ به سؤال‌های حرکات هم از همین مدل استفاده می‌کند. هزینه به حساب گوگل شما بستگی دارد.</small></>}
  {cfg.provider==='puter'&&<><label>مدل هوش مصنوعی<select value={modelFor(cfg)[0]} onChange={e=>change('model',e.target.value)}>{models.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
- <small>مدل‌های رایگان سهمیه دارند. در صورت اتمام سهمیه، مدل دیگری خودکار انتخاب نمی‌شود. برای راهنمای حرکات هم از مدل ذخیره‌شده استفاده می‌شود.</small></>}
+ <small>مدل‌های رایگان سهمیه دارند. در صورت اتمام سهمیه، مدل دیگری خودکار انتخاب نمی‌شود. برای پاسخ به سؤال‌های حرکات هم از مدل ذخیره‌شده استفاده می‌شود.</small></>}
  {!google&&hasGoogleKey()&&<GoogleKey busy={busy} reset={()=>{}}/>}
- {['local','manual'].includes(cfg.provider)&&<p>راهنمای اختیاری حرکات با Puter و مدل {modelFor(cfg)[1]} تولید می‌شود. قبل از درخواست، نام سرویس را در بخش روش اجرا می‌بینی.</p>}
+ {['local','manual'].includes(cfg.provider)&&<p>پاسخ به سؤال‌های حرکات با Puter و مدل {modelFor(cfg)[1]} تولید می‌شود. قبل از درخواست، نام سرویس را در بخش روش اجرا می‌بینی.</p>}
  <button type="button" className="primary" onClick={()=>save({...db,coach:{...db.coach,...cfg}})}><Save/>ذخیره تنظیمات هوش مصنوعی</button>
  </fieldset></div>
 }

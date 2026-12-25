@@ -40,7 +40,11 @@ export function Movement({move,pic,db,busy,B,saveDevice}){
  {pic&&<div className="custom"><img src={pic} alt={move.fa}/></div>}
  {move.image&&(failed?<button className="guide" onClick={()=>F(false)}><WifiOff/>تصویر در دسترس نیست · تلاش دوباره</button>:
  <figure><img src={'./'+move.image} alt={'شروع در سمت چپ و پایان حرکت '+move.fa+' در سمت راست'} width="600" height="300" onError={()=>F(true)}/><figcaption dir="ltr"><span>شروع</span><span>پایان</span></figcaption></figure>)}
- <h3><BookOpen size={19}/> نکتهٔ اجرا</h3><p>{move.tip||'هنوز توضیحی برای این حرکت ثبت نشده است.'}</p>
+ <h3><BookOpen size={19}/> روش اجرا</h3>
+ {move.steps?.length>0&&<ol className="formSteps">{move.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>}
+ {move.tip?<p className="formTip"><b>نکتهٔ اجرا</b> {move.tip}</p>:!move.steps?.length&&<p>هنوز توضیحی برای این حرکت ثبت نشده است.</p>}
+ {move.instructions?.length>0&&<details className="sourceSteps"><summary>متن اصلی انگلیسی</summary>
+ <ol lang="en" dir="ltr">{move.instructions.map((step,i)=><li key={i}>{step}</li>)}</ol></details>}
  <SmartGuide {...{move,db,busy,B,saveDevice}}/>
  </div>
 }

@@ -64,3 +64,13 @@ test('first-view WebP cache is scoped, versioned and survives offline reads',asy
  assert.equal(store.size,1)
  assert.doesNotMatch(readFileSync('pwa/worker.js','utf8').split("self.addEventListener('activate'")[0],/exercises\//)
 })
+test('offline Persian steps and full source instructions stay outside planner prompts',()=>{
+ const prompt=promptFor({},plan)
+ assert.equal(items.filter(m=>m.instructions.length).length,105)
+ for(const m of items){
+  assert.equal(m.steps.length,3)
+  assert.ok(m.steps.every(s=>/[آ-ی]/.test(s)))
+  assert.ok(!prompt.includes(m.steps[0]))
+  if(m.instructions.length)assert.ok(!prompt.includes(m.instructions[0]))
+ }
+})

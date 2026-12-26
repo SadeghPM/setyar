@@ -1,5 +1,5 @@
-export const cleanPlan=plan=>plan.map(s=>({...s,list:s.list.map(({done,log,effort,loggedTarget,...exercise})=>exercise)}))
-export const started=plan=>plan.some(s=>s.list.some(x=>x.done||x.log))
+export const cleanPlan=plan=>plan.map(({startedAt,endedAt,durationSec,...s})=>({...s,list:s.list.map(({done,log,effort,loggedTarget,...exercise})=>exercise)}))
+export const started=plan=>plan.some(s=>s.list.some(x=>x.done||x.log)||Boolean(s.durationSec))
 export function allPlans(db){
  const out={...db.planHistory}
  const known=new Set(Object.values(out).map(r=>r.week))

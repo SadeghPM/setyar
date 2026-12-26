@@ -24,7 +24,7 @@ export function WeightCoach({db,cat,week,day,x,Field,rows,R,effort,setEffort}){
  <p>{info.reason}</p>
  {info.relative&&<small>{info.relative}</small>}
  {info.fit&&<p>{info.fit}</p>}
- {info.unit!=='body'&&<details open={info.kg===null||!!trial}>
+ {info.unit!=='body'&&<details open={!!trial}>
  <summary>تنظیم با ست آزمایشی · {units[info.unit]}</summary>
  <p>با یک وزنهٔ سبک امتحان کن. قبل از به‌هم‌خوردن فرم توقف کن. اگر درد داری ادامه نده.</p>
  <label>وزنهٔ آزمایشی (کیلوگرم)<Field value={trial} onChange={v=>{T(v);H('')}} decimal label="وزنهٔ آزمایشی"/></label>

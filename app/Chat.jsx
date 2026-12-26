@@ -1,0 +1,144 @@
+import {useEffect,useRef,useState} from 'react'
+import {History,MessageSquarePlus,Send,Settings2,Trash2,Wrench} from 'lucide-react'
+import {askChat,providerLabel} from './ai'
+import {buildChatPrompt,executeChatTool,toolSpecs} from './chatTools'
+import {hasGoogleKey} from './google'
+
+const starters=[
+ 'آخرین تمرینم چطور بود؟',
+ 'برنامه امروز چیه و چقدر وزنه بزنم؟',
+ 'آمار کلی تمرین‌هام چطوره؟',
+ 'با وسایل من یک حرکت جایگزین برای سینه پیشنهاد بده'
+]
+const toolLabels=Object.fromEntries(toolSpecs.map(t=>[t.name,t.labelFa]))
+const fa=n=>Number(n).toLocaleString('fa-IR')
+
+export default function Chat({db,week,day,busy,persist,openSettings}){
+ const [activeId,setActiveId]=useState(null)
+ const [showHistory,setShowHistory]=useState(false)
+ const [input,setInput]=useState('')
+ const [pendingUser,setPendingUser]=useState('')
+ const [sending,setSending]=useState(false)
+ const [err,setErr]=useState('')
+ const endRef=useRef(null)
+
+ const chats=db.chats||{}
+ const list=Object.values(chats).sort((a,b)=>b.updatedAt-a.updatedAt)
+ const active=activeId&&chats[activeId]?chats[activeId]:null
+ const messages=active?.messages||[]
+ const cfg=db.coach||{provider:'local'}
+ const needsSetup=cfg.provider==='manual'||(cfg.provider==='google'&&!hasGoogleKey())
+
+ useEffect(()=>{
+  endRef.current?.scrollIntoView({block:'end'})
+ },[messages.length,pendingUser,sending,activeId])
+
+ function startNew(){
+  setActiveId(null)
+  setShowHistory(false)
+  setErr('')
+  setPendingUser('')
+ }
+
+ async function removeChat(id){
+  if(busy||sending)return
+  const next={...chats}
+  delete next[id]
+  if(activeId===id)setActiveId(null)
+  await persist({...db,chats:next})
+ }
+
+ async function sendText(raw){
+  const text=raw.trim()
+  if(!text||sending||busy)return
+  setErr('')
+  setSending(true)
+  setPendingUser(text)
+  if(raw===input)setInput('')
+  const now=Date.now()
+  const convId=active?.id||crypto.randomUUID()
+  const nextMessages=[...messages,{role:'user',text,at:now}]
+  try{
+   const system=buildChatPrompt({db,week,day,now})
+   const reply=await askChat({
+    system,
+    messages:nextMessages,
+    toolSpecs,
+    executeTool:(name,args)=>executeChatTool(name,args,{db,week,day,now}),
+    cfg
+   })
+   const finalMessages=[...nextMessages,{role:'model',text:reply.text,tools:reply.usedTools,at:Date.now()}]
+   const title=active?.title||(text.length>44?text.slice(0,44)+'…':text)
+   const conv={id:convId,title,createdAt:active?.createdAt||now,updatedAt:Date.now(),messages:finalMessages}
+   await persist({...db,chats:{...chats,[convId]:conv}})
+   setActiveId(convId)
+   setPendingUser('')
+  }catch(e){
+   setPendingUser('')
+   if(!input)setInput(text)
+   setErr(/[آ-ی]/.test(e.message)?e.message:'ارسال پیام انجام نشد. اتصال و تنظیمات هوش مصنوعی را بررسی کن.')
+  }finally{
+   setSending(false)
+  }
+ }
+
+ const profile=db.profile||{}
+ const contextTags=[...(profile.goals||[]),profile.level,profile.place,profile.style].filter(Boolean)
+
+ return <section className="chatPage">
+  <div className="chatTop">
+   <div>
+    <h1>گفت‌وگو با مربی</h1>
+    <small dir="auto">{providerLabel(cfg)}</small>
+   </div>
+   <div className="chatActions">
+    <button type="button" className="record" onClick={startNew} disabled={sending}><MessageSquarePlus size={17}/>گفت‌وگوی جدید</button>
+    <button type="button" className="record" aria-pressed={showHistory} onClick={()=>setShowHistory(v=>!v)}><History size={17}/>تاریخچه{list.length>0&&' ('+fa(list.length)+')'}</button>
+    <button type="button" className="record" aria-label="تنظیمات هوش مصنوعی" onClick={openSettings}><Settings2 size={17}/></button>
+   </div>
+  </div>
+
+  {needsSetup&&<div className="chatNotice">
+   <span>{cfg.provider==='manual'?'برای گفت‌وگوی زنده، یک سرویس آنلاین یا مدل روی دستگاه را انتخاب کن.':'کلید Google AI Studio را برای شروع گفت‌وگو وارد کن.'}</span>
+   <button type="button" className="primary" onClick={openSettings}>تنظیمات هوش مصنوعی</button>
+  </div>}
+
+  {showHistory?<div className="chatHistory">
+   <h2>تاریخچهٔ گفت‌وگوها</h2>
+   {!list.length?<p>هنوز گفت‌وگویی ذخیره نشده است. اولین پرسش خودت را بپرس.</p>:list.map(c=><div className={'chatHistoryRow'+(c.id===activeId?' current':'')} key={c.id}>
+    <button type="button" className="chatHistoryOpen" onClick={()=>{setActiveId(c.id);setShowHistory(false);setErr('')}}>
+     <strong>{c.title}</strong>
+     <small>{new Date(c.updatedAt).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'})} · {fa(c.messages.length)} پیام</small>
+    </button>
+    <button type="button" className="chatDelete" aria-label={'حذف گفت‌وگو '+c.title} disabled={busy||sending} onClick={()=>removeChat(c.id)}><Trash2 size={17}/></button>
+   </div>)}
+  </div>:<>
+   <div className="chatThread" role="log" aria-live="polite">
+    {!messages.length&&!pendingUser&&<div className="chatWelcome">
+     <strong>دربارهٔ برنامه، وزنه‌ها و پیشرفتت بپرس</strong>
+     <p>مربی به پروفایل{contextTags.length?' ('+contextTags.join('، ')+')':''}، برنامهٔ هفتگی، سوابق تمرین‌ها و کتابخانهٔ حرکات دسترسی دارد.</p>
+     <div className="chatStarters">
+      {starters.map(q=><button type="button" key={q} disabled={sending||busy} onClick={()=>sendText(q)}>{q}</button>)}
+     </div>
+    </div>}
+
+    {messages.map((m,i)=><div className={'chatBubble '+m.role} key={i}>
+     {m.role==='model'&&m.tools?.length>0&&<div className="chatTools"><Wrench size={14}/>{m.tools.map(t=>toolLabels[t]||t).join(' · ')}</div>}
+     <div className="chatText">{m.text}</div>
+     {m.at&&<small className="chatTime">{new Date(m.at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}</small>}
+    </div>)}
+
+    {pendingUser&&<div className="chatBubble user"><div className="chatText">{pendingUser}</div></div>}
+    {sending&&<div className="chatBubble model loading"><div className="chatText">در حال بررسی تمرین‌ها و نوشتن پاسخ…</div></div>}
+    <div ref={endRef}/>
+   </div>
+
+   {err&&<aside role="status" className="chatError">{err}</aside>}
+
+   <form className="chatForm" onSubmit={e=>{e.preventDefault();sendText(input)}}>
+    <textarea rows={2} maxLength={1500} aria-label="پیام به مربی هوشمند" placeholder="سؤالت را دربارهٔ برنامه، وزنه یا تمرین‌ها بنویس…" value={input} disabled={sending||busy} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendText(input)}}}/>
+    <button type="submit" className="primary chatSend" aria-label="ارسال پیام" disabled={sending||busy||!input.trim()}><Send size={18}/></button>
+   </form>
+  </>}
+ </section>
+}

@@ -12,11 +12,14 @@ export function loadAdvice({db,cat,week,day,x,trial,effort}){
   label:kg===null?'تعیین وزنه با ست آزمایشی':kg===0?'وزن بدن · بدون وزنهٔ اضافه':fa(kg)+' کیلو · '+units[unit],
   relative:body>0&&kg!==null?(kg===0?'وزن بدن ثبت‌شده: '+fa(body)+' کیلو. برای وزنهٔ اضافه صفر ثبت کن.':unit!=='machine'?'نسبت وزنهٔ پیشنهادی به وزن بدن: '+fa(kg/body*100)+'٪'+(unit==='dumbbell'?' برای هر دست':''):''):''
  })
- if(unit==='body')return format(0,'بدون وزنهٔ اضافه شروع کن. اگر حرکت سخت است از نسخهٔ ساده‌تر یا کمک استفاده کن.')
  if(trial>0&&Number.isFinite(+trial)&&effort){
   if(effort==='hard')return format(down(trial*.95)||null,'ست آزمایشی سخت بود. وزنه را سبک‌تر کن و فرم را دوباره بررسی کن.')
   return format(+trial,'در ست آزمایشی با این وزنه به تکرار هدف رسیدی. برای شروع همین مقدار را نگه دار.')
  }
+ if(x.targetKg!=null&&x.targetKg!==''&&Number.isFinite(+x.targetKg)&&+x.targetKg>=0){
+  return format(+x.targetKg,'وزنهٔ تعیین‌شده در برنامهٔ فعلی.')
+ }
+ if(unit==='body')return format(0,'بدون وزنهٔ اضافه شروع کن. اگر حرکت سخت است از نسخهٔ ساده‌تر یا کمک استفاده کن.')
  let previous=[]
  const when=+week+day*86400000
  for(const [t,sessions] of Object.entries(db.weeks)){

@@ -136,7 +136,7 @@ async function persist(data,generated=false,back=''){
  }catch(e){E(e.message==='stale'?'این مورد در صفحهٔ دیگری تغییر کرده است. قبل از ثبت، صفحه را تازه کن.':'ذخیره روی دستگاه ممکن نشد. فضای خالی دستگاه را بررسی کن.')}finally{B(false)}
 }
 function loadExerciseIntoModal(x,i,mode='log'){
- I(i);A('');M(mode);setEffort(x.effort||'');R(x.log||Array.from({length:+x.sets},()=>({w:'',r:x.reps})))
+ I(i);A('');M(mode);setEffort(x.effort||'');const w=x.targetKg!=null&&Number.isFinite(+x.targetKg)?String(x.targetKg):'';R(x.log||Array.from({length:+x.sets},()=>({w,r:x.reps})))
 }
 function open(i,mode='log'){
  if(i<0||!list[i])return
@@ -242,7 +242,7 @@ return <><header><div className="wrap flex"><b className="brand"><img src="./fav
 <Summary p={db.profile}/><label>عنوان جلسه<input value={draft.title} maxLength={60} onChange={e=>F({...draft,title:e.target.value})}/></label>
 <label>روز تمرین<select value={draft.day} onChange={e=>F({...draft,day:+e.target.value})}>{days.map((d,i)=><option value={i} key={i}>{d}</option>)}</select>{draft.day!==session.day&&plan.some(s=>s.day===draft.day)&&<small>روز این دو جلسه با هم جابه‌جا می‌شود.</small>}</label>
 <datalist id="moves">{cat.items().map(m=><option key={m.id} value={m.fa}>{m.en}</option>)}</datalist>
-{draft.list.map((x,j)=><div key={j} className="editrow"><div className="flex"><input list="moves" aria-label="نام حرکت" placeholder="نام حرکت" value={x.name} onChange={e=>change(j,{name:e.target.value,pic:null,done:false,log:null,effort:null,loggedTarget:null})}/><button aria-label="حذف حرکت" onClick={()=>F({...draft,list:draft.list.filter((_,n)=>n!==j)})}><Trash2/></button></div>
+{draft.list.map((x,j)=><div key={j} className="editrow"><div className="flex"><input list="moves" aria-label="نام حرکت" placeholder="نام حرکت" value={x.name} onChange={e=>change(j,{name:e.target.value,pic:null,targetKg:null,done:false,log:null,effort:null,loggedTarget:null})}/><button aria-label="حذف حرکت" onClick={()=>F({...draft,list:draft.list.filter((_,n)=>n!==j)})}><Trash2/></button></div>
 <div className="flex">ست<Field label="ست" value={x.sets} onChange={v=>change(j,{sets:v})}/>تکرار<Field label="تکرار" value={x.reps} onChange={v=>change(j,{reps:v})}/></div>
 <label>شدت هدف ست آخر<select value={targetOf(x)} onChange={e=>change(j,{rpe:Number(e.target.value)})}>{targets.map(n=><option key={n} value={n}>{describe(n)}</option>)}</select></label>
 {!names.includes(x.name)&&<label>{x.pic?'تغییر تصویر':'تصویر حرکت'}<input type="file" accept="image/*" onChange={async e=>{let f=e.target.files[0];if(!f)return;try{let bitmap=await createImageBitmap(f),c=document.createElement('canvas'),s=Math.min(1,450/Math.max(bitmap.width,bitmap.height));c.width=bitmap.width*s;c.height=bitmap.height*s;c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);change(j,{pic:c.toDataURL('image/webp',.65)})}catch{A('تصویر قابل خواندن نیست')}}}/></label>}</div>)}

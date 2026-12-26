@@ -59,19 +59,20 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
   const now=Date.now()
   const convId=active?.id||crypto.randomUUID()
   const nextMessages=[...messages,{role:'user',text,at:now}]
+  let workingDb=structuredClone(db)
   try{
-   const system=buildChatPrompt({db,week,day,now})
+   const system=buildChatPrompt({db:workingDb,week,day,now})
    const reply=await askChat({
     system,
     messages:nextMessages,
     toolSpecs,
-    executeTool:(name,args)=>executeChatTool(name,args,{db,week,day,now}),
+    executeTool:(name,args)=>executeChatTool(name,args,{db:workingDb,week,day,now,updateDb:next=>{workingDb=next}}),
     cfg
    })
    const finalMessages=[...nextMessages,{role:'model',text:reply.text,tools:reply.usedTools,at:Date.now()}]
    const title=active?.title||(text.length>44?text.slice(0,44)+'…':text)
    const conv={id:convId,title,createdAt:active?.createdAt||now,updatedAt:Date.now(),messages:finalMessages}
-   await persist({...db,chats:{...chats,[convId]:conv}})
+   await persist({...workingDb,chats:{...(workingDb.chats||{}),[convId]:conv}})
    setActiveId(convId)
    setPendingUser('')
   }catch(e){

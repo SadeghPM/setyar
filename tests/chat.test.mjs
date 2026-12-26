@@ -5,7 +5,7 @@ import {createRequire} from 'node:module'
 
 const bundle=await build({
  stdin:{
-  contents:`import Chat from './app/Chat';import {renderToStaticMarkup} from 'react-dom/server';export * from './app/chatTools';export * from './app/google';export * from './app/ai';export * from './app/planHistory';export const renderChat=props=>renderToStaticMarkup(<Chat {...props}/>);`,
+  contents:`import Chat from './app/Chat';import {renderToStaticMarkup} from 'react-dom/server';export * from './app/chatTools';export * from './app/google';export * from './app/ai';export * from './app/planHistory';export * from './app/load';export * from './app/catalog';export const renderChat=props=>renderToStaticMarkup(<Chat {...props}/>);`,
   loader:'jsx',
   resolveDir:process.cwd()
  },
@@ -29,6 +29,8 @@ const {
  askChat,
  cleanPlan,
  started,
+ loadAdvice,
+ catalog,
  renderChat
 }=mod.exports
 
@@ -215,4 +217,52 @@ test('Chat component renders starter prompts and history count',()=>{
  assert.match(html,/گفت‌وگوی جدید/)
  assert.match(html,/تاریخچه/)
  assert.match(html,/آخرین تمرینم چطور بود؟/)
+})
+
+test('edit_current_plan edits titles, days with swap, exercises, sets, reps, targetKg, logs and templates',()=>{
+ let workingDb=structuredClone(sampleDb)
+ const ctx={db:workingDb,week:week2,day:0,now:week2+10000,updateDb:next=>{workingDb=next}}
+ const res=executeChatTool('edit_current_plan',{
+  applyToTemplate:true,
+  sessions:[
+   {
+    dayIndex:0,
+    title:'بالاتنه قدرتی',
+    day:2,
+    updates:[
+     {action:'update',match:'پرس سینه هالتر',sets:4,reps:6,rpe:8,targetKg:65},
+     {action:'update',match:'پرس بالا سینه دمبل',log:[{w:16,r:12},{w:18,r:10}],effort:'rpe8'},
+     {action:'add',name:'فلای سینه دستگاه',sets:3,reps:12,rpe:7,targetKg:35}
+    ]
+   },
+   {
+    dayIndex:2,
+    replaceExercises:[
+     {name:'اسکوات با هالتر',sets:4,reps:5,rpe:8,targetKg:80},
+     {name:'لانج معکوس',sets:3,reps:10,rpe:7}
+    ]
+   }
+  ]
+ },ctx)
+ assert.equal(res.ok,true)
+ assert.equal(workingDb.weeks[week2][0].title,'بالاتنه قدرتی')
+ assert.equal(workingDb.weeks[week2][0].day,2)
+ assert.equal(workingDb.weeks[week2][1].day,0)
+ assert.equal(workingDb.weeks[week2][0].list[0].targetKg,65)
+ assert.equal(workingDb.weeks[week2][0].list[0].sets,4)
+ assert.equal(workingDb.weeks[week2][0].list[1].log.length,2)
+ assert.equal(workingDb.weeks[week2][0].list[1].log[1].w,'18')
+ assert.equal(workingDb.weeks[week2][0].list[2].sets,3)
+ assert.equal(workingDb.weeks[week2][2].list.length,2)
+ assert.equal(workingDb.weeks[week2][2].list[0].targetKg,80)
+ assert.equal(workingDb.plan[0].title,'بالاتنه قدرتی')
+ assert.ok(Object.values(workingDb.planHistory).some(h=>h.type==='aiEdit'))
+
+ const advice=loadAdvice({db:workingDb,cat:catalog(workingDb),week:week2,day:2,x:workingDb.weeks[week2][0].list[0]})
+ assert.equal(advice.kg,65)
+
+ const dupErr=executeChatTool('edit_current_plan',{
+  sessions:[{dayIndex:1,updates:[{action:'add',name:'پرس سینه هالتر',sets:3,reps:10}]}]
+ },{db:workingDb,week:week2,day:0,updateDb:next=>{workingDb=next}})
+ assert.match(dupErr.error,/تکراری/)
 })

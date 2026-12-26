@@ -51,10 +51,11 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
  async function sendText(raw){
   const text=raw.trim()
   if(!text||sending||busy)return
+  const fromComposer=raw===input
   setErr('')
   setSending(true)
   setPendingUser(text)
-  if(raw===input)setInput('')
+  if(fromComposer)setInput('')
   const now=Date.now()
   const convId=active?.id||crypto.randomUUID()
   const nextMessages=[...messages,{role:'user',text,at:now}]
@@ -75,7 +76,7 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
    setPendingUser('')
   }catch(e){
    setPendingUser('')
-   if(!input)setInput(text)
+   if(fromComposer)setInput(text)
    setErr(/[آ-ی]/.test(e.message)?e.message:'ارسال پیام انجام نشد. اتصال و تنظیمات هوش مصنوعی را بررسی کن.')
   }finally{
    setSending(false)

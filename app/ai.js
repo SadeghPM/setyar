@@ -1,4 +1,5 @@
-import {googleModel,askGoogleChat} from './google.js'
+import {googleModel,askGoogleChat,parseToolCall} from './google.js'
+export {parseToolCall}
 export const models=[
  ['openrouter:google/gemma-4-31b-it:free','Gemma 4 31B · رایگان'],
  ['openai/gpt-5.4-mini','GPT-5.4 mini · از اعتبار حساب'],
@@ -57,31 +58,38 @@ export async function askPuter(prompt,cfg){
 
 function buildToolPromptInstructions(toolSpecs){
  const list=toolSpecs.map(t=>`- ${t.name}: ${t.description} Parameters: ${JSON.stringify(t.parameters)}`).join('\n')
- return '\nTo call a tool, respond ONLY with valid JSON on a single line: {"tool":"<name>","args":{...}}. After receiving the tool result, answer the user in Persian. Available tools:\n'+list
+ return [
+  '',
+  'TOOL CALLING PROTOCOL:',
+  'When you need workout or exercise data, output ONLY a single JSON object on one line and STOP immediately (do NOT write Persian text, guesses, or markdown around it):',
+  '{"tool":"<tool_name>","args":{...}}',
+  'After you receive the tool result, answer the user in clear Persian using ONLY the real data returned.',
+  'Available tools:',
+  list
+ ].join('\n')
 }
 
-export function parseToolCall(raw,toolSpecs){
- if(typeof raw!=='string')return null
- const trimmed=raw.trim().replace(/^\x60{3}(?:json)?/i,'').replace(/\x60{3}$/,'').trim()
- if(!trimmed.startsWith('{')||!trimmed.endsWith('}'))return null
- try{
-  const obj=JSON.parse(trimmed)
-  if(obj&&typeof obj.tool==='string'&&toolSpecs.some(t=>t.name===obj.tool)){
-   return {tool:obj.tool,args:obj.args&&typeof obj.args==='object'&&!Array.isArray(obj.args)?obj.args:{}}
-  }
- }catch{}
- return null
+function cleanChatOutput(raw){
+ return String(raw||'').replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/<\|channel>thought[\s\S]*?<channel\|>/gi,'').replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,'').trim()
+}
+
+function stripToolFragments(raw){
+ return String(raw||'').replace(/<tool_call>[\s\S]*?<\/tool_call>/gi,'').replace(/(\{\s*)?"?tool"\s*:\s*"[a-z0-9_]+"[\s\S]*?\}\s*(?:\}\s*)?/gi,'').trim()
 }
 
 async function runToolLoop(askStep,executeTool,toolSpecs){
  const usedTools=[]
  for(let step=0;step<5;step++){
-  const reply=await askStep()
+  const reply=cleanChatOutput(await askStep())
   const call=parseToolCall(reply,toolSpecs)
-  if(!call)return {text:reply.trim(),usedTools:[...new Set(usedTools)]}
+  if(!call){
+   const cleaned=stripToolFragments(reply)
+   if(!cleaned)throw Error('پاسخ معتبری از مدل دریافت نشد. دوباره تلاش کن.')
+   return {text:cleaned,usedTools:[...new Set(usedTools)]}
+  }
   usedTools.push(call.tool)
   const result=await executeTool(call.tool,call.args)
-  askStep.pushTurn(reply,call.tool,result)
+  askStep.pushTurn(call,result)
  }
  throw Error('پاسخ نهایی پس از بررسی ابزارها آماده نشد. دوباره تلاش کن.')
 }
@@ -106,16 +114,16 @@ export async function askChat({system,messages,toolSpecs,executeTool,cfg}){
    try{
     const result=await timed(window.puter.ai.chat(history,{model}))
     const content=result?.message?.content
-    const text=Array.isArray(content)?content.map(part=>part.text||'').join(''):content
+    const text=Array.isArray(content)?content.filter(part=>!part.thought&&part.type!=='reasoning'&&part.type!=='thinking').map(part=>typeof part==='string'?part:part.text||'').join(''):content
     if(!text)throw Error()
     return text
    }catch{
     throw Error('پاسخی از مدل دریافت نشد. اتصال و سهمیه را بررسی کن یا در تنظیمات هوش مصنوعی مدل دیگری انتخاب کن.')
    }
   }
-  step.pushTurn=(raw,toolName,result)=>{
-   history.push({role:'assistant',content:raw})
-   history.push({role:'user',content:'Tool result for '+toolName+': '+JSON.stringify(result)+'\nNow answer the user in Persian (or call another tool if needed).'})
+  step.pushTurn=(call,result)=>{
+   history.push({role:'assistant',content:JSON.stringify({tool:call.tool,args:call.args})})
+   history.push({role:'user',content:'Tool result for '+call.tool+': '+JSON.stringify(result)+'\nNow answer the user in clear Persian based strictly on this real data. Do NOT output tool JSON unless calling a different tool.'})
   }
   return runToolLoop(step,executeTool,toolSpecs)
  }
@@ -127,8 +135,8 @@ export async function askChat({system,messages,toolSpecs,executeTool,cfg}){
  try{
   let prompt=transcript
   const step=()=>timed(session.prompt(prompt))
-  step.pushTurn=(raw,toolName,result)=>{
-   prompt='Tool result for '+toolName+': '+JSON.stringify(result)+'\nNow answer the user in Persian.'
+  step.pushTurn=(call,result)=>{
+   prompt='Ignore any previous draft text. Real tool result for '+call.tool+': '+JSON.stringify(result)+'\nNow answer the user in clear Persian based strictly on this real data.'
   }
   return await runToolLoop(step,executeTool,toolSpecs)
  }finally{

@@ -105,8 +105,16 @@ test('chat tools return current workout, latest done workouts, progress, library
  assert.equal(stats.averageDurationSec,2730)
 })
 
-test('parseToolCall extracts valid tool JSON and rejects plain text or unknown tools',()=>{
- assert.deepEqual(parseToolCall('```json\n{"tool":"get_current_workout","args":{"dayIndex":1}}\n```',toolSpecs),{tool:'get_current_workout',args:{dayIndex:1}})
+test('parseToolCall extracts valid tool JSON even with missing brace or trailing text',()=>{
+ const fromUser='tool":"get_latest_done_workouts","args":{"limit":1}}آخرین تمرینت این‌طور بوده:\n- تاریخ: ۲۰۲۶-۱۲-۲۶'
+ const parsed=parseToolCall(fromUser,toolSpecs)
+ assert.equal(parsed.tool,'get_latest_done_workouts')
+ assert.deepEqual(parsed.args,{limit:1})
+ const fenced=parseToolCall('```json\n{"tool":"get_current_workout","args":{"dayIndex":1}}\n```',toolSpecs)
+ assert.equal(fenced.tool,'get_current_workout')
+ assert.deepEqual(fenced.args,{dayIndex:1})
+ const wrapped=parseToolCall('<tool_call>{"tool":"get_workout_stats","arguments":{}}</tool_call>',toolSpecs)
+ assert.equal(wrapped.tool,'get_workout_stats')
  assert.equal(parseToolCall('{"tool":"unknown_tool","args":{}}',toolSpecs),null)
  assert.equal(parseToolCall('سلام، امروز تمرین خوبی بود',toolSpecs),null)
 })
@@ -169,14 +177,16 @@ test('askChat handles Puter JSON tool-calling loop and rejects manual mode',asyn
  const originalNav=Object.getOwnPropertyDescriptor(globalThis,'navigator')
  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:true}})
  let calls=0
+ const seen=[]
  globalThis.window={
   puter:{
    auth:{isSignedIn:()=>true},
    ai:{
-    chat:async()=>{
+    chat:async(msgs)=>{
+     seen.push(structuredClone(msgs))
      calls++
-     if(calls===1)return {message:{content:'{"tool":"get_workout_stats","args":{}}'}}
-     return {message:{content:'شما ۲ جلسه با میانگین ۴۵ دقیقه ثبت کرده‌اید.'}}
+     if(calls===1)return {message:{content:'tool":"get_latest_done_workouts","args":{"limit":1}}آخرین تمرینت: از ابزار دریافت نشده'}}
+     return {message:{content:'شما ۱ جلسهٔ تمام بدن با رکورد ۴۲٫۵ کیلو پرس سینه و مدت ۴۵ دقیقه ثبت کرده‌اید.'}}
     }
    }
   }
@@ -188,13 +198,15 @@ test('askChat handles Puter JSON tool-calling loop and rejects manual mode',asyn
  })
  const res=await askChat({
   system:'sys',
-  messages:[{role:'user',text:'آمارم چطوره؟'}],
+  messages:[{role:'user',text:'آخرین تمرینم چطور بود؟'}],
   toolSpecs,
   executeTool:(name,args)=>executeChatTool(name,args,{db:sampleDb,week:week2,day:0}),
   cfg:{provider:'puter'}
  })
- assert.deepEqual(res.usedTools,['get_workout_stats'])
- assert.match(res.text,/میانگین/)
+ assert.deepEqual(res.usedTools,['get_latest_done_workouts'])
+ assert.doesNotMatch(seen[1][2].content,/از ابزار دریافت نشده/)
+ assert.match(seen[1][3].content,/تمام بدن|جلسه امروز/)
+ assert.match(res.text,/۴۲٫۵/)
 })
 
 test('Chat component renders starter prompts and history count',()=>{

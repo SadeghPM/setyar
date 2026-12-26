@@ -129,7 +129,7 @@ function sessionSummary(db,cat,t,s,now){
     effortText:x.effort?actualText(x.effort):undefined,
     suggestedLoad:advice.label,
     suggestedKg:advice.kg,
-    loggedSets:x.log?.map(l=>({kg:Number(l.w),reps:Number(l.r)}))||[]
+    loggedSets:x.log?.map(l=>({kg:Number(numberText(l.w)),reps:Number(numberText(l.r))}))||[]
    }
   })
  }
@@ -143,7 +143,7 @@ function allSessions(db){
    out.push({t:Number(t),idx,s,date:sessionDate(t,s.day)})
   }
  }
- return out.sort((a,b)=>b.date-a.date)
+ return out.sort((a,b)=>(b.s.endedAt||b.date.getTime())-(a.s.endedAt||a.date.getTime()))
 }
 
 export function executeChatTool(name,args={},ctx){
@@ -165,6 +165,7 @@ export function executeChatTool(name,args={},ctx){
   const doneSessions=allSessions(db).filter(({s})=>s.list?.some(x=>x.done||x.log?.length)||s.durationSec).slice(0,limit)
   return {
    count:doneSessions.length,
+   ...(doneSessions.length?{}:{note:'هنوز هیچ تمرین انجام‌شده‌ای ثبت نشده است.'}),
    workouts:doneSessions.map(({t,s})=>sessionSummary(db,cat,t,s,now))
   }
  }
@@ -189,14 +190,14 @@ export function executeChatTool(name,args={},ctx){
     const m=cat.lookup(x.name)
     if(m?.id===found.id){
      const logs=x.log||[]
-     const maxKg=logs.length?Math.max(...logs.map(l=>Number(l.w)||0)):null
-     const totalReps=logs.reduce((n,l)=>n+(Number(l.r)||0),0)
-     const volume=logs.reduce((n,l)=>n+(Number(l.w)||0)*(Number(l.r)||0),0)
+     const maxKg=logs.length?Math.max(...logs.map(l=>Number(numberText(l.w))||0)):null
+     const totalReps=logs.reduce((n,l)=>n+(Number(numberText(l.r))||0),0)
+     const volume=logs.reduce((n,l)=>n+(Number(numberText(l.w))||0)*(Number(numberText(l.r))||0),0)
      history.push({
       dateISO:date.toISOString().slice(0,10),
       dayFa:faDays[s.day],
       sessionTitle:s.title,
-      sets:logs.map(l=>({kg:Number(l.w),reps:Number(l.r)})),
+      sets:logs.map(l=>({kg:Number(numberText(l.w)),reps:Number(numberText(l.r))})),
       maxKg,
       totalReps,
       volume,

@@ -63,8 +63,50 @@ export async function askGoogle(prompt,cfg,json=false){
  return answer
 }
 
+export function parseToolCall(raw,toolSpecs){
+ if(typeof raw!=='string'||!toolSpecs?.length)return null
+ const match=raw.match(/(\{\s*)?"?tool"\s*:\s*"([a-z0-9_]+)"/i)
+ if(!match)return null
+ const start=match.index
+ let candidate=raw.slice(start)
+ if(!candidate.startsWith('{')){
+  candidate='{'+(candidate.startsWith('"')?candidate:'"'+candidate)
+ }
+ let depth=0,inStr=false,esc=false,end=-1
+ for(let i=0;i<candidate.length;i++){
+  const ch=candidate[i]
+  if(inStr){
+   if(esc)esc=false
+   else if(ch==='\\')esc=true
+   else if(ch==='"')inStr=false
+   continue
+  }
+  if(ch==='"'){inStr=true;continue}
+  if(ch==='{')depth++
+  else if(ch==='}'){
+   depth--
+   if(depth===0){end=i+1;break}
+  }
+ }
+ if(end<0)return null
+ try{
+  const obj=JSON.parse(candidate.slice(0,end))
+  const args=obj?.args??obj?.arguments
+  if(obj&&typeof obj.tool==='string'&&toolSpecs.some(t=>t.name===obj.tool)){
+   return {tool:obj.tool,args:args&&typeof args==='object'&&!Array.isArray(args)?args:{},rawLength:end,rawStart:start}
+  }
+ }catch{}
+ return null
+}
+
 export async function askGoogleChat({system,messages,tools,executeTool,cfg}){
- const contents=messages.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.text}]}))
+ const contents=[]
+ for(const m of messages){
+  if(!m?.text?.trim())continue
+  const role=m.role==='user'?'user':'model'
+  if(contents.at(-1)?.role===role)contents.at(-1).parts.push({text:m.text})
+  else contents.push({role,parts:[{text:m.text}]})
+ }
  const declarations=tools?.map(({name,description,parameters})=>({name,description,parameters}))
  const usedTools=[]
  for(let step=0;step<6;step++){
@@ -88,6 +130,14 @@ export async function askGoogleChat({system,messages,tools,executeTool,cfg}){
    continue
   }
   const answer=parts.filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('').trim()
+  const textCall=parseToolCall(answer,tools)
+  if(textCall){
+   usedTools.push(textCall.tool)
+   const result=await executeTool(textCall.tool,textCall.args)
+   contents.push({role:'model',parts:[{text:JSON.stringify({tool:textCall.tool,args:textCall.args})}]})
+   contents.push({role:'user',parts:[{text:'Tool result ('+textCall.tool+'): '+JSON.stringify(result)+'\nAnswer the user in clear Persian using this result.'}]})
+   continue
+  }
   if(!answer||(candidate?.finishReason&&candidate.finishReason!=='STOP'))throw Error('پاسخ کامل از گوگل دریافت نشد. درخواست را بررسی کن.')
   return {text:answer,usedTools:[...new Set(usedTools)]}
  }

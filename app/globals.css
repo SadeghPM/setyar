@@ -54,6 +54,20 @@
 .chatBubble.user{align-self:flex-start;background:#14332e;border:1px solid #2c6e60;color:#eefcf8;border-start-start-radius:4px}
 .chatBubble.model{align-self:flex-end;background:#171a1f;border:1px solid var(--border);color:#f3f5f8;border-start-end-radius:4px}
 .chatBubble.loading{color:var(--muted);border-style:dashed}
+.chatMarkdown{display:grid;gap:8px;min-width:0;white-space:normal}
+.chatMarkdown :is(p,h3,h4,ul,ol,pre){margin:0;min-width:0}
+.chatMarkdown p{white-space:pre-line}
+.chatMarkdown h3{font-size:17px}
+.chatMarkdown h4{font-size:15px}
+.chatMarkdown :is(h3,h4,strong){color:var(--mint)}
+.chatMarkdown :is(ul,ol){padding-inline-start:22px}
+.chatMarkdown ol{list-style-type:persian}
+.chatMarkdown li>:is(ul,ol){margin-top:4px}
+.chatMarkdown code{background:#0c0e11;border-radius:6px;padding:1px 5px;unicode-bidi:isolate}
+.chatMarkdown pre{background:#0c0e11;border-radius:10px;padding:10px 12px;overflow-x:auto;text-align:left}
+.chatMarkdown pre code{padding:0}
+.chatMarkdown a{color:var(--mint);text-decoration:underline}
+.chatMarkdown hr{width:100%;border:0;border-top:1px solid var(--border);margin:2px 0}
 .chatTools{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mint);background:#10221f;border:1px solid #244a42;border-radius:8px;padding:4px 8px;width:fit-content}
 .chatTime{font-size:11px;color:var(--muted)}
 .chatError{background:#2d1917;border:1px solid #6b352f;border-radius:12px;padding:10px 14px;color:#ffccc4}

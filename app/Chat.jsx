@@ -3,6 +3,7 @@ import {History,MessageSquarePlus,Send,Settings2,Trash2,Wrench} from 'lucide-rea
 import {askChat,providerLabel} from './ai'
 import {buildChatPrompt,executeChatTool,toolSpecs} from './chatTools'
 import {hasGoogleKey} from './google'
+import Markdown from './Markdown'
 
 const starters=[
  'آخرین تمرینم چطور بود؟',
@@ -126,7 +127,7 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
 
     {messages.map((m,i)=><div className={'chatBubble '+m.role} key={i}>
      {m.role==='model'&&m.tools?.length>0&&<div className="chatTools"><Wrench size={14}/>{m.tools.map(t=>toolLabels[t]||t).join(' · ')}</div>}
-     <div className="chatText">{m.text}</div>
+     {m.role==='model'?<Markdown text={m.text}/>:<div className="chatText">{m.text}</div>}
      {m.at&&<small className="chatTime">{new Date(m.at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}</small>}
     </div>)}
 

@@ -5,10 +5,23 @@ export function allPlans(db){
  const known=new Set(Object.values(out).map(r=>r.week))
  for(const [type,source] of [['previous',db.previousPlans],['saved',db.weeks]]){
   for(const [key,plan] of Object.entries(source||{})){
-   if(!known.has(+key))out[type+key]={week:+key,at:0,type,plan:cleanPlan(plan)}
+   if(!known.has(+key)&&!db.hiddenPlanWeeks?.[key])out[type+key]={week:+key,at:0,type,plan:cleanPlan(plan)}
   }
  }
  return out
+}
+export function removePlan(db,id){
+ const all=allPlans(db)
+ const target=all[id]
+ if(!target)return db
+ const planHistory={...db.planHistory}
+ delete planHistory[id]
+ const previousPlans={...db.previousPlans}
+ if(id==='previous'+target.week)delete previousPlans[target.week]
+ const hasMore=Object.values(planHistory).some(r=>r.week===target.week)
+ const hiddenPlanWeeks={...db.hiddenPlanWeeks}
+ if(!hasMore)hiddenPlanWeeks[target.week]=true
+ return {...db,planHistory,previousPlans,hiddenPlanWeeks}
 }
 export function archive(db,week,next,type){
  const plans=allPlans(db)

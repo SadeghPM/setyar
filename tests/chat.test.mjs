@@ -39,6 +39,7 @@ const week2=week1+7*86400000
 const sampleDb={
  profile:{
   name:'سارا',
+  gender:'زن',
   goals:['عضله‌سازی','افزایش قدرت'],
   level:'متوسط',
   style:'تمام بدن',
@@ -74,6 +75,7 @@ const sampleDb={
 test('buildChatPrompt includes user profile, equipment and active timer without leaking secrets',()=>{
  const prompt=buildChatPrompt({db:sampleDb,week:week2,day:0,now:week2+601000})
  assert.match(prompt,/سارا/)
+ assert.match(prompt,/زن/)
  assert.match(prompt,/عضله‌سازی/)
  assert.match(prompt,/64/)
  assert.match(prompt,/activeWorkoutTimers/)

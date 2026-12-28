@@ -21,6 +21,7 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
  const [pendingUser,setPendingUser]=useState('')
  const [sending,setSending]=useState(false)
  const [err,setErr]=useState('')
+ const inputRef=useRef(null)
  const endRef=useRef(null)
 
  const chats=db.chats||{}
@@ -33,6 +34,13 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
  useEffect(()=>{
   endRef.current?.scrollIntoView({block:'end'})
  },[messages.length,pendingUser,sending,activeId])
+
+ useEffect(()=>{
+  const el=inputRef.current
+  if(!el)return
+  el.style.height='auto'
+  el.style.height=Math.min(el.scrollHeight,140)+'px'
+ },[input])
 
  function startNew(){
   setActiveId(null)
@@ -139,8 +147,11 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
    {err&&<aside role="status" className="chatError">{err}</aside>}
 
    <form className="chatForm" onSubmit={e=>{e.preventDefault();sendText(input)}}>
-    <textarea rows={2} maxLength={1500} aria-label="پیام به مربی هوشمند" placeholder="سؤالت را دربارهٔ برنامه، وزنه یا تمرین‌ها بنویس…" value={input} disabled={sending||busy} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendText(input)}}}/>
-    <button type="submit" className="primary chatSend" aria-label="ارسال پیام" disabled={sending||busy||!input.trim()}><Send size={18}/></button>
+    <div className="chatComposer">
+     <textarea ref={inputRef} rows={1} dir="auto" enterKeyHint="send" maxLength={1500} aria-label="پیام به مربی هوشمند" placeholder="سؤالت را دربارهٔ برنامه، وزنه یا تمرین‌ها بنویس…" value={input} disabled={sending||busy} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendText(input)}}}/>
+     <button type="submit" className="primary chatSend" aria-label="ارسال پیام" disabled={sending||busy||!input.trim()}><Send size={18}/></button>
+    </div>
+    {input.length>1200&&<small className="chatCount">{fa(input.length)} / {fa(1500)}</small>}
    </form>
   </>}
  </section>

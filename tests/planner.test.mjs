@@ -24,8 +24,9 @@ test('protects prior logs even when unchecked',()=>{
  assert.throws(()=>applyPlan(copy,1,generated))
 })
 test('profile and history are minimized',()=>{
- const basic=promptFor(db,plan,{})
+ const basic=promptFor({...db,profile:{...db.profile,gender:'مرد'}},plan,{})
  assert.match(basic,/hypertrophy/)
+ assert.match(basic,/"gender":"male"/)
  assert.doesNotMatch(basic,/PRIVATE|89\.5/)
  assert.match(promptFor(db,plan,{body:true}),/89\.5/)
 })

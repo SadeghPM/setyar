@@ -2,6 +2,36 @@ import {targetOf,actualOf} from './intensity'
 import {units} from './catalog'
 const fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2})
 const down=n=>Math.floor(n*100)/100
+const snap=n=>Math.round(n*2)/2
+const workingOf=e=>(e?.log||[]).filter(l=>!l.warmup)
+export function plateBreakdown(totalKg,barKg=20){
+ const total=Number(totalKg),bar=Number(barKg)
+ if(!Number.isFinite(total)||!Number.isFinite(bar)||total<=bar)return null
+ let side=Math.round(((total-bar)/2)*100)/100
+ const plates=[]
+ for(const p of [25,20,15,10,5,2.5,1.25]){
+  while(side+1e-6>=p){plates.push(p);side=Math.round((side-p)*100)/100}
+ }
+ return {barKg:bar,plates,remainder:side}
+}
+export function lastExerciseRecord({db,cat,week,day,x}){
+ const move=cat.lookup(x?.name)
+ if(!move||!db?.weeks)return null
+ const when=+week+day*86400000
+ let latest=null
+ for(const [t,sessions] of Object.entries(db.weeks)){
+  for(const s of sessions||[]){
+   const date=+t+s.day*86400000
+   if(date>=when)continue
+   for(const e of s.list||[]){
+    if(e.done&&e.log?.length&&cat.lookup(e.name)?.id===move.id){
+     if(!latest||date>latest.date)latest={date,e}
+    }
+   }
+  }
+ }
+ return latest
+}
 export function loadAdvice({db,cat,week,day,x,trial,effort}){
  const move=cat.lookup(x.name),unit=move?.unit||'single'
  const profile=db.profile||{}
@@ -32,19 +62,33 @@ export function loadAdvice({db,cat,week,day,x,trial,effort}){
  previous.sort((a,b)=>b.date-a.date)
  const last=previous[0]
  if(!last||when-last.date>42*86400000)return format(null,last?'بیش از شش هفته از آخرین ثبت گذشته است. یک ست سبک را دوباره امتحان کن.':'هنوز رکوردی از این حرکت نداری. یک ست سبک را برای تکرار هدف امتحان کن.')
- const weights=last.e.log.map(l=>+l.w)
+ const working=workingOf(last.e)
+ if(!working.length)return format(null,'در جلسهٔ قبل فقط ست گرم‌کردن ثبت شده است. با یک ست آزمایشی شروع کن.')
+ const weights=working.map(l=>+l.w)
  if(weights.some(w=>!Number.isFinite(w)||w<=0))return format(null,'رکورد قبلی شامل وزنهٔ صفر است. با یک ست آزمایشی شروع کن.')
  const base=Math.min(...weights)
  const target=targetOf(x)
  const above=actualOf(last.e.effort)>target
- const easy=({e})=>(actualOf(e.effort)?actualOf(e.effort)<target:e.effort==='easy')&&e.log.length>=+x.sets&&e.log.every(l=>+l.r>=+x.reps&&+l.w>=base)
- let proposed=base,why='کمترین وزنهٔ جلسهٔ قبل برای همین حرکت را مبنا قرار دادیم.'
- if(above||last.e.effort==='hard'||last.e.log.some(l=>+l.r<+x.reps)||last.e.log.length<+x.sets){
-  proposed=down(base*.95)
-  why=above?'شدت جلسهٔ قبل از هدف فعلی بیشتر بود. پیشنهاد حدود ۵٪ سبک‌تر است.':'ست‌های قبلی سخت بودند یا تعداد ست و تکرار به هدف فعلی نرسید. پیشنهاد حدود ۵٪ سبک‌تر است.'
- }else if(target>6&&profile.level==='پیشرفته'&&previous.length>=2&&when-previous[1].date<=42*86400000&&previous.slice(0,2).every(easy)){
-  proposed=down(base*1.025)
-  why='در دو جلسهٔ اخیر همهٔ ست‌ها را راحت تمام کردی. اگر فرم ثابت می‌ماند، حداکثر ۲٫۵٪ بیشتر را امتحان کن.'
+ const easy=({e})=>{
+  const w=workingOf(e)
+  return (actualOf(e.effort)?actualOf(e.effort)<target:e.effort==='easy')&&w.length>=+x.sets&&w.every(l=>+l.r>=+x.reps&&+l.w>=base)
+ }
+ const clean=({e})=>{
+  const w=workingOf(e)
+  return (actualOf(e.effort)?actualOf(e.effort)<=target:e.effort==='easy'||e.effort==='normal'||!e.effort)&&w.length>=+x.sets&&w.every(l=>+l.r>=+x.reps&&+l.w>=base)
+ }
+ const recentTwo=previous.length>=2&&when-previous[1].date<=42*86400000
+ const twoEasy=recentTwo&&previous.slice(0,2).every(easy)
+ const twoClean=recentTwo&&previous.slice(0,2).every(clean)
+ let proposed=base,why='کمترین وزنهٔ ست‌های اصلی جلسهٔ قبل برای همین حرکت را مبنا قرار دادیم.'
+ if(above||last.e.effort==='hard'||working.some(l=>+l.r<+x.reps)||working.length<+x.sets){
+  proposed=base>=1?Math.min(base-.5,snap(base*.95)):down(base*.95)
+  why=above?'شدت جلسهٔ قبل از هدف فعلی بیشتر بود. پیشنهاد حدود ۵٪ سبک‌تر است.':'ست‌های اصلی قبلی سخت بودند یا تعداد ست و تکرار به هدف فعلی نرسید. پیشنهاد حدود ۵٪ سبک‌تر است.'
+ }else if(target>6&&(twoEasy||(profile.level==='مبتدی'&&easy(last))||(profile.level!=='پیشرفته'&&twoClean))){
+  proposed=Math.max(base+.5,snap(base*1.025))
+  why=twoEasy||profile.level==='مبتدی'?'ست‌های اصلی اخیر راحت‌تر از هدف تمام شدند. اگر فرم ثابت می‌ماند، کمی وزنه را افزایش بده.':'در دو جلسهٔ اخیر همهٔ ست‌های اصلی را طبق هدف کامل کردی. زمان افزایش تدریجی وزنه است.'
+ }else if(target>6&&clean(last)){
+  why='همهٔ ست‌های اصلی کامل شدند. اگر فرم ثابت است، ۱ تا ۲ تکرار بیشتر یا جلسهٔ بعد افزایش وزنه را امتحان کن.'
  }
  return format(proposed||null,'جلسهٔ قبل: '+fa(base)+' کیلو · '+new Date(last.date).toLocaleDateString('fa-IR')+' — '+why)
 }

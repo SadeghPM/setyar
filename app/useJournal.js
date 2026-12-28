@@ -55,8 +55,8 @@ export function useJournal(locked){
   navigator.serviceWorker?.addEventListener('message',retry)
   return ()=>{alive=false;clearInterval(timer);events.forEach(e=>window.removeEventListener(e,retry));document.removeEventListener('visibilitychange',retry);navigator.serviceWorker?.removeEventListener('message',retry)}
  },[])
- async function saveDevice(data){
-  const state=await write(db,data)
+ async function saveDevice(data,replace=false){
+  const state=await write(db,data,replace)
   show(state,true)
   if(!privateSync){S('روی دستگاه');return}
   S('در انتظار ارسال')

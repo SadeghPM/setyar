@@ -32,7 +32,7 @@ export default function Coach({db,week,plan,period,persist,busy,B,openSettings})
   finally{model?.destroy();B(false)}
  }
  return <div className="coach">
- <div className="summary"><strong>{period}</strong><div>{db.profile?.goals?.join('، ')||'هدف را در پروفایل تعیین کن'}</div>{[db.profile?.style,db.profile?.level,db.profile?.place,db.profile?.duration].filter(Boolean).join(' · ')}</div>
+ <div className="summary"><strong>{period}</strong><div>{db.profile?.goals?.join('، ')||'هدف را در پروفایل تعیین کن'}</div>{[db.profile?.gender,db.profile?.style,db.profile?.level,db.profile?.place,db.profile?.duration].filter(Boolean).join(' · ')}</div>
  <fieldset disabled={busy}>
  <button type="button" className="guide" dir="auto" onClick={()=>{C(false);A('');openSettings()}}>{providerLabel(cfg)}</button>
  <label>سقف شدت هر حرکت (RPE)<select value={ceiling(cfg)} onChange={e=>change('maxRpe',Number(e.target.value))}>{targets.map(n=><option key={n} value={n}>{n.toLocaleString('fa-IR')} از ۱۰ · {titles[n]}</option>)}</select></label>

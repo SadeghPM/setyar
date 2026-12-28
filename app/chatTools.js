@@ -135,8 +135,8 @@ export const toolSpecs=[
           effort:{type:'STRING',description:'Actual effort: rpe6..rpe10.'},
           log:{
            type:'ARRAY',
-           description:'Logged sets [{w, r}].',
-           items:{type:'OBJECT',properties:{w:{type:'NUMBER'},r:{type:'INTEGER'}}}
+           description:'Logged sets [{w, r, warmup?}].',
+           items:{type:'OBJECT',properties:{w:{type:'NUMBER'},r:{type:'INTEGER'},warmup:{type:'BOOLEAN'}}}
           }
          }
         }
@@ -163,8 +163,8 @@ export const toolSpecs=[
           effort:{type:'STRING',description:'Actual effort: rpe6..rpe10.'},
           log:{
            type:'ARRAY',
-           description:'Logged sets [{w, r}].',
-           items:{type:'OBJECT',properties:{w:{type:'NUMBER'},r:{type:'INTEGER'}}}
+           description:'Logged sets [{w, r, warmup?}].',
+           items:{type:'OBJECT',properties:{w:{type:'NUMBER'},r:{type:'INTEGER'},warmup:{type:'BOOLEAN'}}}
           }
          }
         }
@@ -210,7 +210,7 @@ function sessionSummary(db,cat,t,s,now){
     suggestedLoad:advice.label,
     suggestedKg:advice.kg,
     targetKg:x.targetKg??undefined,
-    loggedSets:x.log?.map(l=>({kg:Number(numberText(l.w)),reps:Number(numberText(l.r))}))||[]
+    loggedSets:x.log?.filter(l=>x.done||l.done).map(l=>({kg:Number(numberText(l.w)),reps:Number(numberText(l.r)),...(l.warmup?{warmup:true}:{})}))||[]
    }
   })
  }
@@ -267,10 +267,10 @@ export function executeChatTool(name,args={},ctx){
   const history=[]
   for(const {t,s,date} of allSessions(db)){
    for(const x of s.list||[]){
-    if(!x.done&&!x.log?.length)continue
+    const logs=(x.log||[]).filter(l=>x.done||l.done)
+    if(!x.done&&!logs.length)continue
     const m=cat.lookup(x.name)
     if(m?.id===found.id){
-     const logs=x.log||[]
      const maxKg=logs.length?Math.max(...logs.map(l=>Number(numberText(l.w))||0)):null
      const totalReps=logs.reduce((n,l)=>n+(Number(numberText(l.r))||0),0)
      const volume=logs.reduce((n,l)=>n+(Number(numberText(l.w))||0)*(Number(numberText(l.r))||0),0)
@@ -316,7 +316,7 @@ export function executeChatTool(name,args={},ctx){
   const counts=new Map()
   for(const {s} of logged){
    for(const x of s.list||[]){
-    if(!x.done&&!x.log?.length)continue
+    if(!x.done&&!x.log?.some(l=>l.done))continue
     const key=cat.lookup(x.name)?.fa||x.name
     counts.set(key,(counts.get(key)||0)+1)
    }
@@ -378,9 +378,12 @@ function buildExerciseRow(src,patch,cat,moves){
    const w=Number(numberText(l?.w))
    const r=Math.round(Number(numberText(l?.r)))
    if(!Number.isFinite(w)||w<0||w>1000||!Number.isInteger(r)||r<1||r>200)throw Error('مقدار وزنه یا تکرار در ست ثبت‌شده معتبر نیست.')
-   return {w:String(Math.round(w*100)/100),r}
+   return {w:String(Math.round(w*100)/100),r,...(l?.warmup?{warmup:true}:{})}
   })
-  if(patch.sets===undefined)next.sets=Math.max(1,Math.min(50,next.log.length))
+  if(patch.sets===undefined){
+   const workCount=next.log.filter(l=>!l.warmup).length
+   next.sets=Math.max(1,Math.min(50,workCount||next.log.length))
+  }
   if(patch.done===undefined)next.done=true
   if(next.loggedTarget===undefined)next.loggedTarget=Number.isInteger(patch.rpe)?patch.rpe:targetOf(next)
  }else if(patch.log===null){
@@ -569,6 +572,7 @@ export function buildChatPrompt({db,week,day,now=Date.now()}){
  const todayFa=faDays[(d.getDay()+1)%7]
  const profileSummary={
   name:p.name||undefined,
+  gender:p.gender||undefined,
   goals:p.goals?.length?p.goals:undefined,
   level:p.level||undefined,
   style:p.style||undefined,

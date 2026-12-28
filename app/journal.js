@@ -74,9 +74,40 @@ function store(fn){
  }))
 }
 export const read=()=>store()
-export async function write(before,after){
+const isPlain=x=>Boolean(x)&&typeof x==='object'&&!Array.isArray(x)
+function validSession(s){
+ return isPlain(s)&&typeof s.title==='string'&&s.title.trim().length>0&&Number.isInteger(s.day)&&s.day>=0&&s.day<=6&&Array.isArray(s.list)&&
+  s.list.every(x=>isPlain(x)&&typeof x.name==='string'&&x.name.trim().length>0&&Number.isFinite(+x.sets)&&+x.sets>=1&&Number.isFinite(+x.reps)&&+x.reps>=1)
+}
+export function parseBackup(raw){
+ let data
+ try{data=typeof raw==='string'?JSON.parse(raw):raw}catch{throw Error('فایل پشتیبان JSON معتبر نیست.')}
+ if(!isPlain(data))throw Error('ساختار فایل پشتیبان معتبر نیست.')
+ if(!Array.isArray(data.plan)||data.plan.length!==3||!data.plan.every(validSession))throw Error('برنامهٔ پایه در فایل پشتیبان معتبر نیست.')
+ if(!isPlain(data.weeks))throw Error('بخش هفته‌ها در فایل پشتیبان معتبر نیست.')
+ for(const wk of Object.values(data.weeks)){
+  if(!Array.isArray(wk)||wk.length!==3||!wk.every(validSession))throw Error('یکی از هفته‌های فایل پشتیبان ساختار درستی ندارد.')
+ }
+ const optionalKeys=['profile','coach','moves','planHistory','previousPlans','hiddenPlanWeeks','guides','questions','chats']
+ const out={plan:structuredClone(data.plan),weeks:structuredClone(data.weeks)}
+ for(const k of optionalKeys){
+  if(data[k]!==undefined){
+   if(!isPlain(data[k]))throw Error('بخش «'+k+'» در فایل پشتیبان معتبر نیست.')
+   out[k]=structuredClone(data[k])
+  }
+ }
+ const weeksCount=Object.keys(out.weeks).length
+ const sessionsDone=Object.values(out.weeks).flat().filter(s=>s.list.some(x=>x.done||x.log?.length)||s.durationSec).length
+ const chatsCount=Object.keys(out.chats||{}).length
+ return {db:out,summary:{weeksCount,sessionsDone,chatsCount}}
+}
+export async function write(before,after,replace=false){
  let conflict=false
  const state=await store(s=>{
+  if(replace){
+   if(!same(before,s.current)){conflict=true;return}
+   return {...s,current:after,dirty:true}
+  }
   const m=merge(before,after,s.current)
   if(m.problems.length){conflict=true;return}
   return {...s,current:m.current,dirty:true}

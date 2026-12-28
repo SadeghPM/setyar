@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 const bundle=await build({stdin:{contents:"export * from './app/catalog';export * from './app/planner';export * from './app/load';export * from './app/planHistory'",resolveDir:process.cwd()},platform:'node',bundle:true,format:'esm',write:false})
-const {catalog,normalizeSession,loadAdvice,applyPlan,parsePlan,promptFor,cleanPlan}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
+const {catalog,normalizeSession,loadAdvice,lastExerciseRecord,plateBreakdown,applyPlan,parsePlan,promptFor,cleanPlan,allPlans,removePlan}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
 const plan=[0,2,4].map(day=>({day,title:'test',list:[]}))
 const db={plan,weeks:{}}
 const cat=catalog()
@@ -63,4 +63,33 @@ test('load advice compares recorded RPE with current target, templates retain on
  assert.equal(loadAdvice(opts).kg,19)
  assert.equal(loadAdvice({...opts,x:{...x,rpe:9}}).kg,20)
  assert.deepEqual(cleanPlan(session)[0].list[0],{...x,rpe:7})
+})
+test('warmup sets are ignored by loadAdvice and beginners/intermediates progress cleanly',()=>{
+ const warmupMixed=[{day:0,list:[{...x,done:true,effort:'rpe7',log:[{w:'10',r:12,warmup:true},{w:'20',r:8},{w:'20',r:8}]}]}]
+ assert.equal(loadAdvice({...input,db:{...db,profile:{level:'متوسط'},weeks:{[week-7*86400000]:warmupMixed}}}).kg,20)
+ assert.equal(loadAdvice({...input,db:{...db,profile:{level:'مبتدی'},weeks:{[week-7*86400000]:[{day:0,list:[{...x,done:true,effort:'rpe6',log:[{w:'10',r:10,warmup:true},{w:'20',r:8},{w:'20',r:8}]}]}]}}}).kg,20.5)
+ const twoClean=Object.fromEntries([7,14].map(n=>[week-n*86400000,warmupMixed]))
+ assert.equal(loadAdvice({...input,db:{...db,profile:{level:'متوسط'},weeks:twoClean}}).kg,20.5)
+ const onlyWarmup=[{day:0,list:[{...x,done:true,effort:'rpe6',log:[{w:'10',r:10,warmup:true}]}]}]
+ assert.equal(loadAdvice({...input,db:{...db,weeks:{[week-7*86400000]:onlyWarmup}}}).kg,null)
+})
+test('plateBreakdown and lastExerciseRecord compute plates per side and latest session log',()=>{
+ const p=plateBreakdown(67.5)
+ assert.deepEqual(p.plates,[20,2.5,1.25])
+ assert.equal(p.remainder,0)
+ assert.equal(plateBreakdown(20),null)
+ const older=week-14*86400000,newer=week-7*86400000
+ const rec=lastExerciseRecord({db:{...db,weeks:{[older]:previous('easy'),[newer]:[{day:0,list:[{...x,done:true,effort:'rpe8',log:[{w:'22',r:8}]}]}]}},cat,week,day:0,x})
+ assert.equal(rec.e.log[0].w,'22')
+})
+test('removePlan deletes archived and fallback plans without touching workout logs',()=>{
+ const loggedWeek={day:0,title:'سینه',list:[{name:'پرس سینه هالتر',sets:3,reps:10,done:true,log:[{w:'60',r:10}]}]}
+ let doc=applyPlan({...db,weeks:{1:[loggedWeek,plan[1],plan[2]]}},2,parse(response),'manual')
+ const keys=Object.keys(allPlans(doc))
+ const w2Key=keys.find(k=>allPlans(doc)[k].week===2)
+ doc=removePlan(doc,w2Key)
+ assert.equal(allPlans(doc)[w2Key],undefined)
+ for(const k of Object.keys(allPlans(doc)).filter(k=>allPlans(doc)[k].week===1))doc=removePlan(doc,k)
+ assert.equal(Object.values(allPlans(doc)).some(r=>r.week===1),false)
+ assert.equal(doc.weeks[1][0].list[0].log[0].w,'60')
 })

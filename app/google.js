@@ -29,12 +29,18 @@ export function googleModel(cfg){
  return googleModels.includes(id)?id:'gemini-flash-latest'
 }
 
-async function callGoogle(body,cfg){
+async function callGoogle(body,cfg,signal){
  const key=sessionKey||savedKey()
  if(!key)throw Error('کلید گوگل را در پروفایل، بخش «تنظیمات هوش مصنوعی» وارد کن.')
  if(globalThis.navigator?.onLine===false)throw Error('برای استفاده از گوگل به اینترنت وصل شو.')
  const controller=new AbortController()
- const timer=setTimeout(()=>controller.abort(),90000)
+ let timedOut=false
+ const onAbort=()=>controller.abort()
+ if(signal){
+  if(signal.aborted){const err=Error('لغو شد');err.name='AbortError';throw err}
+  signal.addEventListener('abort',onAbort,{once:true})
+ }
+ const timer=setTimeout(()=>{timedOut=true;controller.abort()},90000)
  let response,data
  try{
   response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+googleModel(cfg)+':generateContent',{
@@ -44,8 +50,12 @@ async function callGoogle(body,cfg){
   })
   data=await response.json().catch(()=>null)
  }catch{
-  throw Error(controller.signal.aborted?'زمان پاسخ گوگل تمام شد. دوباره تلاش کن.':'اتصال به گوگل برقرار نشد. اینترنت و دسترسی به سرویس را بررسی کن.')
- }finally{clearTimeout(timer)}
+  if(signal?.aborted){const err=Error('لغو شد');err.name='AbortError';throw err}
+  throw Error(timedOut?'زمان پاسخ گوگل تمام شد. دوباره تلاش کن.':'اتصال به گوگل برقرار نشد. اینترنت و دسترسی به سرویس را بررسی کن.')
+ }finally{
+  clearTimeout(timer)
+  signal?.removeEventListener('abort',onAbort)
+ }
  if(!response.ok){
   if([401,403].includes(response.status)||data?.error?.details?.some?.(x=>x.reason==='API_KEY_INVALID'))throw Error('کلید یا مجوز دسترسی به Gemini را در Google AI Studio بررسی کن.')
   if(response.status===429)throw Error('سهمیه یا محدودیت درخواست گوگل پر شده است. بعداً تلاش کن.')
@@ -99,7 +109,7 @@ export function parseToolCall(raw,toolSpecs){
  return null
 }
 
-export async function askGoogleChat({system,messages,tools,executeTool,cfg}){
+export async function askGoogleChat({system,messages,tools,executeTool,cfg,signal,onProgress}){
  const contents=[]
  for(const m of messages){
   if(!m?.text?.trim())continue
@@ -109,21 +119,29 @@ export async function askGoogleChat({system,messages,tools,executeTool,cfg}){
  }
  const declarations=tools?.map(({name,description,parameters})=>({name,description,parameters}))
  const usedTools=[]
+ let hasThought=false
  for(let step=0;step<6;step++){
+  onProgress?.({phase:'thinking',hasThought})
   const data=await callGoogle({
    systemInstruction:{parts:[{text:system}]},
    contents,
    ...(declarations?.length?{tools:[{functionDeclarations:declarations}]}:{})
-  },cfg)
+  },cfg,signal)
   const candidate=data?.candidates?.[0]
   const parts=candidate?.content?.parts||[]
+  if(parts.some(p=>p.thought)){
+   hasThought=true
+   onProgress?.({phase:'thinking',hasThought})
+  }
   const calls=parts.filter(p=>p.functionCall)
   if(calls.length){
    contents.push({role:'model',parts})
    const responses=[]
    for(const {functionCall} of calls){
     usedTools.push(functionCall.name)
+    onProgress?.({phase:'tool',tool:functionCall.name,active:true,hasThought})
     const result=await executeTool(functionCall.name,functionCall.args||{})
+    onProgress?.({phase:'tool',tool:functionCall.name,active:false,hasThought})
     responses.push({functionResponse:{name:functionCall.name,response:{result}}})
    }
    contents.push({role:'user',parts:responses})
@@ -133,13 +151,15 @@ export async function askGoogleChat({system,messages,tools,executeTool,cfg}){
   const textCall=parseToolCall(answer,tools)
   if(textCall){
    usedTools.push(textCall.tool)
+   onProgress?.({phase:'tool',tool:textCall.tool,active:true,hasThought})
    const result=await executeTool(textCall.tool,textCall.args)
+   onProgress?.({phase:'tool',tool:textCall.tool,active:false,hasThought})
    contents.push({role:'model',parts:[{text:JSON.stringify({tool:textCall.tool,args:textCall.args})}]})
    contents.push({role:'user',parts:[{text:'Tool result ('+textCall.tool+'): '+JSON.stringify(result)+'\nAnswer the user in clear Persian using this result.'}]})
    continue
   }
   if(!answer||(candidate?.finishReason&&candidate.finishReason!=='STOP'))throw Error('پاسخ کامل از گوگل دریافت نشد. درخواست را بررسی کن.')
-  return {text:answer,usedTools:[...new Set(usedTools)]}
+  return {text:answer,usedTools:[...new Set(usedTools)],hasThought}
  }
  throw Error('تعداد فراخوانی ابزارها بیش از حد شد. دوباره تلاش کن.')
 }

@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react'
-import {History,MessageSquarePlus,Send,Settings2,Trash2,Wrench} from 'lucide-react'
+import {Brain,Check,History,MessageSquarePlus,Send,Settings2,Square,Trash2,Wrench} from 'lucide-react'
 import {askChat,providerLabel} from './ai'
 import {buildChatPrompt,executeChatTool,toolSpecs} from './chatTools'
+import {uid} from './planHistory'
 import {hasGoogleKey} from './google'
 import Markdown from './Markdown'
 
@@ -20,9 +21,11 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
  const [input,setInput]=useState('')
  const [pendingUser,setPendingUser]=useState('')
  const [sending,setSending]=useState(false)
+ const [progress,setProgress]=useState(null)
  const [err,setErr]=useState('')
  const inputRef=useRef(null)
- const endRef=useRef(null)
+ const threadRef=useRef(null)
+ const abortRef=useRef(null)
 
  const chats=db.chats||{}
  const list=Object.values(chats).sort((a,b)=>b.updatedAt-a.updatedAt)
@@ -32,8 +35,11 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
  const needsSetup=cfg.provider==='manual'||(cfg.provider==='google'&&!hasGoogleKey())
 
  useEffect(()=>{
-  endRef.current?.scrollIntoView({block:'end'})
- },[messages.length,pendingUser,sending,activeId])
+  const el=threadRef.current
+  if(el)el.scrollTop=el.scrollHeight
+ },[messages.length,pendingUser,sending,activeId,progress])
+
+ useEffect(()=>()=>abortRef.current?.abort(),[])
 
  useEffect(()=>{
   const el=inputRef.current
@@ -63,12 +69,15 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
   const fromComposer=raw===input
   setErr('')
   setSending(true)
+  setProgress({activeTool:null,doneTools:[],hasThought:false})
   setPendingUser(text)
   if(fromComposer)setInput('')
   const now=Date.now()
-  const convId=active?.id||crypto.randomUUID()
+  const convId=active?.id||uid()
   const nextMessages=[...messages,{role:'user',text,at:now}]
   let workingDb=structuredClone(db)
+  const ctrl=new AbortController()
+  abortRef.current=ctrl
   try{
    const system=buildChatPrompt({db:workingDb,week,day,now})
    const reply=await askChat({
@@ -76,9 +85,24 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
     messages:nextMessages,
     toolSpecs,
     executeTool:(name,args)=>executeChatTool(name,args,{db:workingDb,week,day,now,updateDb:next=>{workingDb=next}}),
-    cfg
+    cfg,
+    signal:ctrl.signal,
+    onProgress:ev=>setProgress(prev=>{
+     const base=prev||{activeTool:null,doneTools:[],hasThought:false}
+     const hasThought=base.hasThought||Boolean(ev.hasThought)
+     if(ev.phase==='tool'){
+      if(ev.active)return {...base,activeTool:ev.tool,hasThought}
+      return {
+       ...base,
+       activeTool:base.activeTool===ev.tool?null:base.activeTool,
+       doneTools:base.doneTools.includes(ev.tool)?base.doneTools:[...base.doneTools,ev.tool],
+       hasThought
+      }
+     }
+     return {...base,activeTool:null,hasThought}
+    })
    })
-   const finalMessages=[...nextMessages,{role:'model',text:reply.text,tools:reply.usedTools,at:Date.now()}]
+   const finalMessages=[...nextMessages,{role:'model',text:reply.text,tools:reply.usedTools,...(reply.hasThought?{thought:true}:{}),at:Date.now()}]
    const title=active?.title||(text.length>44?text.slice(0,44)+'…':text)
    const conv={id:convId,title,createdAt:active?.createdAt||now,updatedAt:Date.now(),messages:finalMessages}
    await persist({...workingDb,chats:{...(workingDb.chats||{}),[convId]:conv}})
@@ -87,9 +111,12 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
   }catch(e){
    setPendingUser('')
    if(fromComposer)setInput(text)
+   if(ctrl.signal.aborted||e?.name==='AbortError')return
    setErr(/[آ-ی]/.test(e.message)?e.message:'ارسال پیام انجام نشد. اتصال و تنظیمات هوش مصنوعی را بررسی کن.')
   }finally{
+   abortRef.current=null
    setSending(false)
+   setProgress(null)
   }
  }
 
@@ -124,7 +151,7 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
     <button type="button" className="chatDelete" aria-label={'حذف گفت‌وگو '+c.title} disabled={busy||sending} onClick={()=>removeChat(c.id)}><Trash2 size={17}/></button>
    </div>)}
   </div>:<>
-   <div className="chatThread" role="log" aria-live="polite">
+   <div className="chatThread" ref={threadRef} role="log" aria-live="polite">
     {!messages.length&&!pendingUser&&<div className="chatWelcome">
      <strong>دربارهٔ برنامه، وزنه‌ها و پیشرفتت بپرس</strong>
      <p>مربی به پروفایل{contextTags.length?' ('+contextTags.join('، ')+')':''}، برنامهٔ هفتگی، سوابق تمرین‌ها و کتابخانهٔ حرکات دسترسی دارد.</p>
@@ -134,14 +161,20 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
     </div>}
 
     {messages.map((m,i)=><div className={'chatBubble '+m.role} key={i}>
-     {m.role==='model'&&m.tools?.length>0&&<div className="chatTools"><Wrench size={14}/>{m.tools.map(t=>toolLabels[t]||t).join(' · ')}</div>}
+     {m.role==='model'&&m.thought&&<div className="chatMetaRow"><span className="chatTools" title="همراه با تفکر مدل" aria-label="همراه با تفکر مدل"><Brain size={14}/></span></div>}
      {m.role==='model'?<Markdown text={m.text}/>:<div className="chatText">{m.text}</div>}
      {m.at&&<small className="chatTime">{new Date(m.at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}</small>}
     </div>)}
 
     {pendingUser&&<div className="chatBubble user"><div className="chatText">{pendingUser}</div></div>}
-    {sending&&<div className="chatBubble model loading"><div className="chatText">در حال بررسی تمرین‌ها و نوشتن پاسخ…</div></div>}
-    <div ref={endRef}/>
+    {sending&&<div className="chatBubble model loading" aria-live="polite">
+     <div className="chatProgressHead"><span className="chatPulse" aria-hidden="true"/><span>{progress?.activeTool?'در حال بررسی '+(toolLabels[progress.activeTool]||progress.activeTool)+'…':progress?.doneTools?.length?'در حال نوشتن پاسخ…':'در حال فکر کردن…'}</span></div>
+     {(progress?.hasThought||progress?.doneTools?.length>0||progress?.activeTool)&&<div className="chatMetaRow">
+      {progress.hasThought&&<span className="chatTools" title="در حال تفکر" aria-label="تفکر"><Brain size={14}/></span>}
+      {progress.doneTools.map(t=><span className="chatTools doneTool" key={t}><Check size={13}/>{toolLabels[t]||t}</span>)}
+      {progress.activeTool&&<span className="chatTools activeTool"><Wrench size={13}/>{toolLabels[progress.activeTool]||progress.activeTool}</span>}
+     </div>}
+    </div>}
    </div>
 
    {err&&<aside role="status" className="chatError">{err}</aside>}
@@ -149,7 +182,7 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
    <form className="chatForm" onSubmit={e=>{e.preventDefault();sendText(input)}}>
     <div className="chatComposer">
      <textarea ref={inputRef} rows={1} dir="auto" enterKeyHint="send" maxLength={1500} aria-label="پیام به مربی هوشمند" placeholder="سؤالت را دربارهٔ برنامه، وزنه یا تمرین‌ها بنویس…" value={input} disabled={sending||busy} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendText(input)}}}/>
-     <button type="submit" className="primary chatSend" aria-label="ارسال پیام" disabled={sending||busy||!input.trim()}><Send size={18}/></button>
+     {sending?<button type="button" className="record chatStop" aria-label="توقف پاسخ" title="توقف" onClick={()=>abortRef.current?.abort()}><Square size={15} fill="currentColor"/></button>:<button type="submit" className="primary chatSend" aria-label="ارسال پیام" disabled={busy||!input.trim()}><Send size={18}/></button>}
     </div>
     {input.length>1200&&<small className="chatCount">{fa(input.length)} / {fa(1500)}</small>}
    </form>

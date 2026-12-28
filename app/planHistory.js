@@ -1,3 +1,16 @@
+export function uid(){
+ if(typeof crypto!=='undefined'){
+  if(typeof crypto.randomUUID==='function')return crypto.randomUUID()
+  if(typeof crypto.getRandomValues==='function'){
+   const b=crypto.getRandomValues(new Uint8Array(16))
+   b[6]=(b[6]&15)|64
+   b[8]=(b[8]&63)|128
+   const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('')
+   return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)
+  }
+ }
+ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)
+}
 export const cleanPlan=plan=>plan.map(({startedAt,endedAt,durationSec,...s})=>({...s,list:s.list.map(({done,log,effort,loggedTarget,...exercise})=>exercise)}))
 export const started=plan=>plan.some(s=>s.list.some(x=>x.done||x.log)||Boolean(s.durationSec))
 export function allPlans(db){
@@ -34,7 +47,7 @@ export function archive(db,week,next,type){
  }
  if(!same||type!=='log'){
   const at=Date.now()
-  plans[crypto.randomUUID()]={week:+week,at,type,plan:after}
+  plans[uid()]={week:+week,at,type,plan:after}
  }
  return plans
 }

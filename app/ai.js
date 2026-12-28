@@ -22,10 +22,24 @@ export function cleanGuide(raw){
  if(value.length>800||value.split(/\s+/).length>100||(value.match(/[آ-ی]/g)||[]).length<5||/[<>]/.test(value))throw Error('پاسخ کوتاه فارسی دریافت نشد. دوباره تلاش کن یا مدل را تغییر بده.')
  return value
 }
-export async function timed(work){
- let id
- try{return await Promise.race([work,new Promise((_,reject)=>{id=setTimeout(()=>reject(Error('زمان پاسخ تمام شد. برنامه تغییری نکرد.')),90000)})])}
- finally{clearTimeout(id)}
+export async function timed(work,signal){
+ let id,onAbort
+ if(signal?.aborted){const err=Error('لغو شد');err.name='AbortError';throw err}
+ try{
+  return await Promise.race([
+   work,
+   new Promise((_,reject)=>{
+    id=setTimeout(()=>reject(Error('زمان پاسخ تمام شد. برنامه تغییری نکرد.')),90000)
+    if(signal){
+     onAbort=()=>{const err=Error('لغو شد');err.name='AbortError';reject(err)}
+     signal.addEventListener('abort',onAbort,{once:true})
+    }
+   })
+  ])
+ }finally{
+  clearTimeout(id)
+  if(signal&&onAbort)signal.removeEventListener('abort',onAbort)
+ }
 }
 let sdk
 function loadSDK(){
@@ -69,6 +83,10 @@ function buildToolPromptInstructions(toolSpecs){
  ].join('\n')
 }
 
+function hasThinkingTag(raw){
+ return /<think>[\s\S]*?<\/think>|<\|channel>thought[\s\S]*?<channel\|>/i.test(String(raw||''))
+}
+
 function cleanChatOutput(raw){
  return String(raw||'').replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/<\|channel>thought[\s\S]*?<channel\|>/gi,'').replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,'').trim()
 }
@@ -77,47 +95,59 @@ function stripToolFragments(raw){
  return String(raw||'').replace(/<tool_call>[\s\S]*?<\/tool_call>/gi,'').replace(/(\{\s*)?"?tool"\s*:\s*"[a-z0-9_]+"[\s\S]*?\}\s*(?:\}\s*)?/gi,'').trim()
 }
 
-async function runToolLoop(askStep,executeTool,toolSpecs){
+async function runToolLoop(askStep,executeTool,toolSpecs,onProgress,signal){
  const usedTools=[]
+ let hasThought=false
  for(let step=0;step<5;step++){
-  const reply=cleanChatOutput(await askStep())
+  if(signal?.aborted){const err=Error('لغو شد');err.name='AbortError';throw err}
+  onProgress?.({phase:'thinking',hasThought})
+  const raw=await askStep()
+  if(raw?.thought||hasThinkingTag(raw?.text??raw)){
+   hasThought=true
+   onProgress?.({phase:'thinking',hasThought})
+  }
+  const reply=cleanChatOutput(raw?.text??raw)
   const call=parseToolCall(reply,toolSpecs)
   if(!call){
    const cleaned=stripToolFragments(reply)
    if(!cleaned)throw Error('پاسخ معتبری از مدل دریافت نشد. دوباره تلاش کن.')
-   return {text:cleaned,usedTools:[...new Set(usedTools)]}
+   return {text:cleaned,usedTools:[...new Set(usedTools)],hasThought}
   }
   usedTools.push(call.tool)
+  onProgress?.({phase:'tool',tool:call.tool,active:true,hasThought})
   const result=await executeTool(call.tool,call.args)
+  onProgress?.({phase:'tool',tool:call.tool,active:false,hasThought})
   askStep.pushTurn(call,result)
  }
  throw Error('پاسخ نهایی پس از بررسی ابزارها آماده نشد. دوباره تلاش کن.')
 }
 
-export async function askChat({system,messages,toolSpecs,executeTool,cfg}){
+export async function askChat({system,messages,toolSpecs,executeTool,cfg,signal,onProgress}){
  const provider=cfg?.provider||'local'
  if(provider==='manual')throw Error('برای گفت‌وگوی زنده، در تنظیمات هوش مصنوعی یکی از سرویس‌های Google AI Studio، Puter یا مدل روی دستگاه را انتخاب کن.')
  if(provider==='google'){
-  return askGoogleChat({system,messages,tools:toolSpecs,executeTool,cfg})
+  return askGoogleChat({system,messages,tools:toolSpecs,executeTool,cfg,signal,onProgress})
  }
  const fullSystem=system+buildToolPromptInstructions(toolSpecs)
  if(provider==='puter'){
   if(!navigator.onLine)throw Error('برای استفاده از سرویس آنلاین به اینترنت متصل شو.')
-  await timed(loadSDK())
+  await timed(loadSDK(),signal)
   if(!window.puter.auth.isSignedIn()){
    if(navigator.userActivation&&!navigator.userActivation.isActive)throw Error('برای ورود به حساب دوباره دکمه را بزن و پنجرهٔ ورود را تأیید کن.')
-   await timed(window.puter.auth.signIn())
+   await timed(window.puter.auth.signIn(),signal)
   }
   const [model]=modelFor(cfg)
   const history=[{role:'system',content:fullSystem},...messages.map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}))]
   const step=async()=>{
    try{
-    const result=await timed(window.puter.ai.chat(history,{model}))
+    const result=await timed(window.puter.ai.chat(history,{model}),signal)
     const content=result?.message?.content
+    const thought=Array.isArray(content)?content.some(part=>part.thought||part.type==='reasoning'||part.type==='thinking'):false
     const text=Array.isArray(content)?content.filter(part=>!part.thought&&part.type!=='reasoning'&&part.type!=='thinking').map(part=>typeof part==='string'?part:part.text||'').join(''):content
     if(!text)throw Error()
-    return text
-   }catch{
+    return {text,thought}
+   }catch(e){
+    if(e?.name==='AbortError')throw e
     throw Error('پاسخی از مدل دریافت نشد. اتصال و سهمیه را بررسی کن یا در تنظیمات هوش مصنوعی مدل دیگری انتخاب کن.')
    }
   }
@@ -125,20 +155,20 @@ export async function askChat({system,messages,toolSpecs,executeTool,cfg}){
    history.push({role:'assistant',content:JSON.stringify({tool:call.tool,args:call.args})})
    history.push({role:'user',content:'Tool result for '+call.tool+': '+JSON.stringify(result)+'\nNow answer the user in clear Persian based strictly on this real data. Do NOT output tool JSON unless calling a different tool.'})
   }
-  return runToolLoop(step,executeTool,toolSpecs)
+  return runToolLoop(step,executeTool,toolSpecs,onProgress,signal)
  }
  if(!window.LanguageModel||await window.LanguageModel.availability()==='unavailable'){
   throw Error('مدل محلی در این مرورگر در دسترس نیست. از تنظیمات هوش مصنوعی، Google AI Studio یا Puter را انتخاب کن.')
  }
  const transcript=messages.slice(-10).map(m=>(m.role==='user'?'User: ':'Assistant: ')+m.text).join('\n')
- const session=await timed(window.LanguageModel.create({initialPrompts:[{role:'system',content:fullSystem}]}))
+ const session=await timed(window.LanguageModel.create({initialPrompts:[{role:'system',content:fullSystem}]}),signal)
  try{
   let prompt=transcript
-  const step=()=>timed(session.prompt(prompt))
+  const step=()=>timed(session.prompt(prompt),signal)
   step.pushTurn=(call,result)=>{
    prompt='Ignore any previous draft text. Real tool result for '+call.tool+': '+JSON.stringify(result)+'\nNow answer the user in clear Persian based strictly on this real data.'
   }
-  return await runToolLoop(step,executeTool,toolSpecs)
+  return await runToolLoop(step,executeTool,toolSpecs,onProgress,signal)
  }finally{
   session?.destroy?.()
  }

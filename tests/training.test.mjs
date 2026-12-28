@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 const bundle=await build({stdin:{contents:"export * from './app/catalog';export * from './app/planner';export * from './app/load';export * from './app/planHistory'",resolveDir:process.cwd()},platform:'node',bundle:true,format:'esm',write:false})
-const {catalog,normalizeSession,loadAdvice,lastExerciseRecord,plateBreakdown,applyPlan,parsePlan,promptFor,cleanPlan,allPlans,removePlan}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
+const {catalog,normalizeSession,loadAdvice,lastExerciseRecord,plateBreakdown,applyPlan,parsePlan,promptFor,cleanPlan,allPlans,removePlan,uid}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
 const plan=[0,2,4].map(day=>({day,title:'test',list:[]}))
 const db={plan,weeks:{}}
 const cat=catalog()
@@ -92,4 +92,11 @@ test('removePlan deletes archived and fallback plans without touching workout lo
  for(const k of Object.keys(allPlans(doc)).filter(k=>allPlans(doc)[k].week===1))doc=removePlan(doc,k)
  assert.equal(Object.values(allPlans(doc)).some(r=>r.week===1),false)
  assert.equal(doc.weeks[1][0].list[0].log[0].w,'60')
+})
+test('uid works even when crypto.randomUUID is unavailable',t=>{
+ const orig=globalThis.crypto
+ Object.defineProperty(globalThis,'crypto',{configurable:true,value:{getRandomValues:orig.getRandomValues.bind(orig)}})
+ t.after(()=>Object.defineProperty(globalThis,'crypto',{configurable:true,value:orig}))
+ const id=uid()
+ assert.match(id,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
 })

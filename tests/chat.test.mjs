@@ -151,7 +151,7 @@ test('askGoogleChat executes Gemini functionCall loop and returns final answer w
    return Response.json({
     candidates:[{
      finishReason:'STOP',
-     content:{role:'model',parts:[{functionCall:{name:'get_latest_done_workouts',args:{limit:2}}}]}
+     content:{role:'model',parts:[{thought:true,text:'internal reasoning'},{functionCall:{name:'get_latest_done_workouts',args:{limit:2}}}]}
     }]
    })
   }
@@ -162,18 +162,26 @@ test('askGoogleChat executes Gemini functionCall loop and returns final answer w
    }]
   })
  })
+ const events=[]
  const res=await askGoogleChat({
   system:'sys',
   messages:[{role:'user',text:'آخرین تمرینم چطور بود؟'}],
   tools:toolSpecs,
   executeTool:(name,args)=>executeChatTool(name,args,{db:sampleDb,week:week2,day:0}),
-  cfg:{provider:'google',googleModel:'gemini-flash-latest'}
+  cfg:{provider:'google',googleModel:'gemini-flash-latest'},
+  onProgress:ev=>events.push(ev)
  })
  assert.equal(requests.length,2)
  assert.equal(requests[0].tools[0].functionDeclarations.length,toolSpecs.length)
  assert.equal(requests[1].contents[2].parts[0].functionResponse.name,'get_latest_done_workouts')
  assert.deepEqual(res.usedTools,['get_latest_done_workouts'])
+ assert.equal(res.hasThought,true)
+ assert.ok(events.some(e=>e.phase==='tool'&&e.tool==='get_latest_done_workouts'&&e.active===true))
+ assert.ok(events.some(e=>e.phase==='tool'&&e.tool==='get_latest_done_workouts'&&e.active===false))
  assert.match(res.text,/۴۲٫۵/)
+ const aborted=new AbortController()
+ aborted.abort()
+ await assert.rejects(askGoogleChat({system:'sys',messages:[{role:'user',text:'سلام'}],tools:toolSpecs,executeTool:()=>({}),cfg:{provider:'google'},signal:aborted.signal}),{name:'AbortError'})
 })
 
 test('askChat handles Puter JSON tool-calling loop and rejects manual mode',async t=>{

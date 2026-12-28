@@ -1,6 +1,6 @@
 # ست‌یار · Setyar
 
-Persian, right-to-left workout planner and offline-first PWA for three weekly sessions.
+Persian (RTL), offline-first workout planner and tracker PWA.
 
 **[Open Setyar](https://sadeghpm.github.io/setyar/)**
 
@@ -12,19 +12,20 @@ Persian, right-to-left workout planner and offline-first PWA for three weekly se
 
 ## Features
 
-- **Weekly Planner & Live Timer**: Plan 3 sessions per week, start a workout with an active elapsed timer, log sets, reps and RPE, and store total session duration in history.
-- **Load Suggestions**: Calculates next-session weight suggestions locally from your logged sets and effort, or lets you calibrate with a trial set.
-- **AI Coach & Chat**: Generate 3-session weekly plans in **مربی هوشمند** or chat directly in **گفت‌وگو** with conversation history, new-chat threads, your profile context, and live tools (current workout, latest completed workouts, exercise progress, stats, and library search).
-- **109-Exercise Library**: Search in Persian or English by muscle or equipment, with paired start/finish 3D diagrams and Persian form cues cached offline on demand.
-- **Offline Storage & Backup**: Saves everything locally in IndexedDB with JSON export/import backup and optional private Cloudflare D1 sync.
+- **Workout Planner & Live Logging**: Plan 3 weekly sessions, run a live workout timer, check off working or warmup sets one by one, see your previous session weights inline, and auto-start a rest timer with sound and vibration alerts.
+- **Load Suggestions & Plate Calculator**: Calculates next-session weights locally from your working sets, RPE effort, and experience level, supports trial-set calibration, and shows barbell plates per side.
+- **Progress & Muscle Balance**: View personal records (max weight, estimated 1RM, volume), progress charts, and weekly muscle-group set volume with push/pull/leg balance notes.
+- **AI Coach & Chat**: Build 3-session plans in **مربی هوشمند** using your profile (goals, gender, level, style, equipment) or chat in **گفت‌وگو** with live tool progress, stop control, conversation history, and tools to read stats and edit your plan.
+- **109-Exercise Library**: Search in Persian or English by muscle or equipment, view start/finish 3D diagrams and Persian form cues offline, or swap exercises mid-workout.
+- **Local Storage & Backup**: Stores data offline in IndexedDB with JSON backup export/import, plan history management, and optional private Cloudflare D1 sync.
 
 ## AI Providers
 
-Configure in **پروفایل → تنظیمات هوش مصنوعی** (or from Coach / Chat):
+Set up in **پروفایل → تنظیمات هوش مصنوعی**:
 
-- **Google AI Studio (Gemini)**: Bring your own API key (kept in memory by default, or optionally stored in `localStorage`).
-- **Puter**: Free or account-billed cloud models loaded on demand.
-- **On-device AI / Manual JSON**: Browser `LanguageModel` when supported, or copy/paste prompts with any chatbot for plan generation.
+- **Google AI Studio (Gemini)**: Bring your own API key (kept in memory by default, or saved in `localStorage` if you choose).
+- **Puter**: Cloud models loaded on demand via your Puter account.
+- **On-device AI / Manual JSON**: Uses browser `LanguageModel` when supported, or lets you copy/paste JSON prompts with any chatbot.
 
 ## Development
 
@@ -36,8 +37,12 @@ npm test
 npm run build
 ```
 
-Serve the repository root over `localhost` or HTTPS. Pushing to `main` runs `.github/workflows/pages.yml` to test, build, and deploy public assets to GitHub Pages.
+Serve the repository root over `localhost` or HTTPS. Pushing to `main` runs `.github/workflows/pages.yml` to test, build, and deploy to GitHub Pages.
 
-- Exercise data and paired WebP diagrams are built from `scripts/review.tsv` using Python 3 (`scripts/import.py` and `scripts/check_diagrams.py`).
-- Optional single-owner sync lives in `backend/worker.js` and `backend/schema.sql` (enable `privateSync` in `app/config.js` only on a private origin behind Cloudflare Access).
+- Exercise data and WebP diagrams are built from `scripts/review.tsv` with Python 3 (`scripts/import.py` and `scripts/check_diagrams.py`).
+- Optional single-owner sync lives in `backend/worker.js` and `backend/schema.sql` (enable `privateSync` in `app/config.js` only behind Cloudflare Access).
+
+## License
+
+- Source code is licensed under the **GNU General Public License v3.0** ([LICENSE](LICENSE)).
 - Font: Dastkhat under the SIL Open Font License ([Dastkhat-OFL.txt](Dastkhat-OFL.txt)).

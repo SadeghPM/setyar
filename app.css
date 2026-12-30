@@ -406,3 +406,31 @@ dialog.live{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100
  .weekNumbers strong{font-size:21px}
  .activity>.flex,.weekReport>.flex{flex-wrap:wrap}
 }
+
+form.profile{max-width:680px;margin:auto}
+.identityCard{background:linear-gradient(130deg,var(--mint-bg),var(--surface) 75%);border:1px solid var(--mint-border);border-radius:20px;padding:18px}
+.identity,.bodyNumbers,.prefTop{width:100%;text-align:right;padding:0;gap:12px}
+.identity>span{display:grid;place-items:center;background:var(--mint);color:var(--bg);border-radius:50%;width:48px;height:48px;font-size:23px;font-weight:bold}
+.identity>div,.prefTop>span{min-width:0;flex:1}
+.identity h1{font-size:21px;margin:0;overflow-wrap:anywhere}
+.identity>svg,.prefTop>svg:first-child{color:var(--mint)}
+.bodyNumbers{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border-top:1px solid var(--border-strong);padding-top:12px;text-align:center;gap:0}
+.bodyNumbers span+span{border-inline-start:1px solid var(--border-strong)}
+.bodyNumbers b{font-size:15px;display:block;margin-top:3px;overflow-wrap:anywhere}
+.profile h2{margin:22px 2px 10px;font-size:16px;color:var(--text-secondary)}
+.prefGroup,.profile .aiShortcut{border:1px solid var(--border);border-radius:16px;margin:8px 0;background:var(--surface)}
+.prefTop,.profile .aiShortcut{padding:14px 16px;font-size:16px}
+.profile small{font-size:13px;margin:3px 0 0;line-height:1.6;overflow-wrap:anywhere}
+.prefTop small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prefTop[aria-expanded=true]>svg:last-child{transform:rotate(180deg)}
+.prefBody{padding:14px 16px;border-top:1px solid var(--border);font-size:14px}
+.identityCard .prefBody{padding:14px 0 0;margin-top:14px}
+.prefBody label{font-size:14px}
+.prefBody .chips button{min-height:42px}
+.prefSwitch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px}
+.prefSwitch input{width:21px;height:21px;accent-color:var(--mint);margin:0}
+.profile .profileFoot{position:sticky;bottom:10px;background:var(--surface-modal);border:1px solid var(--border-strong);padding:10px 14px;border-radius:16px;box-shadow:var(--shadow-float);gap:10px;justify-content:center;z-index:2}
+.profileFoot .primary{flex:1;width:auto}
+.profileFoot span{width:100%;text-align:center}
+@media(max-width:760px){.profile .profileFoot{bottom:calc(76px + env(safe-area-inset-bottom))}}
+.profile [aria-expanded]{scroll-margin-top:88px}

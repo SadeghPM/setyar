@@ -34,7 +34,7 @@ function useScreen(enabled){
  return active
 }
 
-export default function Live({session,week,day,idx,select,submit,elapsedSec,time,H,autoRest,setAutoRest,restSec,setRestSec,busy,error,close,manual,advice,previous,Field,fa,figure}){
+export default function Live({awake,toggle,session,week,day,idx,select,submit,elapsedSec,time,H,autoRest,setAutoRest,restSec,setRestSec,busy,error,close,manual,advice,previous,Field,fa,figure}){
  const {list,startedAt}=session,item=list[idx]
  const {work,number,pending,complete}=currentSet(item)
  const key=JSON.stringify([week,day,startedAt,idx,item.name,item.log])
@@ -44,14 +44,13 @@ export default function Live({session,week,day,idx,select,submit,elapsedSec,time
   key,w:String(pending?.w??work.at(-1)?.w??item.targetKg??advice.kg??prior?.w??''),
   r:pending?.r??item.reps,effort:item.effort||''}
  const {w,r,effort}=values
- const [awake,toggle]=useState(()=>{try{return localStorage.getItem('setyar.screen')!=='off'}catch{return true}})
  const active=useScreen(awake)
  const dialog=useRef(null)
  useEffect(()=>{dialog.current.showModal()},[])
  useEffect(()=>{dialog.current.scrollTop=0},[idx])
  useEffect(()=>{
-  remember({...values,week,day,startedAt,idx,awake,autoRest,restSec,until:time?Date.now()+time*1000:0})
- },[key,w,r,effort,awake,autoRest,restSec,time])
+  remember({...values,week,day,startedAt,idx,until:time?Date.now()+time*1000:0})
+ },[key,w,r,effort,time])
  const change=patch=>update({...values,...patch})
  const next=list.find((x,i)=>i!==idx&&!x.done)
  const last=complete||(!pending?.warmup&&number>=item.sets)
@@ -86,7 +85,7 @@ export default function Live({session,week,day,idx,select,submit,elapsedSec,time
  <button onClick={manual} disabled={busy}>جزئیات، گرم‌کردن و ویرایش ست‌ها</button>
  <details><summary>حرکات جلسه و تنظیمات</summary>
  {list.map((x,i)=><button key={i} disabled={busy||x.done||i===idx} onClick={()=>select(i)}>{x.done?'✓ ':''}{x.name}</button>)}
- <label><input type="checkbox" checked={awake} onChange={e=>{toggle(e.target.checked);try{localStorage.setItem('setyar.screen',e.target.checked?'on':'off')}catch{}}}/> روشن نگه داشتن صفحه {awake&&(active?'· فعال':'· در دسترس نیست')}</label>
+ <label><input type="checkbox" checked={awake} onChange={e=>toggle(e.target.checked)}/> روشن نگه داشتن صفحه {awake&&(active?'· فعال':'· در دسترس نیست')}</label>
  <label><input type="checkbox" checked={autoRest} onChange={e=>setAutoRest(e.target.checked)}/> استراحت خودکار</label>
  <select aria-label="مدت استراحت" value={restSec} onChange={e=>setRestSec(+e.target.value)}>{[60,90,120,180].map(n=><option key={n} value={n}>{fa(n)} ثانیه</option>)}</select>
  </details></div></dialog>

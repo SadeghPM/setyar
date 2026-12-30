@@ -36,15 +36,15 @@ test('offline guide renders from restored journal for same ID without Puter or n
  assert.doesNotMatch(html,/<details open/)
  const qa=render({move,db:{...db,questions:{[guideKey(move)]:[{q:'پرسش قبلی',answer:'پاسخ قبلی'}]}}})
  assert.match(qa,/پاسخ قبلی/)
- assert.match(render({move:{...move,id:2},db}),/<button/)
+ assert.match(render({move:{...move,id:2},db}),/پروفایل/)
 })
 test('coach and questions show only the active provider and model, with no key controls',async()=>{
- const bundle=await build({stdin:{contents:`import Coach from './app/Coach'
+ const bundle=await build({stdin:{contents:`import Chat from './app/Chat'
  import Guide from './app/SmartGuide'
  import {renderToStaticMarkup as render} from 'react-dom/server'
  export default coach=>{
   const db={coach,weeks:{}}
-  return [render(<Coach db={db} plan={[]}/>),render(<Guide db={db} move={{id:1}}/>)]
+  return [render(<Chat planning db={{...db,plan:[]}} week={100}/>),render(<Guide db={db} move={{id:1}}/>)]
  }`,loader:'jsx',resolveDir:process.cwd()},jsx:'automatic',platform:'node',bundle:true,format:'cjs',write:false})
  const {createRequire}=await import('node:module')
  const mod={exports:{}}
@@ -56,5 +56,5 @@ test('coach and questions show only the active provider and model, with no key c
    assert.doesNotMatch(html,/type="password"|googleKey|aiShortcut|تنظیمات هوش مصنوعی|ذخیره کلید|سرویس تولید برنامه|رایگان/)
   }
  }
- assert.ok(render({provider:'manual'})[1].includes('Puter · Gemma 4 31B'))
+ for(const provider of ['manual','local'])assert.doesNotMatch(render({provider})[1],/Puter|مدل روی دستگاه/)
 })

@@ -6,10 +6,10 @@ export const models=[
  ['openai/gpt-4.1-mini','GPT-4.1 mini · از اعتبار حساب']
 ]
 export const modelFor=cfg=>models.find(([id])=>id===cfg?.model)||models[0]
-export function providerLabel(cfg,question=false){
+export function providerLabel(cfg){
  if(cfg?.provider==='google')return 'Google · '+googleModel(cfg)
- if(question||cfg?.provider==='puter')return 'Puter · '+modelFor(cfg)[1].split(' · ')[0]
- return cfg?.provider==='manual'?'ورود دستی پاسخ':'مدل روی دستگاه'
+ if(cfg?.provider==='puter')return 'Puter · '+modelFor(cfg)[1].split(' · ')[0]
+ return cfg?.provider==='manual'?'ورود دستی پاسخ':'سرویسی انتخاب نشده'
 }
 export function guideKey(move){
  return 'exercise:'+move.id
@@ -66,7 +66,7 @@ export async function askPuter(prompt,cfg){
   const content=result.message.content
   return Array.isArray(content)?content.map(part=>part.text||'').join(''):content
  }catch{
-  throw Error('پاسخی از مدل دریافت نشد. اتصال و سهمیه را بررسی کن یا در تنظیمات مربی مدل دیگری انتخاب کن.')
+  throw Error('پاسخی از مدل دریافت نشد. اتصال و سهمیه را بررسی کن یا در تنظیمات هوش مصنوعی پروفایل مدل دیگری انتخاب کن.')
  }
 }
 
@@ -123,8 +123,8 @@ async function runToolLoop(askStep,executeTool,toolSpecs,onProgress,signal){
 }
 
 export async function askChat({system,messages,toolSpecs,executeTool,cfg,signal,onProgress}){
- const provider=cfg?.provider||'local'
- if(provider==='manual')throw Error('برای گفت‌وگوی زنده، در تنظیمات هوش مصنوعی یکی از سرویس‌های Google AI Studio، Puter یا مدل روی دستگاه را انتخاب کن.')
+ const provider=cfg?.provider
+ if(!['google','puter'].includes(provider))throw Error('در تنظیمات هوش مصنوعی پروفایل، گوگل یا Puter را انتخاب کن.')
  if(provider==='google'){
   return askGoogleChat({system,messages,tools:toolSpecs,executeTool,cfg,signal,onProgress})
  }
@@ -153,23 +153,8 @@ export async function askChat({system,messages,toolSpecs,executeTool,cfg,signal,
   }
   step.pushTurn=(call,result)=>{
    history.push({role:'assistant',content:JSON.stringify({tool:call.tool,args:call.args})})
-   history.push({role:'user',content:'Tool result for '+call.tool+': '+JSON.stringify(result)+'\nNow answer the user in clear Persian based strictly on this real data. Do NOT output tool JSON unless calling a different tool.'})
+   history.push({role:'user',content:'Tool result for '+call.tool+': '+JSON.stringify(result)+'\nNow answer the user in clear Persian based strictly on this real data. Call another tool if needed, including a corrected proposal on validation error.'})
   }
   return runToolLoop(step,executeTool,toolSpecs,onProgress,signal)
- }
- if(!window.LanguageModel||await window.LanguageModel.availability()==='unavailable'){
-  throw Error('مدل محلی در این مرورگر در دسترس نیست. از تنظیمات هوش مصنوعی، Google AI Studio یا Puter را انتخاب کن.')
- }
- const transcript=messages.slice(-10).map(m=>(m.role==='user'?'User: ':'Assistant: ')+m.text).join('\n')
- const session=await timed(window.LanguageModel.create({initialPrompts:[{role:'system',content:fullSystem}]}),signal)
- try{
-  let prompt=transcript
-  const step=()=>timed(session.prompt(prompt),signal)
-  step.pushTurn=(call,result)=>{
-   prompt='Ignore any previous draft text. Real tool result for '+call.tool+': '+JSON.stringify(result)+'\nNow answer the user in clear Persian based strictly on this real data.'
-  }
-  return await runToolLoop(step,executeTool,toolSpecs,onProgress,signal)
- }finally{
-  session?.destroy?.()
  }
 }

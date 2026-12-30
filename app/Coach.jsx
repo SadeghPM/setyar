@@ -1,56 +1,58 @@
-import {askGoogle} from './google'
-import {ceiling,targets,titles} from './intensity'
 import {useState} from 'react'
-import {Sparkles,Save,Copy} from 'lucide-react'
-import {promptFor,parsePlan,applyPlan} from './planner'
-import {providerLabel,modelFor,askPuter,timed} from './ai'
-import {absEverySession} from './planner'
-export default function Coach({db,week,plan,period,persist,busy,B,openSettings}){
- const initial={provider:'local',notes:'',history:false,body:false,...db.coach}
- initial.model=modelFor(initial)[0]
- const [draft,F]=useState(initial),[info,A]=useState(''),[raw,R]=useState(''),[allow,C]=useState(false)
- const cfg={...draft,provider:initial.provider,model:initial.model,googleModel:initial.googleModel}
- const blocked=plan.some(s=>s.list.some(x=>x.done||x.log))
- const prompt=promptFor(db,plan,cfg),google=cfg.provider==='google',cloud=google||cfg.provider==='puter',manual=cfg.provider==='manual'
- const change=(k,v)=>{F({...cfg,[k]:v});C(false);A('');R('')}
- async function generate(){
-  B(true);A('در حال ساخت برنامه…')
-  let model
-  try{
-   let answer=raw
-   if(cloud){
-    if(!allow)throw Error('اجازهٔ ارسال را تأیید کن.')
-    answer=google?await askGoogle(prompt,cfg,true):await askPuter(prompt,cfg)
-   }else if(!manual){
-    if(!window.LanguageModel||await window.LanguageModel.availability()==='unavailable')throw Error('مدل محلی اینجا در دسترس نیست. سرویس آنلاین یا ورود پاسخ را انتخاب کن.')
-    model=await timed(window.LanguageModel.create({expectedOutputs:[{type:'text',languages:['en']}]}))
-    answer=await timed(model.prompt(prompt))
-   }
-   const next=applyPlan(db,week,parsePlan(answer,plan,db.profile,cfg,db),cfg.provider)
-   A('');await persist({...next,coach:cfg},true)
-  }catch(e){A(/[آ-ی]/.test(e.message)?e.message:'تولید انجام نشد. دسترسی مدل، اتصال و اعتبار حساب را بررسی کن. برنامه قبلی حفظ شد.')}
-  finally{model?.destroy();B(false)}
- }
- return <div className="coach">
- <div className="summary"><strong>{period}</strong><div>{db.profile?.goals?.join('، ')||'هدف را در پروفایل تعیین کن'}</div>{[db.profile?.gender,db.profile?.style,db.profile?.level,db.profile?.place,db.profile?.duration].filter(Boolean).join(' · ')}</div>
- <fieldset disabled={busy}>
- <button type="button" className="guide" dir="auto" onClick={()=>{C(false);A('');openSettings()}}>{providerLabel(cfg)}</button>
- <label>سقف شدت هر حرکت (RPE)<select value={ceiling(cfg)} onChange={e=>change('maxRpe',Number(e.target.value))}>{targets.map(n=><option key={n} value={n}>{n.toLocaleString('fa-IR')} از ۱۰ · {titles[n]}</option>)}</select></label>
- <small>مربی برای ست آخر هر حرکت، شدت جداگانه‌ای تا این سقف انتخاب می‌کند. شدت ۸ یعنی حدود ۲ تکرار دیگر در توانت بماند.</small>
- <label>درخواست از مربی<textarea maxLength={500} placeholder="مثلاً تمرین کوتاه‌تر و تمرکز بیشتر روی پا" value={cfg.notes} onChange={e=>change('notes',e.target.value)}/></label>
+import {Check,MessageSquare,RefreshCw} from 'lucide-react'
+import {promptFor} from './planner'
+import {locked,planAt} from './proposals'
+import {targets,ceiling,titles} from './intensity'
+
+const fa=n=>Number(n).toLocaleString('fa-IR')
+const days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']
+export const period=week=>[week,+week+6*86400000].map(t=>new Date(t).toLocaleDateString('fa-IR',{day:'numeric',month:'long'})).join(' تا ')
+
+export function Preferences({cfg,change}){
+ return <details className="planPrefs"><summary>ترجیحات برنامه‌سازی</summary>
+ <label>سقف شدت هر حرکت<select value={ceiling(cfg)} onChange={e=>change('maxRpe',+e.target.value)}>{targets.map(n=><option key={n} value={n}>{fa(n)} · {titles[n]}</option>)}</select></label>
  <label>تمرین شکم<select value={cfg.absMode||'auto'} onChange={e=>change('absMode',e.target.value)}>
- <option value="auto">از روی ترجیحات و درخواست من</option><option value="every">در هر سه جلسه الزامی باشد</option><option value="none">حرکت شکم در برنامه نباشد</option></select></label>
- <small>{absEverySession(db.profile,cfg)?'هر جلسه باید یک حرکت شکم متفاوت داشته باشد. برنامهٔ ناقص ذخیره نمی‌شود.':cfg.absMode==='none'?'هیچ حرکت مستقیمی برای شکم پذیرفته نمی‌شود.':'تمرین شکم در هر جلسه الزامی نیست.'}</small>
- <small>مدل می‌تواند حرکت جدید اضافه کند. هر حرکت فقط یک بار در هفته می‌آید. نام حرکات شخصی، اهداف، ترجیحات و یادداشت‌های پروفایل در درخواست قرار می‌گیرند.</small>
- {['body','history'].map((k,i)=><label className="tick" key={k}><input type="checkbox" checked={cfg[k]} onChange={e=>change(k,e.target.checked)}/>{i?'استفاده از شش جلسهٔ اخیر':'استفاده از مشخصات بدنی'}</label>)}
- <details open={manual}><summary>مشاهدهٔ درخواست کامل</summary><textarea dir="ltr" readOnly value={prompt}/><button className="guide" onClick={()=>navigator.clipboard.writeText(prompt).then(()=>A('کپی شد')).catch(()=>A('متن را دستی کپی کن.'))}><Copy/>کپی درخواست</button></details>
- {manual&&<small>در قالب جدید، عدد چهارم شدت هدف است. برای پاسخ‌های قدیمی شدت ۷ یا سقف پایین‌تر انتخاب می‌شود.</small>}
- {manual&&<label>پاسخ JSON<textarea dir="ltr" value={raw} onChange={e=>R(e.target.value)}/></label>}
- {cloud?<label className="tick"><input type="checkbox" checked={allow} onChange={e=>C(e.target.checked)}/>{google?'با ارسال درخواست بالا به گوگل موافقم.':'با اجرای کد Puter و ارسال درخواست بالا به Puter و ارائه‌دهندهٔ مدل انتخابی موافقم. ورود به حساب لازم است و ممکن است هزینه داشته باشد.'}</label>:!manual&&<p>{typeof window!=='undefined'&&window.LanguageModel?'ممکن است بار اول نیاز به دانلود مدل باشد.':'در این مرورگر مدل محلی شناسایی نشد. روش آنلاین یا ورود پاسخ را انتخاب کن.'}</p>}
- <button className="record" onClick={()=>persist({...db,coach:cfg})}><Save/>ذخیره ترجیحات تمرین</button>
- <p>{blocked?'برای حفظ سوابق، هفته‌ای بدون تمرین ثبت‌شده انتخاب کن.':'برنامهٔ سه‌جلسه‌ای فقط برای همین هفته جایگزین و ذخیره می‌شود. قبل از تمرین آن را بررسی کن.'}</p>
- <button className="primary" disabled={blocked||(cloud&&!allow)||(manual&&!raw.trim())} onClick={generate}><Sparkles/>{manual?'بررسی و ذخیره برنامه':'تولید و ذخیره برنامه'}</button>
- {db.previousPlans?.[week]&&!blocked&&<button className="guide" onClick={()=>{const previousPlans={...db.previousPlans};delete previousPlans[week];persist({...applyPlan(db,week,db.previousPlans[week],'restore'),previousPlans})}}>بازگردانی برنامه قبلی</button>}
- </fieldset><aside role="status">{info}</aside>
+ <option value="auto">طبق ترجیحات من</option><option value="every">در هر جلسه</option><option value="none">بدون حرکت شکم</option></select></label>
+ <label>درخواست همیشگی<textarea maxLength={500} value={cfg.notes||''} onChange={e=>change('notes',e.target.value)}/></label>
+ {['body','history'].map((k,i)=><label className="tick" key={k}><input type="checkbox" checked={!!cfg[k]} onChange={e=>change(k,e.target.checked)}/>{i?'افزودن شش جلسهٔ اخیر به درخواست':'افزودن اندازه‌های بدن به درخواست'}</label>)}
+ </details>
+}
+
+export default function Coach({db,week,send,busy,manualPreview,restore}){
+ const [raw,setRaw]=useState('')
+ const plan=planAt(db,week),cfg=db.coach||{}
+ const manual=cfg.provider==='manual'
+ return <div className="chatWelcome planWelcome">
+  <strong>برنامهٔ سه جلسه‌ای · {period(week)}</strong>
+  <div>{plan.map(s=>days[s.day]).join('، ')}</div>
+  {locked(plan)?<p>تمرین این هفته شروع شده. از صفحهٔ برنامه، هفته‌ای بدون تمرین ثبت‌شده انتخاب کن.</p>:<>
+   <p>{[...(db.profile?.goals||[]),db.profile?.style,db.profile?.duration,db.profile?.place].filter(Boolean).join(' · ')||'ترجیحاتت را در پروفایل تنظیم کن یا همین‌جا بنویس.'}</p>
+   {manual?<><textarea dir="ltr" readOnly value={promptFor(db,plan,cfg)}/><label>پاسخ JSON<textarea dir="ltr" value={raw} onChange={e=>setRaw(e.target.value)}/></label>
+    <button className="primary" disabled={!raw.trim()||busy} onClick={()=>manualPreview(raw)}>بررسی و پیش‌نمایش</button></>:<>
+    <p>با ارسال پیام، سرویس فعال به اطلاعات پروفایل، برنامه و ابزارهای بررسی سوابق دسترسی دارد. برنامه فقط با تأیید تو تغییر می‌کند.</p>
+    <button className="primary" disabled={busy} onClick={()=>send('برای هفتهٔ انتخاب‌شده با توجه به هدف، تجهیزات و سوابقم یک برنامهٔ سه جلسه‌ای پیشنهاد بده.')}>پیشنهاد برنامه با مربی</button>
+    <small>یا درخواستت را پایین بنویس، مثلاً «هر جلسه حداکثر ۴۵ دقیقه باشه».</small>
+   </>}
+   {db.previousPlans?.[week]&&<button className="guide" disabled={busy} onClick={restore}><RefreshCw size={16}/>پیش‌نمایش برنامهٔ قبلی</button>}
+  </>}
  </div>
+}
+
+export function Preview({previous,plan,proposal,approve,cancel,feedback,busy,manual}){
+ return <section className="proposal">
+  <h2>پیش‌نمایش · {period(proposal.week)}</h2>
+  <small>فقط برای همین هفته · هنوز اعمال نشده</small>
+  {proposal.edits&&previous.some((s,i)=>s.list.some(x=>(x.done||x.log?.length)&&!plan[i].list.some(y=>y.name===x.name&&y.done===x.done&&JSON.stringify(y.log)===JSON.stringify(x.log))))&&<p role="alert">این تغییر روی ست‌ها یا حرکات ثبت‌شده اثر دارد. قبل از تأیید سوابق را بررسی کن.</p>}
+  {plan.map((s,i)=><div key={i}>
+   <h3>{days[s.day]} · {s.title}</h3>
+   {proposal.edits&&previous[i].list.filter(x=>!s.list.some(y=>y.name===x.name)).map(x=><small key={x.name}>حذف «{x.name}» </small>)}
+   {s.list.map((x,j)=><div className="planLine" key={j}><span>{x.name}{x.done?' ✓':''}</span>
+    <small>{fa(x.sets)} ست × {fa(x.reps)} تکرار{ x.rpe?' · شدت '+fa(x.rpe):''}{x.targetKg!=null?' · '+fa(x.targetKg)+' کیلو':''}</small>
+    {x.log?.length>0&&<small>{x.log.map(l=>fa(l.w)+' کیلو × '+fa(l.r)).join('، ')}</small>}
+   </div>)}
+   {s.durationSec>0&&<small>مدت جلسه {fa(s.durationSec)} ثانیه</small>}
+  </div>)}
+  <button className="primary" disabled={busy} onClick={approve}><Check size={18}/>تأیید و اعمال برنامه</button>
+  <div className="flex">{!manual&&<button disabled={busy} onClick={feedback}><MessageSquare size={16}/>درخواست اصلاح</button>}<button disabled={busy} onClick={cancel}>رد پیشنهاد</button></div>
+ </section>
 }

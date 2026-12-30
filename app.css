@@ -477,3 +477,18 @@ form.profile{max-width:680px;margin:auto}
  .intensityChoices{grid-template-columns:repeat(2,1fr)}
  .days button{font-size:14px}
 }
+
+.chatPage .planWelcome,.proposal{flex:none;min-width:0;width:100%;max-width:640px;margin-inline:auto;overflow-wrap:anywhere}
+.planWelcome .primary,.proposal .primary{width:100%;margin:4px 0}
+.proposal{border:1px solid var(--mint-border);border-radius:18px;padding:16px;background:var(--surface)}
+.proposal h2{color:var(--mint);font-size:18px;margin:0}
+.proposal h3{margin:18px 0 6px;font-size:16px}
+.planLine{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;padding:10px 0;border-top:1px solid var(--border);font-size:15px}
+.planLine small{font-size:13px}
+.proposal>.flex{justify-content:space-between}
+.proposal button:not(.primary){min-height:44px;color:var(--mint);font-size:14px}
+.planPrefs{margin-block:14px}
+.planPrefs summary{cursor:pointer;color:var(--mint);padding:10px 0}
+.chatTop small{overflow-wrap:anywhere}
+.chatThread>.chatWelcome{flex:none}
+@media(max-width:480px){.chatActions .record{font-size:12px;padding:6px;min-height:40px}.chatActions{gap:5px}.chatTop{gap:6px}.chatPage .planWelcome{padding:14px}}

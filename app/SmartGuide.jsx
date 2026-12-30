@@ -6,11 +6,12 @@ import {providerLabel,guideKey,guidePrompt,cleanGuide,askPuter} from './ai'
 export default function SmartGuide({move,db,busy,B,saveDevice}){
  const [status,setStatus]=useState(''),[question,Q]=useState(''),[unsaved,U]=useState('')
  const key=guideKey(move),saved=db.guides?.[key],history=db.questions?.[key]||[]
+ const enabled=['google','puter'].includes(db.coach?.provider)
  const google=db.coach?.provider==='google'
  async function ask(e){
   e.preventDefault()
   const q=question.trim()
-  if(!q||busy)return
+  if(!enabled||!q||busy)return
   B(true);U('');setStatus('در حال دریافت پاسخ…')
   try{
    const answer=cleanGuide(await (google?askGoogle:askPuter)(guidePrompt(move,q),db.coach))
@@ -23,13 +24,13 @@ export default function SmartGuide({move,db,busy,B,saveDevice}){
  }
  return <details className="exerciseQA">
  <summary><Sparkles size={17}/> پرسش از هوش مصنوعی{history.length>0&&' ('+history.length.toLocaleString('fa-IR')+')'}</summary>
- <form onSubmit={ask}>
+ {enabled?<form onSubmit={ask}>
  <label>دربارهٔ این حرکت چه سؤالی داری؟
  <textarea rows={2} maxLength={400} disabled={busy} placeholder="مثلاً چطور این حرکت را در خانه انجام بدهم؟" value={question} onChange={e=>{Q(e.target.value);setStatus('')}}/></label>
  <small dir="auto">{providerLabel(db.coach,true)}</small>
  <small>فقط سؤال و نام حرکت ارسال می‌شود. پاسخ در دفتر تمرین می‌ماند.</small>
  <button type="submit" className="record" disabled={busy||!question.trim()}>ارسال سؤال</button>
- </form>
+ </form>:<small>برای پرسش، سرویس آنلاین را در پروفایل انتخاب کن.</small>}
  <div role="status">{status}</div>
  {unsaved&&<p>{unsaved}</p>}
  {history.map(({q,answer},i)=><div className="savedAnswer" key={i}><b>{q}</b><p>{answer}</p></div>)}

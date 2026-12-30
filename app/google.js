@@ -59,7 +59,7 @@ async function callGoogle(body,cfg,signal){
  if(!response.ok){
   if([401,403].includes(response.status)||data?.error?.details?.some?.(x=>x.reason==='API_KEY_INVALID'))throw Error('کلید یا مجوز دسترسی به Gemini را در Google AI Studio بررسی کن.')
   if(response.status===429)throw Error('سهمیه یا محدودیت درخواست گوگل پر شده است. بعداً تلاش کن.')
-  if(response.status===404)throw Error('این مدل در دسترس نیست. مدل دیگری را در تنظیمات مربی انتخاب کن.')
+  if(response.status===404)throw Error('این مدل در دسترس نیست. مدل دیگری را در تنظیمات هوش مصنوعی پروفایل انتخاب کن.')
   throw Error('گوگل درخواست را نپذیرفت. کلید و مدل را بررسی کن یا بعداً تلاش کن.')
  }
  return data

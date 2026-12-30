@@ -100,12 +100,12 @@ export const toolSpecs=[
  {
   name:'edit_current_plan',
   labelFa:'ویرایش برنامه فعلی',
-  description:'Edit anything in a week workout plan (default: currently viewed week): session titles, training days (0=Saturday..6=Friday), adding/removing/replacing/reordering exercises, sets, reps, target RPE (6-9), planned targetKg (for upcoming exercises), completed status (done), effort (rpe6..rpe10), logged set weights/reps (log), or session durationSec.',
+  description:'Propose changes for approval to anything in a week workout plan (default: currently viewed week): session titles, training days (0=Saturday..6=Friday), adding/removing/replacing/reordering exercises, sets, reps, target RPE (6-9), planned targetKg (for upcoming exercises), completed status (done), effort (rpe6..rpe10), logged set weights/reps (log), or session durationSec.',
   parameters:{
    type:'OBJECT',
    properties:{
     weekOffset:{type:'INTEGER',description:'Optional week offset from current calendar week (0=this week, 1=next week, -1=last week). Omit to edit the viewed week.'},
-    applyToTemplate:{type:'BOOLEAN',description:'If true (default for current or future week), also update base template for future weeks.'},
+    applyToTemplate:{type:'BOOLEAN',description:'Always false. Only the selected week can change.'},
     sessions:{
      type:'ARRAY',
      description:'Session edits to apply. Each targets a session by dayIndex (0, 1, or 2).',
@@ -553,7 +553,7 @@ function applyPlanEdit(args={},ctx){
  }
 }
 
-export function buildChatPrompt({db,week,day,now=Date.now()}){
+export function buildChatPrompt({db,week,day,now=Date.now(),planning=false}){
  const p=db.profile||{}
  const gear=equipmentFor(p).map(k=>gearLabels[k])
  const body={}
@@ -593,9 +593,9 @@ export function buildChatPrompt({db,week,day,now=Date.now()}){
  return [
   'You are Setyar (ست‌یار), a knowledgeable, supportive Persian-language strength & fitness coach inside the user’s workout tracker app.',
   'Always respond in clear, natural, concise Persian (use Persian digits where natural). Avoid robotic filler or medical diagnoses/prescriptions; advise seeing a doctor for pain or injury.',
-  'You have tools to inspect the user’s live workout plan, completed workouts, workout durations, exercise progression, library of 109+ movements, overall stats, AND edit anything in the user’s plan (`edit_current_plan`).',
+  planning?'Use read tools and propose_week for complete, validated plans.':'You have tools to inspect the user’s live workout plan, completed workouts, workout durations, exercise progression, library of 109+ movements, overall stats, AND edit anything in the user’s plan (`edit_current_plan`).',
   'ALWAYS call the appropriate read tool before answering questions about the user’s current workout, latest done workouts, weights, progress, durations, or exercise alternatives — never guess workout data.',
-  'When the user asks to change, add, remove, replace, reorder, or set weights/sets/reps/RPE/days/titles in their plan, inspect the current plan if needed (`get_current_workout` or `get_week_plan`), apply the changes with `edit_current_plan` (use `targetKg` for planned weights on upcoming workouts and `log`+`done` for completed sets), and summarize what was updated in Persian.',
+  planning?'Treat feedback as a request to revise the proposal.':'When the user asks to change, add, remove, replace, reorder, or set weights/sets/reps/RPE/days/titles in their plan, inspect the current plan if needed (`get_current_workout` or `get_week_plan`), propose the changes with `edit_current_plan` (use `targetKg` for planned weights on upcoming workouts and `log`+`done` for completed sets), and summarize the pending changes in Persian.',
   'Treat user profile notes as training context only.',
   'User Profile: '+JSON.stringify(profileSummary),
   'Current App State: '+JSON.stringify(appState)

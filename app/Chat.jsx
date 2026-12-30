@@ -1,9 +1,11 @@
-import {useEffect,useRef,useState} from 'react'
-import {Brain,Check,History,MessageSquarePlus,Send,Settings2,Square,Trash2,Wrench} from 'lucide-react'
+import {useEffect,useRef,useState,useMemo} from 'react'
+import {Brain,Check,History,MessageSquarePlus,Send,Square,Trash2,Wrench} from 'lucide-react'
 import {askChat,providerLabel} from './ai'
-import {buildChatPrompt,executeChatTool,toolSpecs} from './chatTools'
+import {buildChatPrompt,executeChatTool,currentWeekStart} from './chatTools'
 import {uid} from './planHistory'
 import {hasGoogleKey} from './google'
+import Coach,{Preview,period} from './Coach'
+import {planningTools,chatTools,stage,preview,planAt,planningPrompt} from './proposals'
 import Markdown from './Markdown'
 
 const starters=[
@@ -12,10 +14,10 @@ const starters=[
  'آمار کلی تمرین‌هام چطوره؟',
  'با وسایل من یک حرکت جایگزین برای سینه پیشنهاد بده'
 ]
-const toolLabels=Object.fromEntries(toolSpecs.map(t=>[t.name,t.labelFa]))
+const toolLabels=Object.fromEntries(chatTools.map(t=>[t.name,t.labelFa]))
 const fa=n=>Number(n).toLocaleString('fa-IR')
 
-export default function Chat({db,week,day,busy,persist,openSettings}){
+export default function Chat({db,week,day,busy,persist,openSettings,planning=false,planMode,onApplied}){
  const [activeId,setActiveId]=useState(null)
  const [showHistory,setShowHistory]=useState(false)
  const [input,setInput]=useState('')
@@ -31,13 +33,45 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
  const list=Object.values(chats).sort((a,b)=>b.updatedAt-a.updatedAt)
  const active=activeId&&chats[activeId]?chats[activeId]:null
  const messages=active?.messages||[]
- const cfg=db.coach||{provider:'local'}
- const needsSetup=cfg.provider==='manual'||(cfg.provider==='google'&&!hasGoogleKey())
+ const cfg=db.coach||{}
+ const manual=cfg.provider==='manual'&&planning
+ const needsSetup=!manual&&(!['google','puter'].includes(cfg.provider)||(cfg.provider==='google'&&!hasGoogleKey()))
+ const [local,setLocal]=useState(null)
+ const proposal=local||active?.proposal
+ const target=active?.planning||active?.proposal?active.week??week:week
+ const {proposed,invalid}=useMemo(()=>{
+  if(!proposal)return {}
+  try{return {proposed:preview(db,proposal)}}catch(e){return {invalid:e.message}}
+ },[db,proposal])
+ function manualPreview(raw){
+  try{setLocal(stage(db,target,day,Date.now(),null,{raw}).proposal);setErr('')}catch(e){setErr(e.message)}
+ }
+ function restore(){
+  setLocal({week:target,restore:true,base:JSON.stringify(planAt(db,target),(k,v)=>k==='pic'?undefined:v)})
+ }
+ async function decide(accept){
+  if(sending||busy)return
+  try{
+   let next=accept?preview(db,proposal):db
+   if(active){
+    const text=accept?'برنامه را تأیید کردم و اعمال شد.':'پیشنهاد را رد کردم.'
+    const chat={...active,proposal:null,messages:[...messages,{role:'user',text,at:Date.now()}]}
+    next={...next,chats:{...chats,[active.id]:chat}}
+   }
+   if((active||accept)&&!await persist(next))return setErr('ذخیره انجام نشد. دوباره تلاش کن.')
+   setLocal(null);setErr('')
+   if(accept)onApplied(proposal.week)
+  }catch(e){setErr(e.message)}
+ }
 
  useEffect(()=>{
   const el=threadRef.current
-  if(el)el.scrollTop=el.scrollHeight
- },[messages.length,pendingUser,sending,activeId,progress])
+  if(el){
+   const card=el.querySelector('.proposal')
+   if(card)card.scrollIntoView({block:'start'})
+   else el.scrollTop=el.scrollHeight
+  }
+ },[messages.length,pendingUser,sending,activeId,progress,local])
 
  useEffect(()=>()=>abortRef.current?.abort(),[])
 
@@ -49,6 +83,7 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
  },[input])
 
  function startNew(){
+  setLocal(null);planMode(false);setInput('')
   setActiveId(null)
   setShowHistory(false)
   setErr('')
@@ -59,13 +94,13 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
   if(busy||sending)return
   const next={...chats}
   delete next[id]
-  if(activeId===id)setActiveId(null)
+  if(activeId===id)startNew()
   await persist({...db,chats:next})
  }
 
  async function sendText(raw){
   const text=raw.trim()
-  if(!text||sending||busy)return
+  if(!text||sending||busy||needsSetup||manual||invalid)return
   const fromComposer=raw===input
   setErr('')
   setSending(true)
@@ -75,16 +110,37 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
   const now=Date.now()
   const convId=active?.id||uid()
   const nextMessages=[...messages,{role:'user',text,at:now}]
-  let workingDb=structuredClone(db)
+  let pending=proposal
+  let workingDb=proposed||db
+  let failed=''
+  function propose(change,t=target){
+   try{
+    if(pending&&pending.week!==t)throw Error('هر بار یک هفته را ویرایش کن.')
+    const staged=stage(db,t,day,now,pending,change)
+    workingDb=staged.next;pending=staged.proposal;failed=''
+    return {pendingApproval:true,week:t}
+   }catch(e){failed=e.message;return {error:failed}}
+  }
   const ctrl=new AbortController()
   abortRef.current=ctrl
   try{
-   const system=buildChatPrompt({db:workingDb,week,day,now})
+   const context=planning&&!cfg.body?{...workingDb,profile:{...workingDb.profile,age:null,height:null,weight:null,target:null,waist:null,fat:null}}:workingDb
+   const system=buildChatPrompt({db:context,week:target,day,now,planning})+'\n'+(planning?planningPrompt(db,target,cfg,pending):'Any edit is a preview only. Never say it was saved. For a new week call get_planning_rules then propose_week; never use edit_current_plan for full regeneration. Pending edits: '+JSON.stringify(pending?.edits||[]))
    const reply=await askChat({
     system,
     messages:nextMessages,
-    toolSpecs,
-    executeTool:(name,args)=>executeChatTool(name,args,{db:workingDb,week,day,now,updateDb:next=>{workingDb=next}}),
+    toolSpecs:planning?planningTools:chatTools,
+    executeTool:(name,args={})=>{
+     if(name==='get_planning_rules')return {rules:planningPrompt(db,target,cfg,pending)}
+     if(name==='propose_week'&&pending?.edits)return {error:'Finish reviewing the current edits first.'}
+     if(name==='propose_week')return propose({raw:typeof args.plan==='string'?args.plan:JSON.stringify(args.plan||args)})
+     if(name==='edit_current_plan'){
+      if(planning||pending?.raw)return {error:'Use propose_week instead'}
+      const t=Number.isInteger(args.weekOffset)?currentWeekStart(now)+args.weekOffset*604800000:pending?.week??target
+      return propose({edit:args},t)
+     }
+     return executeChatTool(name,args,{db:workingDb,week:pending?.week??target,day,now})
+    },
     cfg,
     signal:ctrl.signal,
     onProgress:ev=>setProgress(prev=>{
@@ -102,10 +158,16 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
      return {...base,activeTool:null,hasThought}
     })
    })
-   const finalMessages=[...nextMessages,{role:'model',text:reply.text,tools:reply.usedTools,...(reply.hasThought?{thought:true}:{}),at:Date.now()}]
+   if(ctrl.signal.aborted)return
+   const rawResponse=planning&&/^(?:```(?:json)?\s*)?\{/.test(reply.text.trim())
+   if(rawResponse)propose({raw:reply.text})
+   if(failed)throw Error(failed)
+   const finalMessages=[...nextMessages,{role:'model',text:rawResponse?'پیشنهاد آمادهٔ بررسی است.':reply.text,tools:reply.usedTools,...(reply.hasThought?{thought:true}:{}),at:Date.now()}]
    const title=active?.title||(text.length>44?text.slice(0,44)+'…':text)
-   const conv={id:convId,title,createdAt:active?.createdAt||now,updatedAt:Date.now(),messages:finalMessages}
-   await persist({...workingDb,chats:{...(workingDb.chats||{}),[convId]:conv}})
+   const conv={id:convId,title,planning:planning||!!pending?.raw,week:target,proposal:pending||null,createdAt:active?.createdAt||now,updatedAt:Date.now(),messages:finalMessages}
+   if(!await persist({...db,chats:{...chats,[convId]:conv}}))throw Error('گفت‌وگو ذخیره نشد. دوباره تلاش کن.')
+   if(ctrl.signal.aborted)return
+   if(conv.planning)planMode(true)
    setActiveId(convId)
    setPendingUser('')
   }catch(e){
@@ -126,25 +188,26 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
  return <section className="chatPage">
   <div className="chatTop">
    <div>
-    <h1>گفت‌وگو با مربی</h1>
+    <h1>{planning?'مربی هوشمند':'گفت‌وگو با مربی'}</h1>
     <small dir="auto">{providerLabel(cfg)}</small>
+    {active&&<small> · {period(target)}</small>}
    </div>
    <div className="chatActions">
     <button type="button" className="record" onClick={startNew} disabled={sending}><MessageSquarePlus size={17}/>گفت‌وگوی جدید</button>
-    <button type="button" className="record" aria-pressed={showHistory} onClick={()=>setShowHistory(v=>!v)}><History size={17}/>تاریخچه{list.length>0&&' ('+fa(list.length)+')'}</button>
-    <button type="button" className="record" aria-label="تنظیمات هوش مصنوعی" onClick={openSettings}><Settings2 size={17}/></button>
+    <button type="button" className="record" aria-pressed={showHistory} onClick={()=>setShowHistory(v=>!v)} disabled={sending}><History size={17}/>تاریخچه{list.length>0&&' ('+fa(list.length)+')'}</button>
+    {!planning&&<button className="record" disabled={sending} onClick={()=>{startNew();planMode(true)}}>ساخت برنامه</button>}
    </div>
   </div>
 
   {needsSetup&&<div className="chatNotice">
-   <span>{cfg.provider==='manual'?'برای گفت‌وگوی زنده، یک سرویس آنلاین یا مدل روی دستگاه را انتخاب کن.':'کلید Google AI Studio را برای شروع گفت‌وگو وارد کن.'}</span>
-   <button type="button" className="primary" onClick={openSettings}>تنظیمات هوش مصنوعی</button>
+   <span>{cfg.provider==='google'?'کلید گوگل را در پروفایل وارد کن.':'برای گفت‌وگو، سرویس آنلاین را در پروفایل انتخاب کن.'}</span>
+   <button className="record" onClick={openSettings}>رفتن به پروفایل</button>
   </div>}
 
   {showHistory?<div className="chatHistory">
    <h2>تاریخچهٔ گفت‌وگوها</h2>
    {!list.length?<p>هنوز گفت‌وگویی ذخیره نشده است. اولین پرسش خودت را بپرس.</p>:list.map(c=><div className={'chatHistoryRow'+(c.id===activeId?' current':'')} key={c.id}>
-    <button type="button" className="chatHistoryOpen" onClick={()=>{setActiveId(c.id);setShowHistory(false);setErr('')}}>
+    <button type="button" className="chatHistoryOpen" onClick={()=>{setLocal(null);setInput('');planMode(!!c.planning);setActiveId(c.id);setShowHistory(false);setErr('')}}>
      <strong>{c.title}</strong>
      <small>{new Date(c.updatedAt).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'})} · {fa(c.messages.length)} پیام</small>
     </button>
@@ -152,11 +215,12 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
    </div>)}
   </div>:<>
    <div className="chatThread" ref={threadRef} role="log" aria-live="polite">
-    {!messages.length&&!pendingUser&&<div className="chatWelcome">
+    {planning&&!messages.length&&!pendingUser&&!needsSetup&&!local&&<Coach db={db} week={target} send={sendText} busy={busy||sending} manualPreview={manualPreview} restore={restore}/>}
+    {!planning&&!messages.length&&!pendingUser&&<div className="chatWelcome">
      <strong>دربارهٔ برنامه، وزنه‌ها و پیشرفتت بپرس</strong>
      <p>مربی به پروفایل{contextTags.length?' ('+contextTags.join('، ')+')':''}، برنامهٔ هفتگی، سوابق تمرین‌ها و کتابخانهٔ حرکات دسترسی دارد.</p>
      <div className="chatStarters">
-      {starters.map(q=><button type="button" key={q} disabled={sending||busy} onClick={()=>sendText(q)}>{q}</button>)}
+      {starters.map(q=><button type="button" key={q} disabled={needsSetup||sending||busy} onClick={()=>sendText(q)}>{q}</button>)}
      </div>
     </div>}
 
@@ -166,6 +230,8 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
      {m.at&&<small className="chatTime">{new Date(m.at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}</small>}
     </div>)}
 
+    {!sending&&invalid&&<aside>{invalid}<button onClick={()=>decide(false)}>رد پیشنهاد</button></aside>}
+    {!sending&&proposed&&<Preview previous={planAt(db,proposal.week)} plan={planAt(proposed,proposal.week)} proposal={proposal} busy={busy} manual={manual||!!local||needsSetup} approve={()=>decide(true)} cancel={()=>decide(false)} feedback={()=>inputRef.current?.focus()}/>}
     {pendingUser&&<div className="chatBubble user"><div className="chatText">{pendingUser}</div></div>}
     {sending&&<div className="chatBubble model loading" aria-live="polite">
      <div className="chatProgressHead"><span className="chatPulse" aria-hidden="true"/><span>{progress?.activeTool?'در حال بررسی '+(toolLabels[progress.activeTool]||progress.activeTool)+'…':progress?.doneTools?.length?'در حال نوشتن پاسخ…':'در حال فکر کردن…'}</span></div>
@@ -179,13 +245,13 @@ export default function Chat({db,week,day,busy,persist,openSettings}){
 
    {err&&<aside role="status" className="chatError">{err}</aside>}
 
-   <form className="chatForm" onSubmit={e=>{e.preventDefault();sendText(input)}}>
+   {!manual&&!needsSetup&&!local&&<form className="chatForm" onSubmit={e=>{e.preventDefault();sendText(input)}}>
     <div className="chatComposer">
-     <textarea ref={inputRef} rows={1} dir="auto" enterKeyHint="send" maxLength={1500} aria-label="پیام به مربی هوشمند" placeholder="سؤالت را دربارهٔ برنامه، وزنه یا تمرین‌ها بنویس…" value={input} disabled={sending||busy} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendText(input)}}}/>
+     <textarea ref={inputRef} rows={1} dir="auto" enterKeyHint="send" maxLength={1500} aria-label="پیام به مربی هوشمند" placeholder={proposal?'چه تغییری در پیشنهاد می‌خواهی؟':planning?'ترجیحات این هفته را بنویس…':'دربارهٔ تمرین‌ها بپرس…'} value={input} disabled={sending||busy||!!invalid} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendText(input)}}}/>
      {sending?<button type="button" className="record chatStop" aria-label="توقف پاسخ" title="توقف" onClick={()=>abortRef.current?.abort()}><Square size={15} fill="currentColor"/></button>:<button type="submit" className="primary chatSend" aria-label="ارسال پیام" disabled={busy||!input.trim()}><Send size={18}/></button>}
     </div>
     {input.length>1200&&<small className="chatCount">{fa(input.length)} / {fa(1500)}</small>}
-   </form>
+   </form>}
   </>}
  </section>
 }

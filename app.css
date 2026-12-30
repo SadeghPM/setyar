@@ -434,3 +434,46 @@ form.profile{max-width:680px;margin:auto}
 .profileFoot span{width:100%;text-align:center}
 @media(max-width:760px){.profile .profileFoot{bottom:calc(76px + env(safe-area-inset-bottom))}}
 .profile [aria-expanded]{scroll-margin-top:88px}
+
+.weekHead{justify-content:space-between;margin-bottom:8px}
+.weekHead h1{margin:0}
+.weekCoach{font-size:14px;color:var(--mint);min-height:42px;padding:6px 10px;border-radius:12px;background:var(--mint-bg)}
+.weekHead+.dates{justify-content:center;gap:14px}
+.days{gap:8px;margin:12px 0}
+.days button{flex-direction:row;align-items:center;justify-content:center;min-height:46px;padding:6px;gap:4px;border-radius:12px;font-size:15px}
+.days button svg{color:var(--mint);flex:none}
+.days button svg[aria-label="در حال تمرین"]{color:var(--info)}
+.heroActions .primary{width:100%;max-width:380px}
+.sessionEditor{width:min(100%,560px);scroll-padding:76px 0 135px}
+.sessionFields{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:10px}
+.sessionEditor label,.moveBody details{font-size:14px}
+.sessionEditor input,.sessionEditor select{font-size:15px;padding-inline:9px;min-width:0}
+.editListTitle{justify-content:space-between;margin:6px 0 12px}
+.moveEdit{border:1px solid var(--border-strong);border-radius:14px;background:var(--surface);margin-bottom:8px}
+.moveEdit:has(.moveBody){border-color:var(--mint-border)}
+.moveTitle{width:100%;padding:12px;gap:12px;text-align:right}
+.moveTitle>b{display:grid;place-items:center;width:30px;height:30px;background:var(--surface-raised);color:var(--mint);border-radius:10px}
+.moveTitle>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.moveTitle small,.moveBody small{display:block;font-size:13px;margin-top:3px}
+.moveTitle[aria-expanded=true] svg{transform:rotate(180deg)}
+.moveBody{padding:12px;border-top:1px solid var(--border)}
+.moveBody summary{cursor:pointer;color:var(--text-secondary);padding:8px 0}
+.moveTools,.moveAdd,.intensityChoices{display:flex;gap:6px;margin:10px 0}
+.moveTools button,.moveAdd button,.intensityChoices button{background:var(--surface-raised);border-radius:10px;min-height:42px;font-size:14px;justify-content:center;padding:6px}
+.moveTools button{min-width:44px}
+.moveTools button:first-child,.moveAdd button:first-child{flex:1;color:var(--mint)}
+.moveTools button:last-child{color:var(--danger)}
+.moveAdd{flex-wrap:wrap}
+.moveAdd button{background:var(--surface);white-space:nowrap}
+.intensityChoices{display:grid;grid-template-columns:repeat(4,1fr)}
+.intensityChoices button{font-size:13px;line-height:1.55}
+.intensityChoices button[aria-pressed=true]{color:var(--mint);background:var(--mint-bg);box-shadow:inset 0 0 0 1px var(--mint-border)}
+.repeatEdit{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.repeatEdit input{width:19px;height:19px;accent-color:var(--mint);margin:0}
+@media(max-width:480px){
+ .weekHead h1{font-size:19px}
+ .weekHead+.dates{justify-content:space-between;gap:4px}
+ .sessionEditor{height:96dvh;max-height:96dvh}
+ .intensityChoices{grid-template-columns:repeat(2,1fr)}
+ .days button{font-size:14px}
+}

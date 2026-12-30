@@ -88,7 +88,7 @@ export function parseBackup(raw){
  for(const wk of Object.values(data.weeks)){
   if(!Array.isArray(wk)||wk.length!==3||!wk.every(validSession))throw Error('یکی از هفته‌های فایل پشتیبان ساختار درستی ندارد.')
  }
- const optionalKeys=['profile','coach','moves','planHistory','previousPlans','hiddenPlanWeeks','guides','questions','chats']
+  const optionalKeys=['profile','coach','moves','planHistory','previousPlans','hiddenPlanWeeks','guides','questions','chats','foodGuide']
  const out={plan:structuredClone(data.plan),weeks:structuredClone(data.weeks)}
  for(const k of optionalKeys){
   if(data[k]!==undefined){

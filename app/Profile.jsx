@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Check,ChevronDown,ChevronLeft,Database,Dumbbell,Pencil,Ruler,Save,Target,Timer,UserRound} from 'lucide-react'
+import {Check,ChevronDown,ChevronLeft,Database,Dumbbell,Pencil,Ruler,Save,Target,Timer,UserRound,Utensils} from 'lucide-react'
 import {Equipment} from './Library'
 import {gearLabels,equipmentFor} from './catalog'
 
@@ -8,6 +8,7 @@ const measures=[
 ]
 const genders=['مرد','زن']
 const goals=['سلامت و تناسب اندام','عضله‌سازی','کاهش چربی','افزایش قدرت','افزایش استقامت','بهبود انعطاف‌پذیری']
+const dietTags=['پروتئین بالا','اقتصادی','آسان و سریع','گیاه‌خواری','بدون لبنیات','بدون گلوتن']
 const preferences=[
  ['level','سطح تمرین',['مبتدی','متوسط','پیشرفته']],
  ['style','سبک تمرین',['تمام بدن','تفکیک عضلات','فشار، کشش و پا','ترکیب قدرتی و هوازی']],
@@ -84,6 +85,12 @@ export default function Profile({ai,saved,draft,update,busy,submit,Field,fa,awak
   <Group {...group('body')} icon={Ruler} title="اندازه‌های بدن" summary={+p.target>0&&+p.weight>0?(+p.target===+p.weight?'به وزن هدف رسیدی':fa(Math.abs(p.weight-p.target))+' کیلو تا وزن هدف'):'وزن، قد، دور کمر و درصد چربی'}>
    <div className="fields">{[measures[2],measures[3],measures[1],measures[4],measures[5]].map(measure)}</div>
    <small>همه اندازه‌ها اختیاری‌اند.</small>
+  </Group>
+  <Group {...group('diet')} icon={Utensils} title="ترجیحات و محدودیت‌های غذایی" summary={[...(p.dietTags||[]),p.dietNotes?.trim()].filter(Boolean).join(' · ')||'آلرژی، سبک غذا، بودجه یا محدودیت‌ها'}>
+   <p>برای شخصی‌سازی راهنمای تغذیه، گزینه‌های مناسب خودت را انتخاب کن.</p>
+   <div className="chips">{dietTags.map(tag=>{const list=p.dietTags||[];return <button type="button" key={tag} aria-pressed={list.includes(tag)} onClick={()=>change('dietTags',list.includes(tag)?list.filter(t=>t!==tag):[...list,tag])}>{list.includes(tag)&&<Check/>}{tag}</button>})}</div>
+   <label>محدودیت‌ها، حساسیت‌ها یا عادت غذایی<textarea maxLength={500} value={p.dietNotes||''} placeholder="مثلاً حساسیت به بادام‌زمینی، ناهار سر کار هستم، غذای ساده و سریع می‌خواهم." onChange={e=>change('dietNotes',e.target.value)}/></label>
+   <small>این اطلاعات هنگام ساخت راهنمای تغذیه و گفت‌وگو با مربی استفاده می‌شوند.</small>
   </Group>
   <h2>تنظیمات</h2>
   <Group {...group('device')} icon={Timer} title="اجرای تمرین" summary={(autoRest?'استراحت '+fa(restSec)+' ثانیه‌ای':'استراحت دستی')+(awake?' · صفحه روشن':'')}>

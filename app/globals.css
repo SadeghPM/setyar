@@ -492,3 +492,51 @@ form.profile{max-width:680px;margin:auto}
 .chatTop small{overflow-wrap:anywhere}
 .chatThread>.chatWelcome{flex:none}
 @media(max-width:480px){.chatActions .record{font-size:12px;padding:6px;min-height:40px}.chatActions{gap:5px}.chatTop{gap:6px}.chatPage .planWelcome{padding:14px}}
+
+.planModeTabs{margin:12px 0 18px}
+.foodPage{display:grid;gap:14px}
+.foodHero{background:linear-gradient(135deg,#132824 0%,var(--surface) 65%);border:1px solid var(--mint-border);border-radius:var(--r-lg);padding:20px 24px;display:grid;gap:14px}
+.foodSummaryText{margin:0;color:var(--text);font-size:15px;line-height:1.75;max-width:65ch}
+.foodStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.foodStat{background:rgba(14,17,22,.55);border:1px solid var(--border-strong);border-radius:var(--r-md);padding:12px 14px;display:grid;gap:6px}
+.foodStat span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mint-soft)}
+.foodStat strong{font-size:21px;font-weight:800;color:var(--text)}
+.foodStat small{font-size:12px;font-weight:500;color:var(--muted)}
+.foodNotice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:var(--r-md);background:rgba(14,17,22,.55);border:1px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.foodNotice .guide{padding:0;min-height:36px;color:var(--mint)}
+.foodTagsLine{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.foodTagsLine span{color:var(--mint-soft)}
+.foodControlsGroup{margin:0}
+.foodControlsGroup .prefTop>span{display:grid;gap:2px}
+.foodControls{margin:0;padding:18px;display:grid;gap:10px}
+.foodControlsHead{gap:12px;flex-wrap:wrap}
+.foodControlsHead>div{display:grid;gap:2px}
+.foodControlsHead small{font-size:13px;color:var(--muted)}
+.foodControls label{margin:4px 0}
+.foodActionRow{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.foodActionRow .primary{margin:0;flex:1}
+.foodActionRow .record{min-height:44px}
+.foodManual{display:grid;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid var(--border)}
+.foodManual textarea{min-height:110px;font-size:13px}
+.foodManual .primary{margin:4px 0 0}
+.foodMeals{display:grid;gap:12px}
+.foodMealCard{flex-direction:column;align-items:stretch;margin:0;padding:18px;gap:10px}
+.foodMealHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.foodMealHead strong{font-size:17px;color:var(--text)}
+.foodOptions{margin:0;padding-inline-start:20px;display:grid;gap:8px;color:var(--text-secondary);font-size:15px;line-height:1.7}
+.foodRules{margin:0;padding:18px}
+.foodRules h3{font-size:16px;color:var(--mint);margin-bottom:10px}
+.foodRules ul{margin:0;padding-inline-start:20px;display:grid;gap:8px;color:var(--text-secondary);font-size:14px;line-height:1.7}
+.foodEmpty{margin:0;padding:20px}
+.foodEmpty h3{font-size:17px;color:var(--mint);margin-bottom:8px}
+.foodEmpty p{margin:6px 0;color:var(--text-secondary)}
+.foodFoot{padding:4px 2px;flex-wrap:wrap}
+.foodFoot .guide{color:var(--danger);min-height:36px}
+@media(max-width:760px){
+ .foodHero{padding:16px}
+ .foodStats{grid-template-columns:1fr}
+ .foodStat{display:flex;align-items:center;justify-content:space-between}
+ .foodStat strong{font-size:18px}
+ .foodActionRow{flex-direction:column}
+ .foodMealCard{padding:14px}
+}

@@ -580,6 +580,8 @@ export function buildChatPrompt({db,week,day,now=Date.now(),planning=false}){
   sessionDuration:p.duration||undefined,
   availableEquipment:gear,
   bodyMetrics:Object.keys(body).length?body:undefined,
+  dietTags:p.dietTags?.length?p.dietTags:undefined,
+  dietNotes:p.dietNotes||undefined,
   notes:p.notes||undefined,
   coachPreferences:db.coach?.notes||undefined
  }
@@ -588,7 +590,8 @@ export function buildChatPrompt({db,week,day,now=Date.now(),planning=false}){
   todayISO:d.toISOString().slice(0,10),
   selectedSession:current?{dayIndex:day,dayFa:faDays[current.day],title:current.title,done:current.list.filter(x=>x.done).length,total:current.list.length}:null,
   activeWorkoutTimers:runningTimers.length?runningTimers:undefined,
-  savedWeeksCount:Object.keys(db.weeks||{}).length
+  savedWeeksCount:Object.keys(db.weeks||{}).length,
+  foodGuide:db.foodGuide?{caloriesTrain:db.foodGuide.caloriesTrain,caloriesRest:db.foodGuide.caloriesRest,protein:db.foodGuide.protein,waterLiters:db.foodGuide.waterLiters,summary:db.foodGuide.summary}:undefined
  }
  return [
   'You are Setyar (ست‌یار), a knowledgeable, supportive Persian-language strength & fitness coach inside the user’s workout tracker app.',

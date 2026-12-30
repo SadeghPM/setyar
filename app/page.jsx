@@ -1,4 +1,6 @@
 'use client'
+import Live,{readLive,remember} from './Live'
+import {record,currentSet} from './live.mjs'
 import {privateSync} from './config.js'
 import {catalog,normalizeSession} from './catalog'
 import {ExercisePicker,SwapPicker,WeightCoach} from './Training'
@@ -126,6 +128,17 @@ useEffect(()=>{W(start())},[])
 useEffect(()=>{
  if(!db||!week||didInitDay.current)return
  didInitDay.current=true
+ const resume=readLive()
+ const saved=db.weeks?.[resume?.week]?.[resume?.day]
+ if(saved?.startedAt&&saved.startedAt===resume.startedAt&&!saved.durationSec){
+  const pos=saved.list[resume.idx]&&!saved.list[resume.idx].done?resume.idx:saved.list.findIndex(x=>!x.done)
+  if(pos>=0){
+   W(+resume.week);D(resume.day);I(pos);M('live')
+   H(Math.max(0,Math.ceil(((resume.until||0)-Date.now())/1000)))
+   setAutoRest(resume.autoRest!==false);setRestSec(resume.restSec||90)
+   return
+  }
+ }
  const p=db.weeks?.[week]||db.plan
  const today=(new Date().getDay()+1)%7
  const match=p.findIndex(s=>s.day===today)
@@ -223,13 +236,27 @@ async function patch(i,values,advance=false){
 async function startWorkout(){
  if(done===list.length){setOpenLogs(true);P(2);return}
  if(!list.length){edit();return}
- const first=list.findIndex(x=>!x.done)
- open(first,'log')
- if(!session.startedAt&&!session.durationSec){
+ const saved=readLive()
+ const pos=saved?.startedAt===session.startedAt&&saved?.week===week&&saved.day===day&&list[saved.idx]&&!list[saved.idx].done?saved.idx:list.findIndex(x=>!x.done)
+ I(pos);A('')
+ if(!running){
   const next=structuredClone(plan)
   next[day].startedAt=Date.now()
-  await save(next,false,db.moves||{},'log')
- }
+  delete next[day].durationSec
+  delete next[day].endedAt
+  await save(next,false,db.moves||{},'live')
+ }else M('live')
+}
+async function submitLive(w,r,effort){
+ if(busy)return
+ const {pending,complete}=currentSet(item)
+ const {next,cursor}=record(session,idx,w,r,effort,targetOf(item),Date.now())
+ const updated=plan.slice()
+ updated[day]=next
+ if(!await save(updated,false,db.moves||{},cursor<0?'':null))return
+ if(cursor<0){remember(null);H(0);return}
+ I(cursor)
+ if(!complete&&!pending?.warmup&&autoRest)H(restSec)
 }
 async function finishWorkout(){
  if(!session.startedAt||session.durationSec)return
@@ -278,7 +305,12 @@ return <><header><div className="wrap flex"><b className="brand"><img src="./fav
 <button aria-label="روش اجرا" className="guide" onClick={()=>open(j,'guide')}><BookOpen/><span>روش اجرا</span></button><button className="record" onClick={()=>open(j)}>{x.done||doneSets>0?<Pencil/>:<Plus/>}{x.done||doneSets>0?'ویرایش':'ثبت ست'}</button><button className="check" disabled={busy} aria-label={'انجام '+x.name} aria-pressed={!!x.done} onClick={()=>patch(j,{done:!x.done})}><span className="checkDot" aria-hidden="true"><Check/></span></button></article>})}
 </>:page===2?<HistoryView {...{db,week,days,fmt,date,fa,busy,openLogs}} remove={id=>persist(removePlan(db,id),false,'',true)} reuse={async selected=>{if(await persist(applyPlan(db,week,selected,'reuse'))){D(0);P(0)}}}>{history.length?history.map(s=><section className="panel" key={s.date}><div className="flex"><h3>{s.title}</h3><span>{fmt(s.date,true)}</span></div>{s.durationSec&&<p className="durationTag"><Timer size={15}/> مدت تمرین: {formatDurationFa(s.durationSec)}</p>}{s.entries.map((x,j)=><p key={j}>{x.name} · {x.log?x.log.map(l=>(l.warmup?'(گرم) ':'')+fa(l.w)+' کیلو × '+fa(l.r)).join('، '):'انجام شد'}{(x.loggedTarget||x.rpe||x.effort)&&<small className="effortHistory">{(x.loggedTarget||x.rpe)?'شدت هدف '+fa(x.loggedTarget??x.rpe)+' از ۱۰':''}{x.effort?' · شدت واقعی '+actualText(x.effort):''}</small>}</p>)}<button className="record" onClick={()=>{W(s.t);D(s.j);P(0)}}>نمایش جلسه</button></section>):<p>با علامت زدن هر حرکت، سابقهٔ آن اینجا نمایش داده می‌شود.</p>}</HistoryView>:<Progress db={db} cat={cat} week={week} history={history} choices={choices} selected={selected} onSelect={T} fmt={fmt} fa={fa}/>}
 </main>
-{modal&&<div className="shade" onClick={()=>{if(!busy){setBackupPreview(null);A('');M(modal==='library'?'edit':modal==='coachAI'?'coach':modal==='swap'?'log':'')}}}><section className="modal" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="flex modalHead"><h2>{['ai','coachAI'].includes(modal)?'تنظیمات هوش مصنوعی':modal==='library'?'کتابخانهٔ حرکات':modal==='swap'?'جایگزینی حرکت':modal==='coach'?'مربی هوشمند':modal==='sync'?(privateSync?'همگام‌سازی':'ذخیره روی دستگاه'):modal==='edit'?'ویرایش جلسه '+order[day]:modal==='timer'?'تایمر استراحت':modal==='movement'?viewed?.fa:item?.name}</h2><button className="closeBtn" aria-label="بستن" disabled={busy} onClick={()=>{setBackupPreview(null);A('');M(modal==='library'?'edit':modal==='coachAI'?'coach':modal==='swap'?'log':'')}}><X/></button></div>
+ {modal==='live'&&item&&<Live {...{session,week,day,idx,elapsedSec,time,H,autoRest,setAutoRest,restSec,setRestSec,busy,error,Field,fa}}
+ select={I} submit={submitLive} close={()=>M('')} manual={()=>open(idx)}
+ advice={loadAdvice({db,cat,week,day:session.day,x:item})}
+ previous={(lastExerciseRecord({db,cat,week,day:session.day,x:item})?.e?.log||[]).filter(l=>!l.warmup)}
+ figure={<Figure x={item} move={cat.lookup(item.name)}/>}/>}
+{modal&&modal!=='live'&&<div className="shade" onClick={()=>{if(!busy){setBackupPreview(null);A('');M(modal==='library'?'edit':modal==='coachAI'?'coach':modal==='swap'?'log':'')}}}><section className="modal" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="flex modalHead"><h2>{['ai','coachAI'].includes(modal)?'تنظیمات هوش مصنوعی':modal==='library'?'کتابخانهٔ حرکات':modal==='swap'?'جایگزینی حرکت':modal==='coach'?'مربی هوشمند':modal==='sync'?(privateSync?'همگام‌سازی':'ذخیره روی دستگاه'):modal==='edit'?'ویرایش جلسه '+order[day]:modal==='timer'?'تایمر استراحت':modal==='movement'?viewed?.fa:item?.name}</h2><button className="closeBtn" aria-label="بستن" disabled={busy} onClick={()=>{setBackupPreview(null);A('');M(modal==='library'?'edit':modal==='coachAI'?'coach':modal==='swap'?'log':'')}}><X/></button></div>
 {['ai','coachAI'].includes(modal)&&<AISettings db={db} busy={busy} save={data=>persist(data,false,modal==='coachAI'?'coach':'')}/>}
 {modal==='movement'&&viewed?<Movement key={viewId} move={viewed} {...{db,busy,B,saveDevice}}/>:modal==='ai'?null:modal==='library'?<ExercisePicker cat={cat} draft={draft} day={day} plan={plan} add={addMove}/>:modal==='swap'&&item?<SwapPicker cat={cat} plan={plan} profile={db.profile} currentName={item.name} onPick={swapCurrentMove}/>:['coach','coachAI'].includes(modal)?<div hidden={modal==='coachAI'}><Coach openSettings={()=>M('coachAI')} db={db} week={week} plan={plan} period={fmt(date(week))+' تا '+fmt(date(week,6),true)} persist={persist} busy={busy} B={B}/></div>:modal==='sync'?<div className="syncPanel">
 <h3>{status}</h3><p>{ready}</p>

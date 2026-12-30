@@ -5,9 +5,8 @@ import {privateSync} from './config.js'
 import {catalog,normalizeSession} from './catalog'
 import {ExercisePicker,SwapPicker,WeightCoach} from './Training'
 import {loadAdvice,lastExerciseRecord} from './load'
-import {targetOf,actualText,targets,describe,reserve,titles} from './intensity'
-import HistoryView from './History'
-import Progress from './Progress'
+import {targetOf,targets,describe,reserve,titles} from './intensity'
+import Activity from './Activity'
 import {archive,removePlan} from './planHistory'
 import {applyPlan} from './planner'
 import Coach from './Coach'
@@ -18,7 +17,7 @@ import {Equipment,Library,Movement} from './Library'
 import {parseBackup} from './journal'
 import {useJournal} from './useJournal'
 import {useEffect,useRef,useState} from 'react'
-import {CalendarDays,ChartNoAxesCombined,History,ChevronLeft,ChevronRight,Check,Plus,Trash2,Pencil,Play,Dumbbell,Layers,Timer,X,BookOpen,Save,Ruler,Target,UserRound,Sparkles,CloudCheck,CloudOff,RefreshCw,MessageCircle,Square,RotateCcw,Upload,ArrowLeftRight} from 'lucide-react'
+import {CalendarDays,ChartNoAxesCombined,ChevronLeft,ChevronRight,Check,Plus,Trash2,Pencil,Play,Dumbbell,Layers,Timer,X,BookOpen,Save,Ruler,Target,UserRound,Sparkles,CloudCheck,CloudOff,RefreshCw,MessageCircle,Square,RotateCcw,Upload,ArrowLeftRight} from 'lucide-react'
 import {names} from './poses'
 const fa=n=>Number(n).toLocaleString('fa-IR'),days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'],order=['اول','دوم','سوم']
 function start(){let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+1)%7,8)}
@@ -107,7 +106,6 @@ const navItems=[
  ['برنامه',CalendarDays,0],
  ['پیشرفت',ChartNoAxesCombined,1],
  ['گفت‌وگو',MessageCircle,5],
- ['سوابق',History,2],
  ['پروفایل',UserRound,3],
  ['حرکات',BookOpen,4]
 ]
@@ -116,7 +114,7 @@ export default function Page(){
 const [viewId,view]=useState(null)
 const [effort,setEffort]=useState('')
 const [profileDraft,updateProfile]=useState(null)
-const [openLogs,setOpenLogs]=useState(false)
+const [section,setSection]=useState('overview')
 const [backupPreview,setBackupPreview]=useState(null)
 const [restSec,setRestSec]=useState(90)
 const [autoRest,setAutoRest]=useState(true)
@@ -234,7 +232,7 @@ async function patch(i,values,advance=false){
  if(ok&&nextUndone>=0)loadExerciseIntoModal(next[day].list[nextUndone],nextUndone,'log')
 }
 async function startWorkout(){
- if(done===list.length){setOpenLogs(true);P(2);return}
+ if(done===list.length){setSection('logs');P(1);window.scrollTo(0,0);return}
  if(!list.length){edit();return}
  const saved=readLive()
  const pos=saved?.startedAt===session.startedAt&&saved?.week===week&&saved.day===day&&list[saved.idx]&&!list[saved.idx].done?saved.idx:list.findIndex(x=>!x.done)
@@ -288,7 +286,7 @@ let history=Object.entries(db.weeks).flatMap(([t,p])=>p.map((s,j)=>({...s,t:+t,j
 let choices=[...new Set(history.flatMap(s=>s.entries.filter(x=>x.log).map(x=>x.name)))],selected=metric||choices[0]
 const warn=error&&<aside>{error}<button onClick={()=>location.reload()}>تازه‌سازی</button></aside>
 const isCurrentWeek=week===start()
-return <><header><div className="wrap flex"><b className="brand"><img src="./favicon.svg" width="43" alt=""/>ست‌یار</b><nav aria-label="اصلی">{navItems.map(([label,Icon,target])=><button key={label} className={page===target?'active':''} aria-current={page===target?'page':undefined} onClick={()=>{setOpenLogs(false);P(target);T('')}}><Icon aria-hidden="true"/><span>{label}</span></button>)}</nav><div className="flex user"><button className="syncButton" aria-label={status} title={status} data-state={status==='روی دستگاه'||status==='همگام شد'?'ok':'warn'} onClick={()=>M('sync')}>{status==='روی دستگاه'?<Save/>:status==='همگام شد'?<CloudCheck/>:status==='آفلاین'?<CloudOff/>:<RefreshCw/>}</button><button className="timerBtn" aria-label="تایمر استراحت" onClick={()=>M('timer')}><Timer/>{time?fa(time):''}</button><button className="avatar" aria-label="پروفایل من" onClick={()=>P(3)}>{db.profile?.name?.trim()?.[0]||'ص'}</button></div></div></header>
+return <><header><div className="wrap flex"><b className="brand"><img src="./favicon.svg" width="43" alt=""/>ست‌یار</b><nav aria-label="اصلی">{navItems.map(([label,Icon,target])=><button key={label} className={page===target?'active':''} aria-current={page===target?'page':undefined} onClick={()=>{setSection('overview');P(target);T('');window.scrollTo(0,0)}}><Icon aria-hidden="true"/><span>{label}</span></button>)}</nav><div className="flex user"><button className="syncButton" aria-label={status} title={status} data-state={status==='روی دستگاه'||status==='همگام شد'?'ok':'warn'} onClick={()=>M('sync')}>{status==='روی دستگاه'?<Save/>:status==='همگام شد'?<CloudCheck/>:status==='آفلاین'?<CloudOff/>:<RefreshCw/>}</button><button className="timerBtn" aria-label="تایمر استراحت" onClick={()=>M('timer')}><Timer/>{time?fa(time):''}</button><button className="avatar" aria-label="پروفایل من" onClick={()=>P(3)}>{db.profile?.name?.trim()?.[0]||'ص'}</button></div></div></header>
 <main className={page===5?'chatMain':undefined}>{!modal&&warn}{conflict&&<button className="conflict" onClick={()=>M('sync')}>برای همگام‌سازی، نسخهٔ موردنظر را انتخاب کن</button>}
 {page===5?<Chat db={db} week={week} day={day} busy={busy} persist={data=>persist(data,false,null)} openSettings={()=>M('ai')}/>:page===4?<Library cat={cat} open={id=>{view(id);A('');M('movement')}}/>:page===3?<Profile ai={<AIShortcut cfg={db.coach} open={()=>M('ai')}/>} saved={db.profile} draft={profileDraft} update={updateProfile} busy={busy} submit={profile=>persist({...db,profile})}/>:page===0?<><div className="flex heading"><h1>برنامه هفتگی</h1><div className="flex dates"><button aria-label="هفته قبل" onClick={()=>W(+date(week,-7))}><ChevronRight/></button><button className="weekLabel" onClick={()=>W(start())}>{fmt(date(week))} تا {fmt(date(week,6),true)}</button><button aria-label="هفته بعد" onClick={()=>W(+date(week,7))}><ChevronLeft/></button>{!isCurrentWeek&&<button className="currentWeekBtn" onClick={()=>W(start())}>هفته جاری</button>}</div></div>
 <div className="days">{plan.map((s,i)=>{const sDone=s.list.length>0&&s.list.every(x=>x.done);const sRun=Boolean(s.startedAt&&!s.durationSec);return <button key={i} className={i===day?'chosen':''} aria-pressed={i===day} onClick={()=>D(i)}><span className={'dayIcon'+(sDone?' doneDay':sRun?' liveDay':'')}>{sDone?<Check/>:<Dumbbell/>}</span><b>{days[s.day]}</b><span>{sRun?'در حال تمرین':sDone?'تکمیل شد':'جلسه '+order[i]}</span></button>})}</div>
@@ -303,7 +301,10 @@ return <><header><div className="wrap flex"><b className="brand"><img src="./fav
 <div className="flex sub"><h2>حرکات تمرین</h2><small>{fa(done)} از {fa(list.length)}</small><div className="track"><div style={{width:(list.length?done/list.length*100:0)+'%'}}/></div><button onClick={edit}><Pencil/>ویرایش برنامه</button></div>
 {list.map((x,j)=>{const ws=x.log?.filter(l=>!l.warmup&&(x.done||l.done));const doneSets=x.log?.filter(l=>l.done&&!l.warmup).length||0;const show=ws?.length?ws:(x.done?x.log:null);return <article className={x.done?'done':''} key={j}><button className="thumb" aria-label={'راهنمای '+x.name} onClick={()=>open(j,'guide')}><Figure x={x} move={cat.lookup(x.name)}/></button><button className="detail" onClick={()=>open(j)}><strong>{x.name}</strong><span className="cardSets">{show?fa(show.length)+' ست'+(ws?.length&&ws.length<x.log.length?' اصلی':'')+' · '+fa(Math.max(...show.map(l=>+l.w)))+' کیلوگرم':doneSets>0?fa(doneSets)+' از '+fa(x.sets)+' ست ثبت‌شده':fa(x.sets)+' ست × '+fa(x.reps)+' تکرار'}</span><span className="rpeLine" data-level={targetOf(x)}>شدت {fa(targetOf(x))} از ۱۰ · {titles[targetOf(x)]}</span>{!x.done&&<small className="suggested">{loadAdvice({db,cat,week,day:session.day,x}).label}</small>}</button>
 <button aria-label="روش اجرا" className="guide" onClick={()=>open(j,'guide')}><BookOpen/><span>روش اجرا</span></button><button className="record" onClick={()=>open(j)}>{x.done||doneSets>0?<Pencil/>:<Plus/>}{x.done||doneSets>0?'ویرایش':'ثبت ست'}</button><button className="check" disabled={busy} aria-label={'انجام '+x.name} aria-pressed={!!x.done} onClick={()=>patch(j,{done:!x.done})}><span className="checkDot" aria-hidden="true"><Check/></span></button></article>})}
-</>:page===2?<HistoryView {...{db,week,days,fmt,date,fa,busy,openLogs}} remove={id=>persist(removePlan(db,id),false,'',true)} reuse={async selected=>{if(await persist(applyPlan(db,week,selected,'reuse'))){D(0);P(0)}}}>{history.length?history.map(s=><section className="panel" key={s.date}><div className="flex"><h3>{s.title}</h3><span>{fmt(s.date,true)}</span></div>{s.durationSec&&<p className="durationTag"><Timer size={15}/> مدت تمرین: {formatDurationFa(s.durationSec)}</p>}{s.entries.map((x,j)=><p key={j}>{x.name} · {x.log?x.log.map(l=>(l.warmup?'(گرم) ':'')+fa(l.w)+' کیلو × '+fa(l.r)).join('، '):'انجام شد'}{(x.loggedTarget||x.rpe||x.effort)&&<small className="effortHistory">{(x.loggedTarget||x.rpe)?'شدت هدف '+fa(x.loggedTarget??x.rpe)+' از ۱۰':''}{x.effort?' · شدت واقعی '+actualText(x.effort):''}</small>}</p>)}<button className="record" onClick={()=>{W(s.t);D(s.j);P(0)}}>نمایش جلسه</button></section>):<p>با علامت زدن هر حرکت، سابقهٔ آن اینجا نمایش داده می‌شود.</p>}</HistoryView>:<Progress db={db} cat={cat} week={week} history={history} choices={choices} selected={selected} onSelect={T} fmt={fmt} fa={fa}/>}
+</>:<Activity {...{db,week,days,fmt,date,fa,busy,section,setSection,cat,history,choices,selected}}
+ focus={day} onSelect={T} openSession={s=>{W(s.t);D(s.j);P(0);window.scrollTo(0,0)}}
+ remove={id=>persist(removePlan(db,id),false,'',true)}
+ reuse={async selected=>{if(await persist(applyPlan(db,week,selected,'reuse'))){D(0);P(0)}}}/>}
 </main>
  {modal==='live'&&item&&<Live {...{session,week,day,idx,elapsedSec,time,H,autoRest,setAutoRest,restSec,setRestSec,busy,error,Field,fa}}
  select={I} submit={submitLive} close={()=>M('')} manual={()=>open(idx)}

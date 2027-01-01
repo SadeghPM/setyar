@@ -1,13 +1,12 @@
-'use client'
 import Live,{readLive,remember} from './Live'
 import {record,currentSet} from './live.mjs'
 import {privateSync} from './config.js'
-import {catalog,normalizeSession} from './catalog'
+import {catalog,normalizeSession,numberText} from './catalog'
 import {ExercisePicker,SwapPicker,WeightCoach} from './Training'
 import {loadAdvice,lastExerciseRecord} from './load'
 import {targetOf,reserve,titles} from './intensity'
 import Activity from './Activity'
-import {archive,removePlan} from './planHistory'
+import {archive,cleanPlan,removePlan} from './planHistory'
 import {applyPlan} from './planner'
 import Chat from './Chat'
 import {formatClock,formatDurationFa} from './chatTools'
@@ -24,7 +23,7 @@ const fa=n=>Number(n).toLocaleString('fa-IR'),days=['شنبه','یکشنبه','�
 function start(){let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+1)%7,8)}
 function date(t,n=0){let d=new Date(+t);d.setDate(d.getDate()+n);return d}
 function fmt(d,year=false){return d.toLocaleDateString('fa-IR',{day:'numeric',month:'long',...(year?{year:'numeric'}:{})})}
-const num=x=>x.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,]/g,'.')
+const num=x=>numberText(x).replace(/,/g,'.')
 function Field({value,onChange,label,decimal=false}){return <input aria-label={label} inputMode={decimal?'decimal':'numeric'} value={String(value).replace(/\d/g,c=>fa(c))} placeholder="ـ" onChange={e=>{let v=num(e.target.value);if((decimal?/^\d{0,4}(\.\d{0,2})?$/:/^\d{0,3}$/).test(v))onChange(v)}}/>}
 function Figure({x,move}){
  const [failed,F]=useState('')
@@ -140,7 +139,7 @@ async function save(next,edit=false,moves=db.moves||{},back='',template=edit){
  if(busy)return
  let weeks={...db.weeks,[week]:next},base=db.plan
  if(template&&week>=start()){
- base=structuredClone(db.plan);base.forEach((s,j)=>s.day=next[j].day);const {startedAt,endedAt,durationSec,...cleanSession}=next[day];base[day]={...cleanSession,list:cleanSession.list.map(({log,done,effort,loggedTarget,...rest})=>rest)}
+ base=structuredClone(db.plan);base.forEach((s,j)=>s.day=next[j].day);base[day]=cleanPlan(next)[day]
  if(week>start()&&!weeks[start()])weeks[start()]=db.plan
  }
  return persist({...db,moves,plan:base,weeks,planHistory:archive(db,week,next,edit?'edit':'log')},false,back)

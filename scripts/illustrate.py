@@ -58,7 +58,7 @@ def pose(row,end):
         else:
             d=unit(S-H);bench(H+28*d*-1-13*Y if S[1]==54 else H-Y*13,S+30*d-Y*13)
             if S[1]!=54:pad(H-Y*13,H+X*22-Y*13)
-        angle=pick(36,36) if p not in ('fly','inclinefly') else 57
+        angle=36 if p not in ('fly','inclinefly') else 57
         pitch=24 if p!='skull' else 12
     elif push:
         lift=32 if p=='inclinepush' else 0
@@ -410,7 +410,7 @@ def pose(row,end):
                 rod(pivot,W+Z*s*9,2.2,steel);ball(pivot,4,rim)
                 rod(W-Z*10,W+Z*10,2,rubber)
                 rod(pivot,pivot+Z*s*9,9,dark);rod(pivot+Z*s*9,pivot+Z*s*10,5,rim)
-    if p in ['pull','row'] and g=='c' and p=='pull':
+    if p=='pull' and g=='c':
         rod(v(31,67,-27),v(31,67,27),5,rubber)
         rod(v(31,67,-27),v(31,42,-27),2.5,dark)
     if p=='seatabs':

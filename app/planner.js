@@ -1,9 +1,8 @@
 import {ceiling,actualOf} from './intensity'
 import {archive} from './planHistory'
-import {catalog,groups,units,fits,equipmentFor,gearLabels} from './catalog'
+import {catalog,groups,units,fits,equipmentFor,gearLabels,numberText} from './catalog'
 const translate={'مرد':'male','زن':'female','سلامت و تناسب اندام':'fitness','عضله‌سازی':'hypertrophy','کاهش چربی':'fat loss','افزایش قدرت':'strength','افزایش استقامت':'endurance','بهبود انعطاف‌پذیری':'flexibility','مبتدی':'beginner','متوسط':'intermediate','پیشرفته':'advanced','خانه':'home','باشگاه':'gym','خانه و باشگاه':'home and gym','فضای باز':'outside','تمام بدن':'full body','تفکیک عضلات':'split','فشار، کشش و پا':'push pull legs','ترکیب قدرتی و هوازی':'strength and cardio'}
 const english=v=>translate[v]||v
-const numberText=s=>String(s??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c))
 export function absEverySession(profile={},settings={}){
  if(settings.absMode==='every'||settings.absMode==='none')return settings.absMode==='every'
  const text=[profile.notes,settings.notes].filter(Boolean).join(' ').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/‌/g,' ')

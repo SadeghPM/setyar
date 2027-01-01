@@ -27,7 +27,7 @@ export default function SmartGuide({move,db,busy,B,saveDevice}){
  {enabled?<form onSubmit={ask}>
  <label>دربارهٔ این حرکت چه سؤالی داری؟
  <textarea rows={2} maxLength={400} disabled={busy} placeholder="مثلاً چطور این حرکت را در خانه انجام بدهم؟" value={question} onChange={e=>{Q(e.target.value);setStatus('')}}/></label>
- <small dir="auto">{providerLabel(db.coach,true)}</small>
+ <small dir="auto">{providerLabel(db.coach)}</small>
  <small>فقط سؤال و نام حرکت ارسال می‌شود. پاسخ در دفتر تمرین می‌ماند.</small>
  <button type="submit" className="record" disabled={busy||!question.trim()}>ارسال سؤال</button>
  </form>:<small>برای پرسش، سرویس آنلاین را در پروفایل انتخاب کن.</small>}

@@ -1,8 +1,8 @@
 import {askPuter} from './ai.js'
+import {numberText} from './catalog.js'
 import {askGoogle} from './google.js'
 
 const faDays=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']
-const numberText=s=>String(s??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/٫/g,'.')
 const num=v=>{const n=Number(numberText(v));return Number.isFinite(n)&&n>0?n:0}
 
 export function estimateTargets(profile={},plan=[]){

@@ -5,7 +5,7 @@ import {buildChatPrompt,executeChatTool,currentWeekStart} from './chatTools'
 import {uid} from './planHistory'
 import {hasGoogleKey} from './google'
 import Coach,{Preview,period} from './Coach'
-import {planningTools,chatTools,stage,preview,planAt,planningPrompt} from './proposals'
+import {planningTools,chatTools,stage,preview,planAt,planningPrompt,snapshot} from './proposals'
 import Markdown from './Markdown'
 
 const starters=[
@@ -47,7 +47,7 @@ export default function Chat({db,week,day,busy,persist,openSettings,planning=fal
   try{setLocal(stage(db,target,day,Date.now(),null,{raw}).proposal);setErr('')}catch(e){setErr(e.message)}
  }
  function restore(){
-  setLocal({week:target,restore:true,base:JSON.stringify(planAt(db,target),(k,v)=>k==='pic'?undefined:v)})
+  setLocal({week:target,restore:true,base:snapshot(planAt(db,target))})
  }
  async function decide(accept){
   if(sending||busy)return

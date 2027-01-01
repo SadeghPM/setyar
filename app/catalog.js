@@ -27,6 +27,7 @@ export function fits(m,p={}){
  if(!m.gear)return have.length===Object.keys(gearLabels).length||m.unit==='body'
  return m.gear.split('+').every(part=>part.split('/').some(k=>have.includes(k)))
 }
+export const numberText=s=>String(s??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/٫/g,'.')
 export function key(text){
  return String(text??'').normalize('NFKC').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[أإآ]/g,'ا').replace(/[\u0640\u064b-\u065f]/g,'')
  .replace(/\b(db|dumbbells)\b/g,'dumbbell').replace(/\bbb\b/g,'barbell').replace(/\bwith\b/g,'').replace(/\b(presses|crunches)\b/g,m=>m.slice(0,-2)).replace(/\b(raises|rows|curls|squats|extensions|lunges|deadlifts|ups)\b/g,m=>m.slice(0,-1))

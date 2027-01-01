@@ -14,23 +14,24 @@ export function plateBreakdown(totalKg,barKg=20){
  }
  return {barKg:bar,plates,remainder:side}
 }
-export function lastExerciseRecord({db,cat,week,day,x}){
+function previousRecords({db,cat,week,day,x}){
  const move=cat.lookup(x?.name)
- if(!move||!db?.weeks)return null
+ if(!move||!db?.weeks)return []
  const when=+week+day*86400000
- let latest=null
+ const previous=[]
  for(const [t,sessions] of Object.entries(db.weeks)){
   for(const s of sessions||[]){
    const date=+t+s.day*86400000
    if(date>=when)continue
    for(const e of s.list||[]){
-    if(e.done&&e.log?.length&&cat.lookup(e.name)?.id===move.id){
-     if(!latest||date>latest.date)latest={date,e}
-    }
+    if(e.done&&e.log?.length&&cat.lookup(e.name)?.id===move.id)previous.push({date,e})
    }
   }
  }
- return latest
+ return previous.sort((a,b)=>b.date-a.date)
+}
+export function lastExerciseRecord(opts){
+ return previousRecords(opts)[0]||null
 }
 export function loadAdvice({db,cat,week,day,x,trial,effort}){
  const move=cat.lookup(x.name),unit=move?.unit||'single'
@@ -50,16 +51,8 @@ export function loadAdvice({db,cat,week,day,x,trial,effort}){
   return format(+x.targetKg,'وزنهٔ تعیین‌شده در برنامهٔ فعلی.')
  }
  if(unit==='body')return format(0,'بدون وزنهٔ اضافه شروع کن. اگر حرکت سخت است از نسخهٔ ساده‌تر یا کمک استفاده کن.')
- let previous=[]
  const when=+week+day*86400000
- for(const [t,sessions] of Object.entries(db.weeks)){
-  for(const s of sessions){
-   const date=+t+s.day*86400000
-   if(date>=when)continue
-   for(const e of s.list)if(e.done&&e.log?.length&&move&&cat.lookup(e.name)?.id===move.id)previous.push({date,e})
-  }
- }
- previous.sort((a,b)=>b.date-a.date)
+ const previous=previousRecords({db,cat,week,day,x})
  const last=previous[0]
  if(!last||when-last.date>42*86400000)return format(null,last?'بیش از شش هفته از آخرین ثبت گذشته است. یک ست سبک را دوباره امتحان کن.':'هنوز رکوردی از این حرکت نداری. یک ست سبک را برای تکرار هدف امتحان کن.')
  const working=workingOf(last.e)

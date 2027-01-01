@@ -10,7 +10,7 @@ export const planningTool={
 export const planningTools=[...toolSpecs.filter(t=>t.name!=='edit_current_plan'),planningTool]
 export const planAt=(db,week)=>db.weeks?.[week]||db.plan
 export const locked=plan=>started(plan)||plan.some(s=>s.startedAt)
-const snapshot=plan=>JSON.stringify(plan,(k,v)=>k==='pic'?undefined:v)
+export const snapshot=plan=>JSON.stringify(plan,(k,v)=>k==='pic'?undefined:v)
 
 export function planningPrompt(db,week,cfg,proposal){
  const prompt=promptFor(db,planAt(db,week),cfg).replace('Return JSON only with','The propose_week plan argument must be a JSON string with')

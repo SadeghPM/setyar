@@ -4,32 +4,28 @@ import {Search,Plus,ArrowLeftRight} from 'lucide-react'
 import {groups,units,searchMoves,gearLabels,fits} from './catalog'
 import {loadAdvice,plateBreakdown} from './load'
 const fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2})
+function MovePicker({items,query,setQuery,group,setGroup,groupLabel,placeholder,extraFilter,used,actionLabel,onAction,emptyText}){
+ return <section className="picker">
+ <label className="flex"><Search/><input placeholder={placeholder} value={query} onChange={e=>setQuery(e.target.value)}/></label>
+ <select aria-label="گروه عضلانی" value={group} onChange={e=>setGroup(e.target.value)}><option value="">{groupLabel}</option>{Object.entries(groups).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
+ {extraFilter}
+ <small>{items.length.toLocaleString('fa-IR')} حرکت</small>
+ {items.map(m=>{const inPlan=used.has(m.id);return <div key={m.id} className="pickRow"><details><summary>{m.fa}</summary><small dir="ltr">{m.en}</small><p>{m.tip||'حرکت شخصی'} · {units[m.unit]}</p></details><button type="button" className="record" onClick={()=>onAction(m.fa)} disabled={inPlan}>{inPlan?'در برنامه':actionLabel}</button></div>})}
+ {!items.length&&<p>{emptyText}</p>}
+ </section>
+}
 export function ExercisePicker({cat,draft,plan,day,add}){
  const [query,Q]=useState(''),[group,G]=useState(''),[gear,T]=useState('')
  const used=new Set(plan.flatMap((s,i)=>(i===day?draft:s).list.map(x=>cat.lookup(x.name)?.id)))
  const items=searchMoves(cat.items(),query,group,gear)
- return <section className="picker">
- <label className="flex"><Search/><input placeholder="جست‌وجوی فارسی یا انگلیسی" value={query} onChange={e=>Q(e.target.value)}/></label>
- <select aria-label="گروه عضلانی" value={group} onChange={e=>G(e.target.value)}><option value="">همهٔ گروه‌ها</option>{Object.entries(groups).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
- <select aria-label="وسیله" value={gear} onChange={e=>T(e.target.value)}><option value="">همهٔ وسایل</option>{Object.entries(gearLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
- <small>{items.length.toLocaleString('fa-IR')} حرکت</small>
- {items.map(m=><div key={m.id} className="pickRow"><details><summary>{m.fa}</summary><small dir="ltr">{m.en}</small><p>{m.tip||'حرکت شخصی'} · {units[m.unit]}</p></details><button className="record" onClick={()=>add(m.fa)} disabled={used.has(m.id)}>{used.has(m.id)?'در برنامه':<><Plus/>افزودن</>}</button></div>)}
- {!items.length&&<p>حرکتی پیدا نشد. از گزینهٔ «حرکت دلخواه» استفاده کن.</p>}
- </section>
+ return <MovePicker items={items} query={query} setQuery={Q} group={group} setGroup={G} groupLabel="همهٔ گروه‌ها" placeholder="جست‌وجوی فارسی یا انگلیسی" used={used} actionLabel={<><Plus/>افزودن</>} onAction={add} emptyText="حرکتی پیدا نشد. از گزینهٔ «حرکت دلخواه» استفاده کن." extraFilter={<select aria-label="وسیله" value={gear} onChange={e=>T(e.target.value)}><option value="">همهٔ وسایل</option>{Object.entries(gearLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>}/>
 }
 export function SwapPicker({cat,plan,profile,currentName,onPick}){
  const currentMove=cat.lookup(currentName)
  const [query,Q]=useState(''),[group,G]=useState(currentMove?.group||''),[onlyMine,setOnlyMine]=useState(true)
  const used=new Set(plan.flatMap(s=>s.list.map(x=>cat.lookup(x.name)?.id)).filter(id=>id!=null))
  const items=searchMoves(cat.items(),query,group,'').filter(m=>!onlyMine||fits(m,profile))
- return <section className="picker">
- <label className="flex"><Search/><input placeholder="جست‌وجوی حرکت جایگزین" value={query} onChange={e=>Q(e.target.value)}/></label>
- <select aria-label="گروه عضلانی" value={group} onChange={e=>G(e.target.value)}><option value="">همهٔ عضلات</option>{Object.entries(groups).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
- <label className="tick swapFilter"><input type="checkbox" checked={onlyMine} onChange={e=>setOnlyMine(e.target.checked)}/>فقط با وسایل در دسترس من</label>
- <small>{items.length.toLocaleString('fa-IR')} حرکت</small>
- {items.map(m=>{const inPlan=used.has(m.id);return <div key={m.id} className="pickRow"><details><summary>{m.fa}</summary><small dir="ltr">{m.en}</small><p>{m.tip||'حرکت شخصی'} · {units[m.unit]}</p></details><button type="button" className="record" disabled={inPlan} onClick={()=>onPick(m.fa)}>{inPlan?'در برنامه':<><ArrowLeftRight size={15}/>جایگزین</>}</button></div>})}
- {!items.length&&<p>حرکتی پیدا نشد. فیلتر وسایل یا گروه عضلانی را تغییر بده.</p>}
- </section>
+ return <MovePicker items={items} query={query} setQuery={Q} group={group} setGroup={G} groupLabel="همهٔ عضلات" placeholder="جست‌وجوی حرکت جایگزین" used={used} actionLabel={<><ArrowLeftRight size={15}/>جایگزین</>} onAction={onPick} emptyText="حرکتی پیدا نشد. فیلتر وسایل یا گروه عضلانی را تغییر بده." extraFilter={<label className="tick swapFilter"><input type="checkbox" checked={onlyMine} onChange={e=>setOnlyMine(e.target.checked)}/>فقط با وسایل در دسترس من</label>}/>
 }
 export function WeightCoach({db,cat,week,day,x,prev,Field,rows,R,effort,setEffort}){
  const [trial,T]=useState(''),[rating,H]=useState('')

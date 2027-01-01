@@ -1,10 +1,9 @@
-import {catalog,equipmentFor,fits,gearLabels,groups,key,searchMoves,units} from './catalog'
+import {catalog,equipmentFor,fits,gearLabels,groups,key,numberText,searchMoves,units} from './catalog'
 import {actualOf,actualText,targetOf} from './intensity'
 import {loadAdvice} from './load'
 import {archive,cleanPlan} from './planHistory'
 
 const faDays=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']
-const numberText=s=>String(s??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c))
 export function currentWeekStart(now=Date.now()){
  const d=new Date(now)
  return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+1)%7,8)
@@ -25,7 +24,7 @@ export function formatDurationFa(sec){
 export function formatClock(sec){
  const s=Math.max(0,Math.floor(Number(sec)||0))
  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60
- const pad=n=>String(n).padStart(2,'0').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])
+ const pad=n=>n.toLocaleString('fa-IR',{minimumIntegerDigits:2,useGrouping:false})
  return (h?pad(h)+':':'')+pad(m)+':'+pad(r)
 }
 
@@ -369,7 +368,7 @@ function buildExerciseRow(src,patch,cat,moves){
   if(renamed){
    delete next.pic
    if(patch.log===undefined){delete next.log;delete next.done;delete next.effort;delete next.loggedTarget}
-   if(patch.targetKg===undefined&&patch.weight===undefined)delete next.targetKg
+   if(patch.targetKg===undefined)delete next.targetKg
   }
  }
  if(Array.isArray(patch.log)){
@@ -406,7 +405,7 @@ function buildExerciseRow(src,patch,cat,moves){
  }else if(!next.rpe){
   next.rpe=7
  }
- const rawTarget=patch.targetKg!==undefined?patch.targetKg:patch.weight
+ const rawTarget=patch.targetKg
  if(rawTarget===null||rawTarget===''){
   delete next.targetKg
  }else if(rawTarget!==undefined){
@@ -448,7 +447,7 @@ function applyPlanEdit(args={},ctx){
  const oldPlan=structuredClone(db.weeks?.[targetWeek]||db.plan||[])
  if(oldPlan.length!==3)return {error:'ساختار سه‌جلسه‌ای برنامه معتبر نیست.'}
  const nextPlan=structuredClone(oldPlan)
- const edits=Array.isArray(args.sessions)?args.sessions:args.sessions?[args.sessions]:(args.updates||args.replaceExercises||args.exercises||args.title!=null||args.day!=null?[args]:[])
+ const edits=Array.isArray(args.sessions)?args.sessions:[]
  if(!edits.length)return {error:'فهرست تغییرات sessions ارسال نشده است.'}
  try{
   edits.forEach((sEdit,editIdx)=>{
@@ -477,7 +476,7 @@ function applyPlanEdit(args={},ctx){
     if(!Number.isInteger(dur)||dur<1||dur>86400)throw Error('مدت زمان باید بین ۱ تا ۸۶۴۰۰ ثانیه باشد.')
     session.durationSec=dur
    }
-   const replacement=sEdit.replaceExercises||sEdit.exercises
+   const replacement=sEdit.replaceExercises
    if(Array.isArray(replacement)){
     if(!replacement.length||replacement.length>15)throw Error('هر جلسه باید ۱ تا ۱۵ حرکت داشته باشد.')
     session.list=replacement.map(item=>buildExerciseRow(null,item,cat,moves))

@@ -1,6 +1,6 @@
 import {askGoogle} from './google'
 import {useState} from 'react'
-import {Sparkles} from 'lucide-react'
+import {CircleHelp} from 'lucide-react'
 import {providerLabel,guideKey,guidePrompt,cleanGuide,askPuter} from './ai'
 
 export default function SmartGuide({move,db,busy,B,saveDevice}){
@@ -23,7 +23,7 @@ export default function SmartGuide({move,db,busy,B,saveDevice}){
   finally{B(false)}
  }
  return <details className="exerciseQA">
- <summary><Sparkles size={17}/> پرسش از هوش مصنوعی{history.length>0&&' ('+history.length.toLocaleString('fa-IR')+')'}</summary>
+ <summary><CircleHelp size={17}/> پرسش از هوش مصنوعی{history.length>0&&' ('+history.length.toLocaleString('fa-IR')+')'}</summary>
  {enabled?<form onSubmit={ask}>
  <label>دربارهٔ این حرکت چه سؤالی داری؟
  <textarea rows={2} maxLength={400} disabled={busy} placeholder="مثلاً چطور این حرکت را در خانه انجام بدهم؟" value={question} onChange={e=>{Q(e.target.value);setStatus('')}}/></label>

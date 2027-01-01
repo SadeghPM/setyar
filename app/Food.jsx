@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {CheckCircle2,ChevronDown,Droplets,Flame,MessageCircle,Pencil,RefreshCw,Sparkles,Trash2,Utensils} from 'lucide-react'
+import {CheckCircle2,ChevronDown,Droplets,Flame,MessageCircle,Pencil,RefreshCw,Trash2,Utensils} from 'lucide-react'
 import {providerLabel} from './ai'
 import {hasGoogleKey} from './google'
 import {estimateTargets,foodPrompt,generateFoodGuide,parseFoodGuide} from './nutrition'
@@ -89,8 +89,8 @@ export default function Food({db,plan,busy,persist,openProfile,openAI,openChat,f
   {err&&<aside role="status" className="chatError">{err}</aside>}
 
   <div className="foodActionRow">
-   {manual?<button type="button" className="primary" disabled={loading||busy} onClick={()=>setShowManual(v=>!v)}><Sparkles size={17}/>{showManual?'بستن راهنمای دستی':'دریافت پرامپت و ثبت دستی'}</button>
-   :<button type="button" className="primary" disabled={loading||busy||needsSetup} onClick={buildOnline}>{guide?<RefreshCw size={17}/>:<Sparkles size={17}/>}{loading?'در حال ساخت راهنما…':guide?'به‌روزرسانی راهنما':'ساخت راهنمای تغذیه با هوش مصنوعی'}</button>}
+   {manual?<button type="button" className="primary" disabled={loading||busy} onClick={()=>setShowManual(v=>!v)}><Utensils size={17}/>{showManual?'بستن راهنمای دستی':'دریافت پرامپت و ثبت دستی'}</button>
+   :<button type="button" className="primary" disabled={loading||busy||needsSetup} onClick={buildOnline}>{guide?<RefreshCw size={17}/>:<Utensils size={17}/>}{loading?'در حال ساخت راهنما…':guide?'به‌روزرسانی راهنما':'ساخت راهنمای تغذیه با هوش مصنوعی'}</button>}
    <button type="button" className="record" disabled={loading||busy} onClick={openChat}><MessageCircle size={17}/>پرسش در گفت‌وگو</button>
   </div>
 
@@ -107,7 +107,7 @@ export default function Food({db,plan,busy,persist,openProfile,openAI,openChat,f
 
  return <div className="foodPage">
   <section className="foodHero">
-   <div className="eyebrow"><Utensils size={15}/>راهنمای تغذیه شخصی<i/>{est.goalLabel}</div>
+   <div className="eyebrow"><Utensils size={15}/>راهنمای تغذیه شخصی · {est.goalLabel}</div>
    <p className="foodSummaryText">{guide?guide.summary:'برآورد اولیه بر اساس پروفایل و برنامهٔ تمرینی تو آماده است. برای دریافت پیشنهادهای غذایی متناسب با سفرهٔ ایرانی، راهنمای هوشمند بساز.'}</p>
    <div className="foodStats">
     <div className="foodStat">
@@ -140,8 +140,8 @@ export default function Food({db,plan,busy,persist,openProfile,openAI,openChat,f
   </section>:controlsBody}
 
   <div className="historyTabs" role="tablist" aria-label="نوع روز">
-   <button type="button" role="tab" aria-selected={mode==='training'} aria-pressed={mode==='training'} onClick={()=>setMode('training')}>روز تمرین{trainingDays?' ('+trainingDays+')':''}</button>
-   <button type="button" role="tab" aria-selected={mode==='rest'} aria-pressed={mode==='rest'} onClick={()=>setMode('rest')}>روز استراحت</button>
+   <button type="button" role="tab" aria-selected={mode==='training'} onClick={()=>setMode('training')}>روز تمرین{trainingDays?' ('+trainingDays+')':''}</button>
+   <button type="button" role="tab" aria-selected={mode==='rest'} onClick={()=>setMode('rest')}>روز استراحت</button>
   </div>
 
   {guide?<>
@@ -158,7 +158,7 @@ export default function Food({db,plan,busy,persist,openProfile,openAI,openChat,f
     </article>)}
    </div>
    {guide.rules?.length>0&&<section className="panel foodRules">
-    <h3>اصول کلیدی تغذیه تو</h3>
+    <h2>اصول کلیدی تغذیه تو</h2>
     <ul>{guide.rules.map((r,i)=><li key={i}>{r}</li>)}</ul>
    </section>}
    <div className="flex foodFoot">
@@ -166,7 +166,7 @@ export default function Food({db,plan,busy,persist,openProfile,openAI,openChat,f
     <button type="button" className="guide" disabled={loading||busy} onClick={clearGuide}><Trash2 size={15}/>حذف راهنما</button>
    </div>
   </>:<section className="panel foodEmpty">
-   <h3>راهنمای وعده‌ها هنوز ساخته نشده</h3>
+   <h2>راهنمای وعده‌ها هنوز ساخته نشده</h2>
    <p>{mode==='training'?'در روزهای تمرین تمرکز روی تأمین انرژی قبل از جلسه و پروتئین و کربوهیدرات کافی برای ریکاوری است.':'در روزهای استراحت حجم پروتئین را ثابت نگه دار و کربوهیدرات را متناسب با فعالیت کمتر تنظیم کن.'}</p>
    <p>دکمهٔ بالا را بزن تا بر اساس وزن، هدف و ترجیحات غذایی تو، پیشنهادهای وعدهٔ ایرانی ساخته شود.</p>
   </section>}

@@ -38,7 +38,7 @@ export function Movement({move,pic,db,busy,B,saveDevice}){
  return <div className="movement">
  <small dir="ltr">{move.en}</small>
  <div className="meta">{groups[move.group]} · {gearText(move)}</div>
- {pic&&<div className="custom"><img src={pic} alt={move.fa}/></div>}
+ {pic&&<div className="custom"><img src={pic} alt={move.fa} width="450" height="450"/></div>}
  {move.image&&(failed?<button className="guide" onClick={()=>F(false)}><WifiOff/>تصویر در دسترس نیست · تلاش دوباره</button>:
  <figure>
  <button type="button" className={'diagramPair'+(large?' large':'')} onClick={()=>L(!large)} aria-label={zoom+' تصویر '+move.fa}>

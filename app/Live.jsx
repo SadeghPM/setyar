@@ -67,7 +67,7 @@ export default function Live({awake,toggle,session,week,day,idx,select,submit,el
  <div className="flex"><button disabled={busy} onClick={close}>بازگشت به برنامه</button><b dir="ltr">{formatClock(elapsedSec)}</b></div>
  <div className="flex"><div><small>حرکت {fa(idx+1)} از {fa(list.length)} · شدت {fa(targetOf(item))} از ۱۰</small><h2>{item.name}</h2></div>
  <div className="thumb">{figure}</div></div>
- <div className="liveMarks">{Array.from({length:+item.sets},(_,i)=><span key={i} style={{background:i<work.length?'var(--mint)':i===work.length?'var(--info)':'var(--border-strong)'}}/>)}</div>
+ <div className="liveMarks">{Array.from({length:+item.sets},(_,i)=><span key={i} style={{background:i<work.length?'var(--mint)':i===work.length?'var(--text-secondary)':'var(--border-strong)'}}/>)}</div>
  <div className="flex" aria-live="polite"><strong>{complete?'ست‌ها ثبت شدند':pending?.warmup?'گرم‌کردن':'ست '+fa(number)+' از '+fa(item.sets)}</strong>
  {time>0&&<button onClick={()=>H(0)}>استراحت {formatClock(time)} · رد کردن</button>}</div>
  {!complete&&<>

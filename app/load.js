@@ -83,5 +83,5 @@ export function loadAdvice({db,cat,week,day,x,trial,effort}){
  }else if(target>6&&clean(last)){
   why='همهٔ ست‌های اصلی کامل شدند. اگر فرم ثابت است، ۱ تا ۲ تکرار بیشتر یا جلسهٔ بعد افزایش وزنه را امتحان کن.'
  }
- return format(proposed||null,'جلسهٔ قبل: '+fa(base)+' کیلو · '+new Date(last.date).toLocaleDateString('fa-IR')+' — '+why)
+ return format(proposed||null,'جلسهٔ قبل: '+fa(base)+' کیلو · '+new Date(last.date).toLocaleDateString('fa-IR')+' · '+why)
 }

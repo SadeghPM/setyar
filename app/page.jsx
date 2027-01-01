@@ -17,7 +17,7 @@ import {Library,Movement} from './Library'
 import {parseBackup} from './journal'
 import {useJournal} from './useJournal'
 import {useEffect,useRef,useState} from 'react'
-import {CalendarDays,ChartNoAxesCombined,ChevronLeft,ChevronRight,Check,Plus,Trash2,Pencil,Play,Dumbbell,Layers,Timer,X,BookOpen,Save,UserRound,Sparkles,CloudCheck,CloudOff,RefreshCw,MessageCircle,Square,RotateCcw,Upload,ArrowLeftRight,Utensils} from 'lucide-react'
+import {CalendarDays,CalendarPlus,ChartNoAxesCombined,ChevronLeft,ChevronRight,Check,Plus,Trash2,Pencil,Play,Dumbbell,Layers,Timer,X,BookOpen,Save,UserRound,CloudCheck,CloudOff,RefreshCw,MessageCircle,Square,RotateCcw,Upload,ArrowLeftRight,Utensils,Sun,Moon} from 'lucide-react'
 import SessionEditor from './SessionEditor'
 const fa=n=>Number(n).toLocaleString('fa-IR'),days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'],order=['اول','دوم','سوم']
 function start(){let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+1)%7,8)}
@@ -27,15 +27,16 @@ const num=x=>numberText(x).replace(/,/g,'.')
 function Field({value,onChange,label,decimal=false}){return <input aria-label={label} inputMode={decimal?'decimal':'numeric'} value={String(value).replace(/\d/g,c=>fa(c))} placeholder="ـ" onChange={e=>{let v=num(e.target.value);if((decimal?/^\d{0,4}(\.\d{0,2})?$/:/^\d{0,3}$/).test(v))onChange(v)}}/>}
 function Figure({x,move}){
  const [failed,F]=useState('')
- if(x.pic)return <img src={x.pic} alt={x.name}/>
+ if(x.pic)return <img src={x.pic} alt={x.name} width="450" height="450"/>
  if(!move?.image||failed===move.image)return <BookOpen className="bookThumb"/>
- return <span className="diagramThumb"><img loading="lazy" src={'./'+move.image} alt="" onError={()=>F(move.image)}/></span>
+ return <span className="diagramThumb"><img loading="lazy" src={'./'+move.image} alt="" width="900" height="450" onError={()=>F(move.image)}/></span>
 }
 function useDevicePreference(key,fallback){
  const [value,set]=useState(()=>{
   try{
    const stored=localStorage.getItem('setyar.'+key)
    if(typeof fallback==='boolean')return stored===null?fallback:stored!=='off'
+   if(typeof fallback==='string')return stored==='light'||stored==='dark'?stored:fallback
    return [60,90,120,180].includes(+stored)?+stored:fallback
   }catch{return fallback}
  })
@@ -85,11 +86,17 @@ const [backupPreview,setBackupPreview]=useState(null)
 const [restSec,setRestSec]=useDevicePreference('rest',90)
 const [autoRest,setAutoRest]=useDevicePreference('autoRest',true)
 const [awake,toggle]=useDevicePreference('screen',true)
+const [theme,setTheme]=useDevicePreference('theme','dark')
 const [now,setNow]=useState(()=>Date.now())
 const didInitDay=useRef(false)
 const [busy,B]=useState(false),[page,P]=useState(0),[day,D]=useState(0),[week,W]=useState(0),[modal,M]=useState(''),[idx,I]=useState(0),[draft,F]=useState(null),[rows,R]=useState([]),[metric,T]=useState(''),[msg,A]=useState(''),[time,H]=useState(0)
 const {db,status,ready,conflict,refresh,saveDevice,error,E}=useJournal(!!modal||busy||!!profileDraft)
 useEffect(()=>{W(start())},[])
+useEffect(()=>{
+ document.documentElement.dataset.theme=theme
+ const meta=document.querySelector('meta[name=theme-color]')
+ if(meta)meta.content=theme==='light'?'#f4f6f8':'#121417'
+},[theme])
 useEffect(()=>{
  if(!db||!week||didInitDay.current)return
  didInitDay.current=true
@@ -266,22 +273,25 @@ let history=Object.entries(db.weeks).flatMap(([t,p])=>p.map((s,j)=>({...s,t:+t,j
 let choices=[...new Set(history.flatMap(s=>s.entries.filter(x=>x.log).map(x=>x.name)))],selected=metric||choices[0]
 const warn=error&&<aside>{error}<button onClick={()=>location.reload()}>تازه‌سازی</button></aside>
 const isCurrentWeek=week===start()
-return <><header><div className="wrap flex"><b className="brand"><img src="./favicon.svg" width="43" alt=""/>ست‌یار</b><nav aria-label="اصلی">{navItems.map(([label,Icon,target])=><button key={label} className={page===target?'active':''} aria-current={page===target?'page':undefined} onClick={()=>{setSection('overview');if(page!==5)planMode(false);P(target);T('');window.scrollTo(0,0)}}><Icon aria-hidden="true"/><span>{label}</span></button>)}</nav><div className="flex user"><button className="syncButton" aria-label={status} title={status} data-state={status==='روی دستگاه'||status==='همگام شد'?'ok':'warn'} onClick={()=>M('sync')}>{status==='روی دستگاه'?<Save/>:status==='همگام شد'?<CloudCheck/>:status==='آفلاین'?<CloudOff/>:<RefreshCw/>}</button><button className="timerBtn" aria-label="تایمر استراحت" onClick={()=>M('timer')}><Timer/>{time?fa(time):''}</button><button className="avatar" aria-label="پروفایل من" onClick={()=>{P(3);window.scrollTo(0,0)}}>{db.profile?.name?.trim()?.[0]||<UserRound size={18}/>}</button></div></div></header>
+return <><header><div className="wrap flex"><b className="brand"><img src="./favicon.svg" width="42" height="36" alt=""/>ست‌یار</b><nav aria-label="اصلی">{navItems.map(([label,Icon,target])=><button key={label} className={page===target?'active':''} aria-current={page===target?'page':undefined} onClick={()=>{setSection('overview');if(page!==5)planMode(false);P(target);T('');window.scrollTo(0,0)}}><Icon aria-hidden="true"/><span>{label}</span></button>)}</nav><div className="flex user"><button className="syncButton" aria-label={status} title={status} data-state={status==='روی دستگاه'||status==='همگام شد'?'ok':'warn'} onClick={()=>M('sync')}>{status==='روی دستگاه'?<Save/>:status==='همگام شد'?<CloudCheck/>:status==='آفلاین'?<CloudOff/>:<RefreshCw/>}</button><button className="timerBtn" aria-label="تایمر استراحت" onClick={()=>M('timer')}><Timer/>{time?fa(time):''}</button><button className="themeBtn" aria-label={theme==='dark'?'تغییر به نمای روشن':'تغییر به نمای تیره'} title={theme==='dark'?'نمای روشن':'نمای تیره'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun/>:<Moon/>}</button><button className="avatar" aria-label="پروفایل من" onClick={()=>{P(3);window.scrollTo(0,0)}}>{db.profile?.name?.trim()?.[0]||<UserRound size={18}/>}</button></div></div></header>
 <main className={page===5?'chatMain':undefined}>{!modal&&warn}{conflict&&<button className="conflict" onClick={()=>M('sync')}>برای همگام‌سازی، نسخهٔ موردنظر را انتخاب کن</button>}
-{page===5?<Chat planning={planning} planMode={planMode} onApplied={t=>{W(t);D(0);P(0);setPlanTab('workout');planMode(false)}} db={db} week={week} day={day} busy={busy} persist={data=>persist(data,false,null)} openSettings={()=>{P(3);window.scrollTo(0,0)}}/>:page===4?<Library cat={cat} open={id=>{view(id);A('');M('movement')}}/>:page===3?<Profile {...{Field,fa,awake,toggle,restSec,setRestSec,autoRest,setAutoRest,status}} storage={()=>M('sync')} ai={<AIShortcut cfg={db.coach} open={()=>M('ai')}/>} saved={db.profile} draft={profileDraft} update={updateProfile} busy={busy} submit={profile=>persist({...db,profile})}/>:page===0?<><div className="flex weekHead"><h1>برنامه هفتگی</h1><button className="weekCoach" onClick={()=>{planMode(true);P(5);window.scrollTo(0,0)}}><Sparkles size={17}/>مربی هوشمند</button></div>
+{page===5?<Chat planning={planning} planMode={planMode} onApplied={t=>{W(t);D(0);P(0);setPlanTab('workout');planMode(false)}} db={db} week={week} day={day} busy={busy} persist={data=>persist(data,false,null)} openSettings={()=>{P(3);window.scrollTo(0,0)}}/>:page===4?<Library cat={cat} open={id=>{view(id);A('');M('movement')}}/>:page===3?<Profile {...{Field,fa,awake,toggle,restSec,setRestSec,autoRest,setAutoRest,theme,setTheme,status}} storage={()=>M('sync')} ai={<AIShortcut cfg={db.coach} open={()=>M('ai')}/>} saved={db.profile} draft={profileDraft} update={updateProfile} busy={busy} submit={profile=>persist({...db,profile})}/>:page===0?<><div className="flex weekHead"><h1>برنامه هفتگی</h1><button className="weekCoach" onClick={()=>{planMode(true);P(5);window.scrollTo(0,0)}}><CalendarPlus size={17}/>مربی هوشمند</button></div>
 <div className="historyTabs planModeTabs" role="tablist" aria-label="بخش برنامه">
- <button type="button" role="tab" aria-selected={planTab==='workout'} aria-pressed={planTab==='workout'} onClick={()=>setPlanTab('workout')}><Dumbbell size={16}/>برنامه تمرین</button>
- <button type="button" role="tab" aria-selected={planTab==='food'} aria-pressed={planTab==='food'} onClick={()=>setPlanTab('food')}><Utensils size={16}/>راهنمای تغذیه</button>
+ <button type="button" role="tab" aria-selected={planTab==='workout'} onClick={()=>setPlanTab('workout')}><Dumbbell size={16}/>برنامه تمرین</button>
+ <button type="button" role="tab" aria-selected={planTab==='food'} onClick={()=>setPlanTab('food')}><Utensils size={16}/>راهنمای تغذیه</button>
 </div>
 {planTab==='food'?<Food db={db} plan={plan} busy={busy} persist={data=>persist(data,false,null)} openProfile={()=>{P(3);window.scrollTo(0,0)}} openAI={()=>M('ai')} openChat={()=>{planMode(false);P(5);window.scrollTo(0,0)}} fa={fa}/>:<><div className="flex dates"><button aria-label="هفته قبل" onClick={()=>W(+date(week,-7))}><ChevronRight/></button><button className="weekLabel" onClick={()=>W(start())}>{fmt(date(week))} تا {fmt(date(week,6),true)}</button><button aria-label="هفته بعد" onClick={()=>W(+date(week,7))}><ChevronLeft/></button>{!isCurrentWeek&&<button className="currentWeekBtn" onClick={()=>W(start())}>هفته جاری</button>}</div>
 <div className="days">{plan.map((s,i)=>{const sDone=s.list.length>0&&s.list.every(x=>x.done);const sRun=Boolean(s.startedAt&&!s.durationSec);return <button key={i} className={i===day?'chosen':''} aria-pressed={i===day} onClick={()=>D(i)}><b>{days[s.day]}</b>{sDone?<Check size={17} aria-label="تکمیل شد"/>:sRun?<Timer size={16} aria-label="در حال تمرین"/>:null}</button>})}</div>
-<section className="hero" style={{'--photo':'url(./'+day+'.webp)'}}>
-<div className="eyebrow">جلسه {order[day]}<i/> {fmt(date(week,session.day))}</div><h2>{session.title}</h2>
+<section className="hero">
+<img className="heroPhoto" src={'./'+day+'.webp'} alt="" width="1400" height="583" fetchPriority="high"/>
+<div className="heroBody">
+<div className="eyebrow">جلسه {order[day]} · {fmt(date(week,session.day))}</div><h2>{session.title}</h2>
 <div className="meta"><span><Dumbbell/>{fa(list.length)} حرکت</span><span><Layers/>{fa(total)} ست</span>{!running&&!session.durationSec&&<span><Timer/>حدود {fa(Math.ceil(total*3.5/5)*5)} دقیقه</span>}</div>
 {(running||session.durationSec)&&<div className="sessionTimerBar">
  {running?<><strong>زمان تمرین · <span dir="ltr">{formatClock(elapsedSec)}</span></strong><div className="timerBarActions"><button type="button" className="record" disabled={busy} onClick={finishWorkout}><Square size={15}/>پایان و ثبت زمان</button>{done===0&&<button type="button" className="guide" disabled={busy} aria-label="لغو تایمر" onClick={resetWorkoutTimer}><RotateCcw size={15}/>لغو</button>}</div></>:<><span>زمان کل این جلسه: <b>{formatDurationFa(session.durationSec)}</b></span><button type="button" className="guide" disabled={busy} onClick={resetWorkoutTimer}><RotateCcw size={15}/>پاک کردن زمان</button></>}
 </div>}
 <div className="heroActions"><button className="primary" onClick={startWorkout}>{done===list.length?<Check/>:<Play fill="currentColor"/>}{done===list.length?'مشاهده نتیجه':running||done?'ادامه تمرین':'شروع تمرین'}</button></div>
+</div>
 </section>
 <div className="flex sub"><h2>حرکات تمرین</h2><small>{fa(done)} از {fa(list.length)}</small><div className="track"><div style={{width:(list.length?done/list.length*100:0)+'%'}}/></div><button onClick={edit}><Pencil/>ویرایش جلسه</button></div>
 {list.map((x,j)=>{const ws=x.log?.filter(l=>!l.warmup&&(x.done||l.done));const doneSets=x.log?.filter(l=>l.done&&!l.warmup).length||0;const show=ws?.length?ws:(x.done?x.log:null);return <article className={x.done?'done':''} key={j}><button className="thumb" aria-label={'راهنمای '+x.name} onClick={()=>open(j,'guide')}><Figure x={x} move={cat.lookup(x.name)}/></button><button className="detail" onClick={()=>open(j)}><strong>{x.name}</strong><span className="cardSets">{show?fa(show.length)+' ست'+(ws?.length&&ws.length<x.log.length?' اصلی':'')+' · '+fa(Math.max(...show.map(l=>+l.w)))+' کیلوگرم':doneSets>0?fa(doneSets)+' از '+fa(x.sets)+' ست ثبت‌شده':fa(x.sets)+' ست × '+fa(x.reps)+' تکرار'}</span><span className="rpeLine" data-level={targetOf(x)}>شدت {fa(targetOf(x))} از ۱۰ · {titles[targetOf(x)]}</span>{!x.done&&<small className="suggested">{loadAdvice({db,cat,week,day:session.day,x}).label}</small>}</button>
@@ -295,7 +305,7 @@ return <><header><div className="wrap flex"><b className="brand"><img src="./fav
  advice={loadAdvice({db,cat,week,day:session.day,x:item})}
  previous={(lastExerciseRecord({db,cat,week,day:session.day,x:item})?.e?.log||[]).filter(l=>!l.warmup)}
  figure={<Figure x={item} move={cat.lookup(item.name)}/>}/>}
-{modal&&modal!=='live'&&<div className="shade" onClick={closeModal}><section className={modal==='edit'?'modal sessionEditor':'modal'} role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="flex modalHead"><h2>{modal==='ai'?'تنظیمات هوش مصنوعی':modal==='library'?(replaceRow>=0?'انتخاب حرکت جایگزین':'کتابخانهٔ حرکات'):modal==='swap'?'جایگزینی حرکت':modal==='sync'?(privateSync?'همگام‌سازی':'ذخیره روی دستگاه'):modal==='edit'?'ویرایش جلسه '+order[day]:modal==='timer'?'تایمر استراحت':modal==='movement'?viewed?.fa:item?.name}</h2><button className="closeBtn" aria-label="بستن" disabled={busy} onClick={closeModal}><X/></button></div>
+{modal&&modal!=='live'&&<div className="shade" onClick={closeModal}><section className={modal==='edit'?'modal sessionEditor':'modal'} role="dialog" aria-modal="true" aria-labelledby="modalTitle" onClick={e=>e.stopPropagation()}><div className="flex modalHead"><h2 id="modalTitle">{modal==='ai'?'تنظیمات هوش مصنوعی':modal==='library'?(replaceRow>=0?'انتخاب حرکت جایگزین':'کتابخانهٔ حرکات'):modal==='swap'?'جایگزینی حرکت':modal==='sync'?(privateSync?'همگام‌سازی':'ذخیره روی دستگاه'):modal==='edit'?'ویرایش جلسه '+order[day]:modal==='timer'?'تایمر استراحت':modal==='movement'?viewed?.fa:item?.name}</h2><button className="closeBtn" aria-label="بستن" disabled={busy} onClick={closeModal}><X/></button></div>
 {modal==='ai'&&<AISettings db={db} busy={busy} save={data=>persist(data,false,'')}/>}
 {modal==='movement'&&viewed?<Movement key={viewId} move={viewed} {...{db,busy,B,saveDevice}}/>:modal==='ai'?null:modal==='library'?<ExercisePicker cat={cat} draft={draft} day={day} plan={plan} add={addMove}/>:modal==='swap'&&item?<SwapPicker cat={cat} plan={plan} profile={db.profile} currentName={item.name} onPick={swapCurrentMove}/>:modal==='sync'?<div className="syncPanel">
 <h3>{status}</h3><p>{ready}</p>
@@ -306,7 +316,7 @@ return <><header><div className="wrap flex"><b className="brand"><img src="./fav
 <p>تغییرات ابتدا روی این دستگاه ذخیره می‌شوند. بعد از اتصال، برنامه را باز نگه دار تا پیام «همگام شد» را ببینی.</p>
 <p>برای استفاده در باشگاه، برنامه را به صفحهٔ اصلی اضافه کن و یک بار از همان‌جا با اینترنت باز کن. قبل از خروج، وضعیت «آمادهٔ استفاده آفلاین» را بررسی کن.</p>
 <small>تا قبل از همگام‌سازی، داده‌های مرورگر را پاک نکن. نسخهٔ محلی روی این دستگاه در دسترس می‌ماند.</small>
-<button className="primary" onClick={()=>{M('');refresh()}}><RefreshCw/>همگام‌سازی اکنون</button></>}</div>:modal==='timer'?<><h1 style={{textAlign:'center'}}>{fa(time)} ثانیه</h1><div className="flex">{[60,90,120,180,0].map(t=><button key={t} className="record" onClick={()=>{if(t)setRestSec(t);H(t)}}>{t?fa(t):'توقف'}</button>)}</div><label className="tick restAutoTick"><input type="checkbox" checked={autoRest} onChange={e=>setAutoRest(e.target.checked)}/>شروع خودکار تایمر بعد از ثبت هر ست اصلی (پیش‌فرض {fa(restSec)} ثانیه)</label></>:modal==='guide'?<><Movement key={item.name} pic={item.pic} move={cat.lookup(item.name)||cat.custom(item.name)} {...{db,busy,B,saveDevice}}/><button className="primary" disabled={busy} onClick={()=>M('log')}>ثبت ست‌ها</button></>:modal==='log'&&item?(()=>{
+<button className="primary" onClick={()=>{M('');refresh()}}><RefreshCw/>همگام‌سازی اکنون</button></>}</div>:modal==='timer'?<><p className="timerReadout">{fa(time)} ثانیه</p><div className="flex">{[60,90,120,180,0].map(t=><button key={t} className="record" onClick={()=>{if(t)setRestSec(t);H(t)}}>{t?fa(t):'توقف'}</button>)}</div><label className="tick restAutoTick"><input type="checkbox" checked={autoRest} onChange={e=>setAutoRest(e.target.checked)}/>شروع خودکار تایمر بعد از ثبت هر ست اصلی (پیش‌فرض {fa(restSec)} ثانیه)</label></>:modal==='guide'?<><Movement key={item.name} pic={item.pic} move={cat.lookup(item.name)||cat.custom(item.name)} {...{db,busy,B,saveDevice}}/><button className="primary" disabled={busy} onClick={()=>M('log')}>ثبت ست‌ها</button></>:modal==='log'&&item?(()=>{
  const prevRecord=lastExerciseRecord({db,cat,week,day:session.day,x:item})
  const prevAll=prevRecord?.e?.log||[]
  const prevWork=prevAll.filter(l=>!l.warmup)

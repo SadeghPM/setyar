@@ -24,7 +24,7 @@ function Group({icon:Icon,title,summary,active,open,children}){
  </section>
 }
 
-export default function Profile({ai,saved,draft,update,busy,submit,Field,fa,awake,toggle,restSec,setRestSec,autoRest,setAutoRest,storage,status}){
+export default function Profile({ai,saved,draft,update,busy,submit,Field,fa,awake,toggle,restSec,setRestSec,autoRest,setAutoRest,theme='dark',setTheme,storage,status}){
  const p=draft||saved||{},g=p.goals||[]
  const [expanded,setExpanded]=useState('')
  const [message,setMessage]=useState('')
@@ -97,6 +97,7 @@ export default function Profile({ai,saved,draft,update,busy,submit,Field,fa,awak
    <label className="prefSwitch">استراحت خودکار بعد از هر ست اصلی<input type="checkbox" checked={autoRest} onChange={e=>setAutoRest(e.target.checked)}/></label>
    <div className="chips">{[60,90,120,180].map(n=><button key={n} type="button" aria-pressed={restSec===n} onClick={()=>setRestSec(n)}>{fa(n)} ثانیه</button>)}</div>
    <label className="prefSwitch">روشن ماندن صفحه حین تمرین<input type="checkbox" checked={awake} onChange={e=>toggle(e.target.checked)}/></label>
+   {setTheme&&<div className="chips">{[['dark','نمای تیره'],['light','نمای روشن']].map(([k,label])=><button key={k} type="button" aria-pressed={theme===k} onClick={()=>setTheme(k)}>{label}</button>)}</div>}
    <small>این تنظیمات فوراً روی همین دستگاه ذخیره می‌شوند. روشن ماندن صفحه به پشتیبانی مرورگر بستگی دارد.</small>
   </Group>
   {ai}

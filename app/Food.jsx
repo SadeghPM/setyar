@@ -6,8 +6,8 @@ import {estimateTargets,foodPrompt,generateFoodGuide,parseFoodGuide} from './nut
 
 const days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']
 
-export default function Food({db,plan,busy,persist,openProfile,openAI,openChat,fa}){
- const [mode,setMode]=useState('training')
+export default function Food({db,plan,busy,persist,openProfile,openAI,openChat,fa,initialMode='training'}){
+ const [mode,setMode]=useState(initialMode)
  const [note,setNote]=useState('')
  const [manualRaw,setManualRaw]=useState('')
  const [showManual,setShowManual]=useState(false)

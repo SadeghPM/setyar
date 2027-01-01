@@ -13,11 +13,12 @@ import {formatClock,formatDurationFa} from './chatTools'
 import AISettings,{AIShortcut} from './AISettings'
 import Profile from './Profile'
 import Food from './Food'
+import {estimateTargets} from './nutrition'
 import {Library,Movement} from './Library'
 import {parseBackup} from './journal'
 import {useJournal} from './useJournal'
 import {useEffect,useRef,useState} from 'react'
-import {CalendarDays,CalendarPlus,ChartNoAxesCombined,ChevronLeft,ChevronRight,Check,Plus,Trash2,Pencil,Play,Dumbbell,Layers,Timer,X,BookOpen,Save,UserRound,CloudCheck,CloudOff,RefreshCw,MessageCircle,Square,RotateCcw,Upload,ArrowLeftRight,Utensils,Sun,Moon} from 'lucide-react'
+import {CalendarDays,CalendarPlus,ChartNoAxesCombined,CheckCircle2,ChevronDown,ChevronLeft,ChevronRight,Check,Droplets,Flame,Plus,Trash2,Pencil,Play,Dumbbell,Layers,Timer,X,BookOpen,Save,UserRound,CloudCheck,CloudOff,RefreshCw,MessageCircle,Square,RotateCcw,Upload,ArrowLeftRight,Utensils,Sun,Moon} from 'lucide-react'
 import SessionEditor from './SessionEditor'
 const fa=n=>Number(n).toLocaleString('fa-IR'),days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'],order=['اول','دوم','سوم']
 function start(){let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+1)%7,8)}
@@ -81,7 +82,9 @@ const [repeatEdit,setRepeatEdit]=useState(false)
 const [profileDraft,updateProfile]=useState(null)
 const [planning,planMode]=useState(false)
 const [section,setSection]=useState('overview')
-const [planTab,setPlanTab]=useState('workout')
+const [foodOpen,setFoodOpen]=useState(false)
+const [restView,setRestView]=useState(false)
+const [weekOpen,setWeekOpen]=useState(false)
 const [backupPreview,setBackupPreview]=useState(null)
 const [restSec,setRestSec]=useDevicePreference('rest',90)
 const [autoRest,setAutoRest]=useDevicePreference('autoRest',true)
@@ -115,6 +118,7 @@ useEffect(()=>{
  const match=p.findIndex(s=>s.day===today)
  const pending=p.findIndex(s=>s.list.some(x=>!x.done))
  D(match>=0?match:pending>=0?pending:0)
+ setRestView(match<0)
 },[db,week])
 const hasActiveTimer=Boolean(db&&(Object.values(db.weeks||{}).some(wk=>(wk||[]).some(s=>s.startedAt&&!s.durationSec))||db.plan?.some(s=>s.startedAt&&!s.durationSec)))
 useEffect(()=>{
@@ -272,33 +276,82 @@ function addMove(name){
 let history=Object.entries(db.weeks).flatMap(([t,p])=>p.map((s,j)=>({...s,t:+t,j,date:date(t,s.day),entries:s.list.filter(x=>x.done).map(x=>({...x,name:cat.lookup(x.name)?.fa||x.name}))}))).filter(s=>s.entries.length||s.durationSec).sort((a,b)=>b.date-a.date)
 let choices=[...new Set(history.flatMap(s=>s.entries.filter(x=>x.log).map(x=>x.name)))],selected=metric||choices[0]
 const warn=error&&<aside>{error}<button onClick={()=>location.reload()}>تازه‌سازی</button></aside>
+function switchWeek(nextWeek){
+ W(nextWeek)
+ const cur=start()
+ if(nextWeek===cur){
+  const curPlan=db.weeks?.[nextWeek]||db.plan
+  const today=(new Date().getDay()+1)%7
+  const match=curPlan.findIndex(s=>s.day===today)
+  const pending=curPlan.findIndex(s=>s.list.some(x=>!x.done))
+  D(match>=0?match:pending>=0?pending:0)
+  setRestView(match<0)
+ }else{
+  setRestView(false)
+ }
+}
 const isCurrentWeek=week===start()
-return <><header><div className="wrap flex"><b className="brand"><img src="./favicon.svg" width="42" height="36" alt=""/>ست‌یار</b><nav aria-label="اصلی">{navItems.map(([label,Icon,target])=><button key={label} className={page===target?'active':''} aria-current={page===target?'page':undefined} onClick={()=>{setSection('overview');if(page!==5)planMode(false);P(target);T('');window.scrollTo(0,0)}}><Icon aria-hidden="true"/><span>{label}</span></button>)}</nav><div className="flex user"><button className="syncButton" aria-label={status} title={status} data-state={status==='روی دستگاه'||status==='همگام شد'?'ok':'warn'} onClick={()=>M('sync')}>{status==='روی دستگاه'?<Save/>:status==='همگام شد'?<CloudCheck/>:status==='آفلاین'?<CloudOff/>:<RefreshCw/>}</button><button className="timerBtn" aria-label="تایمر استراحت" onClick={()=>M('timer')}><Timer/>{time?fa(time):''}</button><button className="themeBtn" aria-label={theme==='dark'?'تغییر به نمای روشن':'تغییر به نمای تیره'} title={theme==='dark'?'نمای روشن':'نمای تیره'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun/>:<Moon/>}</button><button className="avatar" aria-label="پروفایل من" onClick={()=>{P(3);window.scrollTo(0,0)}}>{db.profile?.name?.trim()?.[0]||<UserRound size={18}/>}</button></div></div></header>
+const todayWeekday=(new Date().getDay()+1)%7
+const todaySessionIdx=plan.findIndex(s=>s.day===todayWeekday)
+const isRestToday=isCurrentWeek&&todaySessionIdx<0
+const isRestView=isRestToday&&restView
+const allWeekDone=plan.every(s=>s.list.length>0&&s.list.every(x=>x.done))
+const foodEst=estimateTargets(db.profile||{},plan)
+const foodGuide=db.foodGuide||null
+const foodMode=isRestView?'rest':'training'
+const activeCal=foodGuide?(isRestView?foodGuide.caloriesRest:foodGuide.caloriesTrain):(isRestView?foodEst.caloriesRest:foodEst.caloriesTrain)
+const activeProtein=foodGuide?foodGuide.protein:foodEst.protein
+const activeWater=foodGuide?foodGuide.waterLiters:foodEst.waterLiters
+return <><header><div className="wrap flex"><b className="brand"><img src="./favicon.svg" width="42" height="36" alt=""/>ست‌یار</b><nav aria-label="اصلی">{navItems.map(([label,Icon,target])=><button key={label} className={page===target?'active':''} aria-current={page===target?'page':undefined} onClick={()=>{setSection('overview');setFoodOpen(false);if(page!==5)planMode(false);P(target);T('');window.scrollTo(0,0)}}><Icon aria-hidden="true"/><span>{label}</span></button>)}</nav><div className="flex user"><button className="syncButton" aria-label={status} title={status} data-state={status==='روی دستگاه'||status==='همگام شد'?'ok':'warn'} onClick={()=>M('sync')}>{status==='روی دستگاه'?<Save/>:status==='همگام شد'?<CloudCheck/>:status==='آفلاین'?<CloudOff/>:<RefreshCw/>}</button><button className="timerBtn" aria-label="تایمر استراحت" onClick={()=>M('timer')}><Timer/>{time?fa(time):''}</button><button className="themeBtn" aria-label={theme==='dark'?'تغییر به نمای روشن':'تغییر به نمای تیره'} title={theme==='dark'?'نمای روشن':'نمای تیره'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun/>:<Moon/>}</button><button className="avatar" aria-label="پروفایل من" onClick={()=>{P(3);window.scrollTo(0,0)}}>{db.profile?.name?.trim()?.[0]||<UserRound size={18}/>}</button></div></div></header>
 <main className={page===5?'chatMain':undefined}>{!modal&&warn}{conflict&&<button className="conflict" onClick={()=>M('sync')}>برای همگام‌سازی، نسخهٔ موردنظر را انتخاب کن</button>}
-{page===5?<Chat planning={planning} planMode={planMode} onApplied={t=>{W(t);D(0);P(0);setPlanTab('workout');planMode(false)}} db={db} week={week} day={day} busy={busy} persist={data=>persist(data,false,null)} openSettings={()=>{P(3);window.scrollTo(0,0)}}/>:page===4?<Library cat={cat} open={id=>{view(id);A('');M('movement')}}/>:page===3?<Profile {...{Field,fa,awake,toggle,restSec,setRestSec,autoRest,setAutoRest,theme,setTheme,status}} storage={()=>M('sync')} ai={<AIShortcut cfg={db.coach} open={()=>M('ai')}/>} saved={db.profile} draft={profileDraft} update={updateProfile} busy={busy} submit={profile=>persist({...db,profile})}/>:page===0?<><div className="flex weekHead"><h1>برنامه هفتگی</h1><button className="weekCoach" onClick={()=>{planMode(true);P(5);window.scrollTo(0,0)}}><CalendarPlus size={17}/>مربی هوشمند</button></div>
-<div className="historyTabs planModeTabs" role="tablist" aria-label="بخش برنامه">
- <button type="button" role="tab" aria-selected={planTab==='workout'} onClick={()=>setPlanTab('workout')}><Dumbbell size={16}/>برنامه تمرین</button>
- <button type="button" role="tab" aria-selected={planTab==='food'} onClick={()=>setPlanTab('food')}><Utensils size={16}/>راهنمای تغذیه</button>
+{page===5?<Chat planning={planning} planMode={planMode} onApplied={t=>{W(t);D(0);setFoodOpen(false);setRestView(false);P(0);planMode(false)}} db={db} week={week} day={day} busy={busy} persist={data=>persist(data,false,null)} openSettings={()=>{P(3);window.scrollTo(0,0)}}/>:page===4?<Library cat={cat} open={id=>{view(id);A('');M('movement')}}/>:page===3?<Profile {...{Field,fa,awake,toggle,restSec,setRestSec,autoRest,setAutoRest,theme,setTheme,status}} storage={()=>M('sync')} ai={<AIShortcut cfg={db.coach} open={()=>M('ai')}/>} saved={db.profile} draft={profileDraft} update={updateProfile} busy={busy} submit={profile=>persist({...db,profile})}/>:page===0?foodOpen?<><div className="flex weekHead foodBackHead"><button type="button" className="record" onClick={()=>{setFoodOpen(false);window.scrollTo(0,0)}}><ChevronRight size={17}/>بازگشت به امروز</button><h1>راهنمای تغذیه</h1></div><Food key={foodMode} initialMode={foodMode} db={db} plan={plan} busy={busy} persist={data=>persist(data,false,null)} openProfile={()=>{setFoodOpen(false);P(3);window.scrollTo(0,0)}} openAI={()=>M('ai')} openChat={()=>{setFoodOpen(false);planMode(false);P(5);window.scrollTo(0,0)}} fa={fa}/></>:<><div className="flex weekHead"><div className="todayTitle"><h1>{isCurrentWeek?'امروز':'برنامه هفتگی'}</h1><button type="button" className="weekToggle" aria-expanded={weekOpen||!isCurrentWeek} onClick={()=>setWeekOpen(v=>!v)}><span>{isCurrentWeek?days[todayWeekday]+' '+fmt(date(week,todayWeekday)):fmt(date(week))+' تا '+fmt(date(week,6),true)}</span><ChevronDown size={15}/></button></div><button type="button" className="weekCoach" onClick={()=>{planMode(true);P(5);window.scrollTo(0,0)}}><CalendarPlus size={17}/>مربی هوشمند</button></div>
+{(weekOpen||!isCurrentWeek)&&<div className="flex dates"><button type="button" aria-label="هفته قبل" onClick={()=>switchWeek(+date(week,-7))}><ChevronRight/></button><button type="button" className="weekLabel" onClick={()=>switchWeek(start())}>{fmt(date(week))} تا {fmt(date(week,6),true)}</button><button type="button" aria-label="هفته بعد" onClick={()=>switchWeek(+date(week,7))}><ChevronLeft/></button>{!isCurrentWeek&&<button type="button" className="currentWeekBtn" onClick={()=>switchWeek(start())}>هفته جاری</button>}</div>}
+<div className={isRestToday?'days daysFour':'days'}>
+ {isRestToday&&<button type="button" className={isRestView?'chosen':''} aria-pressed={isRestView} onClick={()=>setRestView(true)}><b>استراحت</b><span className="dayBadge">امروز</span></button>}
+ {plan.map((s,i)=>{const sDone=s.list.length>0&&s.list.every(x=>x.done);const sRun=Boolean(s.startedAt&&!s.durationSec);const isToday=isCurrentWeek&&s.day===todayWeekday;return <button type="button" key={i} className={!isRestView&&i===day?'chosen':''} aria-pressed={!isRestView&&i===day} onClick={()=>{setRestView(false);D(i)}}><b>{days[s.day]}</b>{sDone?<Check size={16} aria-label="تکمیل شد"/>:sRun?<Timer size={15} aria-label="در حال تمرین"/>:isToday?<span className="dayBadge">امروز</span>:null}</button>})}
 </div>
-{planTab==='food'?<Food db={db} plan={plan} busy={busy} persist={data=>persist(data,false,null)} openProfile={()=>{P(3);window.scrollTo(0,0)}} openAI={()=>M('ai')} openChat={()=>{planMode(false);P(5);window.scrollTo(0,0)}} fa={fa}/>:<><div className="flex dates"><button aria-label="هفته قبل" onClick={()=>W(+date(week,-7))}><ChevronRight/></button><button className="weekLabel" onClick={()=>W(start())}>{fmt(date(week))} تا {fmt(date(week,6),true)}</button><button aria-label="هفته بعد" onClick={()=>W(+date(week,7))}><ChevronLeft/></button>{!isCurrentWeek&&<button className="currentWeekBtn" onClick={()=>W(start())}>هفته جاری</button>}</div>
-<div className="days">{plan.map((s,i)=>{const sDone=s.list.length>0&&s.list.every(x=>x.done);const sRun=Boolean(s.startedAt&&!s.durationSec);return <button key={i} className={i===day?'chosen':''} aria-pressed={i===day} onClick={()=>D(i)}><b>{days[s.day]}</b>{sDone?<Check size={17} aria-label="تکمیل شد"/>:sRun?<Timer size={16} aria-label="در حال تمرین"/>:null}</button>})}</div>
-<section className="hero">
+{isRestView?<section className="hero restHero">
+<div className="heroBody">
+<div className="eyebrow">امروز · {days[todayWeekday]} {fmt(date(week,todayWeekday))}</div><h2>روز استراحت و ریکاوری</h2>
+<p className="restNote">{allWeekDone?'هر ۳ جلسهٔ این هفته کامل شده است. امروز روی تغذیه، آب کافی و ریکاوری تمرکز کن.':'جلسهٔ بعدی: '+session.title+' ('+days[session.day]+'). امروز روی پروتئین کافی، آب و ریکاوری تمرکز کن.'}</p>
+<div className="heroActions"><button type="button" className="primary" onClick={()=>setRestView(false)}><Dumbbell size={18}/>{allWeekDone?'مرور جلسات هفته':'مشاهده جلسه بعدی ('+days[session.day]+')'}</button></div>
+</div>
+</section>:<section className="hero">
 <img className="heroPhoto" src={'./'+day+'.webp'} alt="" width="1400" height="583" fetchPriority="high"/>
 <div className="heroBody">
-<div className="eyebrow">جلسه {order[day]} · {fmt(date(week,session.day))}</div><h2>{session.title}</h2>
+<div className="eyebrow">{isCurrentWeek&&session.day===todayWeekday?'امروز · ':''}جلسه {order[day]} · {fmt(date(week,session.day))}</div><h2>{session.title}</h2>
 <div className="meta"><span><Dumbbell/>{fa(list.length)} حرکت</span><span><Layers/>{fa(total)} ست</span>{!running&&!session.durationSec&&<span><Timer/>حدود {fa(Math.ceil(total*3.5/5)*5)} دقیقه</span>}</div>
 {(running||session.durationSec)&&<div className="sessionTimerBar">
  {running?<><strong>زمان تمرین · <span dir="ltr">{formatClock(elapsedSec)}</span></strong><div className="timerBarActions"><button type="button" className="record" disabled={busy} onClick={finishWorkout}><Square size={15}/>پایان و ثبت زمان</button>{done===0&&<button type="button" className="guide" disabled={busy} aria-label="لغو تایمر" onClick={resetWorkoutTimer}><RotateCcw size={15}/>لغو</button>}</div></>:<><span>زمان کل این جلسه: <b>{formatDurationFa(session.durationSec)}</b></span><button type="button" className="guide" disabled={busy} onClick={resetWorkoutTimer}><RotateCcw size={15}/>پاک کردن زمان</button></>}
 </div>}
-<div className="heroActions"><button className="primary" onClick={startWorkout}>{done===list.length?<Check/>:<Play fill="currentColor"/>}{done===list.length?'مشاهده نتیجه':running||done?'ادامه تمرین':'شروع تمرین'}</button></div>
+<div className="heroActions"><button type="button" className="primary" onClick={startWorkout}>{done===list.length?<Check/>:<Play fill="currentColor"/>}{done===list.length?'مشاهده نتیجه':running||done?'ادامه تمرین':'شروع تمرین'}</button></div>
 </div>
+</section>}
+<section className="foodStrip" aria-label="خلاصه تغذیه امروز">
+ <div className="foodStripTop">
+  <div className="foodStripTitle">
+   <Utensils size={16} aria-hidden="true"/>
+   <div>
+    <strong>{isRestView?'تغذیه روز استراحت':'تغذیه روز تمرین'}</strong>
+    <span className="foodStripTag">{foodGuide?foodEst.goalLabel:'برآورد اولیه'}</span>
+   </div>
+  </div>
+  <button type="button" className="record" onClick={()=>{setFoodOpen(true);window.scrollTo(0,0)}}>{foodGuide?'وعده‌های امروز':'تنظیم تغذیه'}<ChevronLeft size={15} aria-hidden="true"/></button>
+ </div>
+ <div className="foodStripStats">
+  <span><Flame size={14} aria-hidden="true"/><b>{fa(activeCal)}</b> کالری</span>
+  <span><CheckCircle2 size={14} aria-hidden="true"/><b>{fa(activeProtein)}</b> گرم پروتئین</span>
+  <span><Droplets size={14} aria-hidden="true"/><b>{fa(activeWater)}</b> لیتر آب</span>
+ </div>
 </section>
-<div className="flex sub"><h2>حرکات تمرین</h2><small>{fa(done)} از {fa(list.length)}</small><div className="track"><div style={{width:(list.length?done/list.length*100:0)+'%'}}/></div><button onClick={edit}><Pencil/>ویرایش جلسه</button></div>
-{list.map((x,j)=>{const ws=x.log?.filter(l=>!l.warmup&&(x.done||l.done));const doneSets=x.log?.filter(l=>l.done&&!l.warmup).length||0;const show=ws?.length?ws:(x.done?x.log:null);return <article className={x.done?'done':''} key={j}><button className="thumb" aria-label={'راهنمای '+x.name} onClick={()=>open(j,'guide')}><Figure x={x} move={cat.lookup(x.name)}/></button><button className="detail" onClick={()=>open(j)}><strong>{x.name}</strong><span className="cardSets">{show?fa(show.length)+' ست'+(ws?.length&&ws.length<x.log.length?' اصلی':'')+' · '+fa(Math.max(...show.map(l=>+l.w)))+' کیلوگرم':doneSets>0?fa(doneSets)+' از '+fa(x.sets)+' ست ثبت‌شده':fa(x.sets)+' ست × '+fa(x.reps)+' تکرار'}</span><span className="rpeLine" data-level={targetOf(x)}>شدت {fa(targetOf(x))} از ۱۰ · {titles[targetOf(x)]}</span>{!x.done&&<small className="suggested">{loadAdvice({db,cat,week,day:session.day,x}).label}</small>}</button>
-<button aria-label="روش اجرا" className="guide" onClick={()=>open(j,'guide')}><BookOpen/><span>روش اجرا</span></button><button className="record" onClick={()=>open(j)}>{x.done||doneSets>0?<Pencil/>:<Plus/>}{x.done||doneSets>0?'ویرایش':'ثبت ست'}</button><button className="check" disabled={busy} aria-label={'انجام '+x.name} aria-pressed={!!x.done} onClick={()=>patch(j,{done:!x.done})}><span className="checkDot" aria-hidden="true"><Check/></span></button></article>})}</>}</>:<Activity {...{db,week,days,fmt,date,fa,busy,section,setSection,cat,history,choices,selected}}
- focus={day} onSelect={T} openSession={s=>{W(s.t);D(s.j);P(0);window.scrollTo(0,0)}}
+{!isRestView&&<>
+<div className="flex sub"><h2>حرکات تمرین</h2><small>{fa(done)} از {fa(list.length)}</small><div className="track"><div style={{width:(list.length?done/list.length*100:0)+'%'}}/></div><button type="button" onClick={edit}><Pencil/>ویرایش جلسه</button></div>
+{list.map((x,j)=>{const ws=x.log?.filter(l=>!l.warmup&&(x.done||l.done));const doneSets=x.log?.filter(l=>l.done&&!l.warmup).length||0;const show=ws?.length?ws:(x.done?x.log:null);const advice=loadAdvice({db,cat,week,day:session.day,x});return <article className={x.done?'done':''} key={j}><button type="button" className="thumb" aria-label={'راهنمای '+x.name} onClick={()=>open(j,'guide')}><Figure x={x} move={cat.lookup(x.name)}/></button><button type="button" className="detail" onClick={()=>open(j)}><strong>{x.name}</strong><span className="cardSets">{show?fa(show.length)+' ست'+(ws?.length&&ws.length<x.log.length?' اصلی':'')+' · '+fa(Math.max(...show.map(l=>+l.w)))+' کیلوگرم':doneSets>0?fa(doneSets)+' از '+fa(x.sets)+' ست ثبت‌شده':fa(x.sets)+' ست × '+fa(x.reps)+' تکرار'}</span><span className="rpeLine" data-level={targetOf(x)}>شدت {fa(targetOf(x))} از ۱۰</span>{!x.done&&advice.kg!==null&&<small className="suggested">{advice.label}</small>}</button>
+<button type="button" aria-label="روش اجرا" className="guide" onClick={()=>open(j,'guide')}><BookOpen/><span>روش اجرا</span></button><button type="button" className="record" onClick={()=>open(j)}>{x.done?<><Check size={15}/>تکمیل شد</>:doneSets>0?<><Pencil/>ادامه</>:<><Plus/>ثبت ست</>}</button></article>})}
+</>}</>:<Activity {...{db,week,days,fmt,date,fa,busy,section,setSection,cat,history,choices,selected}}
+ focus={day} onSelect={T} openSession={s=>{W(s.t);D(s.j);setFoodOpen(false);setRestView(false);P(0);window.scrollTo(0,0)}}
  remove={id=>persist(removePlan(db,id),false,'',true)}
- reuse={async selected=>{if(await persist(applyPlan(db,week,selected,'reuse'))){D(0);P(0)}}}/>}
+ reuse={async selected=>{if(await persist(applyPlan(db,week,selected,'reuse'))){D(0);setFoodOpen(false);setRestView(false);P(0)}}}/>}
 </main>
  {modal==='live'&&item&&<Live {...{awake,toggle,session,week,day,idx,elapsedSec,time,H,autoRest,setAutoRest,restSec,setRestSec,busy,error,Field,fa}}
  select={I} submit={submitLive} close={()=>M('')} manual={()=>open(idx)}
